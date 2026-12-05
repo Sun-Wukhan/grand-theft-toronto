@@ -1,0 +1,548 @@
+extends Node3D
+## Toronto 3D — CITY EXPANSION proof. Loads per-chunk building files
+## (data/chunks/E{e}_N{n}.json: {p:[[lx,ly]...], h, g}) in a UTM-anchored world:
+##   world x = (E-630)*1000 + lx ; world z = -((N-4833)*1000 + ly)
+##   y = metres above Lake Ontario datum (75 m MSL). g = building ground (SURF_ELEV-75).
+## Downtown block: flat chunks on median-g ground planes.
+## Scarborough block: real Ontario DTM heightmap terrain, buildings seated at g.
+## Bespoke CN Tower / Rogers Centre / Scotiabank Arena at surveyed world spots.
+
+const MATS := {
+	"glass0":    {"tex": "res://textures/pbr_glass_a.jpg", "nrm": "res://textures/pbr_glass_a_n.jpg", "rgh": "res://textures/pbr_glass_a_r.jpg", "cols": 9.0, "rows": 11.0, "roof": Color(0.44, 0.47, 0.50), "rough": 0.3, "metal": 0.35},
+	"glass1":    {"tex": "res://textures/pbr_glass_b.jpg", "nrm": "res://textures/pbr_glass_b_n.jpg", "rgh": "res://textures/pbr_glass_b_r.jpg", "cols": 8.0, "rows": 8.0, "roof": Color(0.46, 0.49, 0.52), "rough": 0.3, "metal": 0.35},
+	"darkglass0": {"tex": "res://textures/pbr_dark_a.jpg", "nrm": "res://textures/pbr_dark_a_n.jpg", "rgh": "res://textures/pbr_dark_a_r.jpg", "cols": 10.0, "rows": 10.0, "roof": Color(0.30, 0.33, 0.38), "rough": 0.3, "metal": 0.4},
+	"darkglass1": {"tex": "res://textures/pbr_bronze.jpg", "nrm": "res://textures/pbr_bronze_n.jpg", "rgh": "res://textures/pbr_bronze_r.jpg", "cols": 20.0, "rows": 14.0, "roof": Color(0.36, 0.32, 0.26), "rough": 0.35, "metal": 0.4},
+	"concrete0": {"tex": "res://textures/pbr_office.jpg", "nrm": "res://textures/pbr_office_n.jpg", "rgh": "res://textures/pbr_office_r.jpg", "cols": 13.0, "rows": 12.0, "roof": Color(0.50, 0.48, 0.44), "rough": 0.8, "metal": 0.05},
+	"concrete1": {"tex": "res://textures/pbr_tile.jpg", "nrm": "res://textures/pbr_tile_n.jpg", "rgh": "res://textures/pbr_tile_r.jpg", "cols": 16.0, "rows": 16.0, "roof": Color(0.48, 0.46, 0.42), "rough": 0.8, "metal": 0.05},
+	"brick0":    {"tex": "res://textures/brick.png",      "nrm": "res://textures/brick_n.png",      "cols": 10.0, "rows": 9.0,  "roof": Color(0.40, 0.36, 0.33), "rough": 0.95, "metal": 0.0},
+	"low0":      {"tex": "res://textures/low.png",        "nrm": "res://textures/low_n.png",        "cols": 5.0, "rows": 4.0,  "roof": Color(0.42, 0.40, 0.38), "rough": 0.95, "metal": 0.0},
+}
+const TOWER_W := Vector2(87.4, -442.3)
+const DOME_W := Vector2(-87.5, -305.6)
+const ARENA_W := Vector2(730.7, -554.8)
+
+func cls_of(h: float, hv: float) -> String:
+	if h >= 90.0:
+		if hv < 0.50: return "glass"
+		if hv < 0.78: return "darkglass"
+		return "concrete"
+	if h >= 40.0:
+		if hv < 0.15: return "darkglass"
+		return "concrete"
+	if h >= 14.0: return "brick"
+	return "low"
+
+func hash01(n: float) -> float:
+	var s := sin(n) * 43758.5453
+	return s - floor(s)
+
+func load_tex(path: String) -> ImageTexture:
+	var img := Image.new()
+	img.load(path)
+	return ImageTexture.create_from_image(img)
+
+func make_tex_material(path: String, nrm_path: String, rough: float, metal: float, tint: Color = Color(1, 1, 1), rgh_path: String = "") -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_texture = load_tex(path)
+	m.albedo_color = tint
+	if rgh_path != "":
+		m.roughness_texture = load_tex(rgh_path)
+	m.normal_enabled = true
+	m.normal_texture = load_tex(nrm_path)
+	m.normal_scale = 0.35
+	m.roughness = rough
+	m.metallic = metal
+	m.vertex_color_use_as_albedo = true
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	return m
+
+func make_plain_material(c: Color, rough: float = 0.9) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = c
+	m.roughness = rough
+	m.vertex_color_use_as_albedo = true
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	return m
+
+func add_mesh(arrays: Array, mat: Material, parent: Node) -> void:
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	var mi := MeshInstance3D.new()
+	mi.mesh = mesh
+	mi.material_override = mat
+	parent.add_child(mi)
+
+func push_box(b: Dictionary, c: Vector3, s: Vector3, col: Color) -> void:
+	var x0 := c.x - s.x * 0.5
+	var x1 := c.x + s.x * 0.5
+	var y0 := c.y
+	var y1 := c.y + s.y
+	var z0 := c.z - s.z * 0.5
+	var z1 := c.z + s.z * 0.5
+	var faces := [
+		[Vector3(x0, y1, z0), Vector3(x1, y1, z0), Vector3(x1, y1, z1), Vector3(x0, y1, z1), Vector3.UP],
+		[Vector3(x0, y0, z0), Vector3(x0, y0, z1), Vector3(x1, y0, z1), Vector3(x1, y0, z0), Vector3.DOWN],
+		[Vector3(x0, y0, z1), Vector3(x0, y1, z1), Vector3(x1, y1, z1), Vector3(x1, y0, z1), Vector3(0, 0, 1)],
+		[Vector3(x1, y0, z0), Vector3(x1, y1, z0), Vector3(x0, y1, z0), Vector3(x0, y0, z0), Vector3(0, 0, -1)],
+		[Vector3(x1, y0, z1), Vector3(x1, y1, z1), Vector3(x1, y1, z0), Vector3(x1, y0, z0), Vector3(1, 0, 0)],
+		[Vector3(x0, y0, z0), Vector3(x0, y1, z0), Vector3(x0, y1, z1), Vector3(x0, y0, z1), Vector3(-1, 0, 0)],
+	]
+	for fc in faces:
+		var idxs := [0, 1, 2, 0, 2, 3]
+		for ii in idxs:
+			b["v"].append(fc[ii])
+			b["n"].append(fc[4])
+			b["uv"].append(Vector2.ZERO)
+			b["c"].append(col)
+
+func cyl(parent: Node, top_r: float, bot_r: float, h: float, y: float, mat: Material, segs: int = 16) -> void:
+	var mi := MeshInstance3D.new()
+	var cm := CylinderMesh.new()
+	cm.top_radius = top_r; cm.bottom_radius = bot_r; cm.height = h; cm.radial_segments = segs
+	mi.mesh = cm
+	mi.position.y = y
+	mi.material_override = mat
+	parent.add_child(mi)
+
+func boxn(parent: Node, size: Vector3, pos: Vector3, mat: Material) -> void:
+	var mi := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = size
+	mi.mesh = bm
+	mi.position = pos
+	mi.material_override = mat
+	parent.add_child(mi)
+
+func chunk_origin(e: int, n: int) -> Vector2:
+	return Vector2((e - 630) * 1000.0, -((n - 4833) * 1000.0))
+
+func _ready() -> void:
+	# ---------- environment ----------
+	var env := Environment.new()
+	env.background_mode = Environment.BG_SKY
+	var sky := Sky.new()
+	var sm := PanoramaSkyMaterial.new()
+	sm.panorama = load_tex("res://textures/sky.png")
+	sm.energy_multiplier = 0.95
+	sky.sky_material = sm
+	env.sky = sky
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_BG
+	env.ambient_light_energy = 0.5
+	env.tonemap_mode = Environment.TONE_MAPPER_ACES
+	env.tonemap_exposure = 0.78
+	env.fog_enabled = true
+	env.fog_light_color = Color(0.76, 0.84, 0.92)
+	env.fog_density = 0.000045
+	env.fog_sky_affect = 0.0
+	env.adjustment_enabled = true
+	env.adjustment_saturation = 1.05
+	env.adjustment_contrast = 1.06
+	var we := WorldEnvironment.new()
+	we.environment = env
+	add_child(we)
+	var sun := DirectionalLight3D.new()
+	sun.light_color = Color(1.0, 0.84, 0.64)
+	sun.light_energy = 2.1
+	sun.rotation_degrees = Vector3(-40, -38, 0)
+	sun.shadow_enabled = true
+	sun.directional_shadow_max_distance = 9000.0
+	sun.directional_shadow_split_1 = 0.1
+	sun.directional_shadow_split_2 = 0.3
+	sun.directional_shadow_split_3 = 0.6
+	add_child(sun)
+	var fill := DirectionalLight3D.new()
+	fill.light_color = Color(0.75, 0.84, 0.95)
+	fill.light_energy = 0.35
+	fill.rotation_degrees = Vector3(-35, 130, 0)
+	add_child(fill)
+
+	# ---------- lake ----------
+	var lake := MeshInstance3D.new()
+	var lp := PlaneMesh.new()
+	lp.size = Vector2(36000, 28000)
+	lake.mesh = lp
+	lake.position = Vector3(7000, -0.25, -4500)
+	var wshader := Shader.new()
+	wshader.code = """
+shader_type spatial;
+render_mode specular_schlick_ggx;
+uniform sampler2D water_n : repeat_enable;
+varying vec3 wpos;
+void vertex() { wpos = VERTEX; }
+void fragment() {
+	vec2 uv1 = wpos.xz * 0.010 + vec2(TIME * 0.006, TIME * 0.004);
+	vec2 uv2 = wpos.xz * 0.023 - vec2(TIME * 0.004, TIME * 0.007);
+	vec3 n1 = texture(water_n, uv1).rgb;
+	vec3 n2 = texture(water_n, uv2).rgb;
+	NORMAL_MAP = normalize(n1 + n2 - vec3(1.0));
+	float fr = pow(1.0 - dot(NORMAL, VIEW), 3.0);
+	ALBEDO = mix(vec3(0.035, 0.13, 0.20), vec3(0.45, 0.62, 0.76), clamp(fr * 0.85 + 0.08, 0.0, 1.0));
+	ROUGHNESS = 0.10;
+	SPECULAR = 0.65;
+}
+"""
+	var wmat := ShaderMaterial.new()
+	wmat.shader = wshader
+	wmat.set_shader_parameter("water_n", load_tex("res://textures/water_n.png"))
+	lake.material_override = wmat
+	add_child(lake)
+
+	# ---------- buildings from chunk files ----------
+	var sides := {}
+	var roofs := {}
+	for k in MATS:
+		sides[k] = {"v": PackedVector3Array(), "n": PackedVector3Array(), "uv": PackedVector2Array(), "c": PackedColorArray()}
+		roofs[k] = {"v": PackedVector3Array(), "n": PackedVector3Array(), "uv": PackedVector2Array(), "c": PackedColorArray()}
+	var junk := {"v": PackedVector3Array(), "n": PackedVector3Array(), "uv": PackedVector2Array(), "c": PackedColorArray()}
+	var flat_keys: Array = []
+	for e in range(628, 632):
+		for n in range(4831, 4835):
+			flat_keys.append("E%d_N%d" % [e, n])
+	var terrain_keys: Array = []
+	for e in range(642, 646):
+		for n in range(4844, 4846):
+			terrain_keys.append("E%d_N%d" % [e, n])
+	var total_kept := 0
+	for key in flat_keys + terrain_keys:
+		var path: String = "res://data/chunks/" + key + ".json"
+		if not FileAccess.file_exists(path):
+			continue
+		var e := int(key.split("_")[0].substr(1))
+		var n := int(key.split("_")[1].substr(1))
+		var org := chunk_origin(e, n)
+		var data: Array = JSON.parse_string(FileAccess.get_file_as_string(path))
+		var gs: Array = []
+		for b in data:
+			gs.append(float(b["g"]))
+		gs.sort()
+		var med_g: float = gs[gs.size() / 2] if gs.size() > 0 else 0.0
+		if flat_keys.has(key):
+			var gp := MeshInstance3D.new()
+			var pm := PlaneMesh.new()
+			pm.size = Vector2(1000, 1000)
+			gp.mesh = pm
+			gp.position = Vector3(org.x + 500, med_g - 0.15, org.y - 500)
+			var gm := StandardMaterial3D.new()
+			gm.albedo_texture = load_tex("res://textures/ground.png")
+			gm.roughness = 0.96
+			gm.uv1_scale = Vector3(31, 31, 31)
+			gm.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+			gp.material_override = gm
+			add_child(gp)
+		for b in data:
+			var pts2: Array = b["p"]
+			var h: float = b["h"]
+			var base: float = b["g"]
+			var lcx := 0.0
+			var lcy := 0.0
+			for p in pts2:
+				lcx += p[0]
+				lcy += p[1]
+			lcx /= pts2.size()
+			lcy /= pts2.size()
+			var wcen := Vector2(org.x + lcx, org.y - lcy)
+			if wcen.distance_to(TOWER_W) < 85.0: continue
+			if wcen.distance_to(DOME_W) < 125.0: continue
+			if wcen.distance_to(ARENA_W) < 100.0: continue
+			total_kept += 1
+			var br := 0.84 + 0.24 * hash01(wcen.x * 1.37 + (-wcen.y) * 0.71)
+			var tint := Color(br * (0.94 + 0.10 * hash01(wcen.x * 0.37)), br, br * (0.93 + 0.11 * hash01((-wcen.y) * 0.53)))
+			var base_cls := cls_of(h, hash01(wcen.x * 3.77 + (-wcen.y) * 1.97))
+			var variant := 0
+			if (base_cls == "glass" or base_cls == "concrete" or base_cls == "darkglass") and hash01(wcen.x * 2.91 + (-wcen.y) * 1.13) >= 0.5:
+				variant = 1
+			var cl := base_cls + str(variant)
+			var sb: Dictionary = sides[cl]
+			var rb: Dictionary = roofs[cl]
+			var ring: Array[Vector3] = []
+			for p in pts2:
+				ring.append(Vector3(org.x + p[0], 0, org.y - p[1]))
+			var cen := Vector3(wcen.x, 0, wcen.y)
+			var cols: float = MATS[cl]["cols"]
+			var rows: float = MATS[cl]["rows"]
+			for i in ring.size():
+				var a := ring[i]
+				var c := ring[(i + 1) % ring.size()]
+				var a0 := Vector3(a.x, base - 2.0, a.z)
+				var c0 := Vector3(c.x, base - 2.0, c.z)
+				var ch := Vector3(c.x, base + h, c.z)
+				var ah := Vector3(a.x, base + h, a.z)
+				var ev := c0 - a0
+				var nv := ev.cross(Vector3.UP).normalized()
+				var mid := (a0 + c0) * 0.5
+				if nv.dot(mid - cen) < 0.0:
+					nv = -nv
+					var t := a0; a0 = c0; c0 = t
+					t = ah; ah = ch; ch = t
+				var len := ev.length()
+				var u := maxf(0.2, len / (cols * 3.2))
+				var v := maxf(0.2, h / (rows * 3.1))
+				var tris := [[a0, Vector2(0, 0)], [c0, Vector2(u, 0)], [ch, Vector2(u, v)],
+							 [a0, Vector2(0, 0)], [ch, Vector2(u, v)], [ah, Vector2(0, v)]]
+				for tv in tris:
+					sb["v"].append(tv[0])
+					sb["n"].append(nv)
+					sb["uv"].append(tv[1])
+					sb["c"].append(tint)
+			# roof: gabled for houses, flat otherwise
+			var mnx := 1e9
+			var mxx := -1e9
+			var mny := 1e9
+			var mxy := -1e9
+			for p in pts2:
+				mnx = minf(mnx, p[0]); mxx = maxf(mxx, p[0])
+				mny = minf(mny, p[1]); mxy = maxf(mxy, p[1])
+			var bw := mxx - mnx
+			var bd := mxy - mny
+			var top := base + h
+			var gable := h < 8.5 and (base_cls == "low" or base_cls == "brick") and bw * bd < 320.0 and bw > 2.0 and bd > 2.0
+			if gable:
+				var rh := minf(2.4, 0.32 * minf(bw, bd))
+				var nw := Vector3(org.x + mnx, top, org.y - mxy)
+				var ne := Vector3(org.x + mxx, top, org.y - mxy)
+				var se := Vector3(org.x + mxx, top, org.y - mny)
+				var sw := Vector3(org.x + mnx, top, org.y - mny)
+				if bw >= bd:
+					var rw := Vector3(org.x + mnx, top + rh, org.y - lcy)
+					var re := Vector3(org.x + mxx, top + rh, org.y - lcy)
+					quad_n(rb, nw, ne, re, rw, tint, Vector3.UP)
+					quad_n(rb, se, sw, rw, re, tint, Vector3.UP)
+					tri_n(rb, sw, nw, rw, tint, Vector3(-1, 0, 0))
+					tri_n(rb, ne, se, re, tint, Vector3(1, 0, 0))
+				else:
+					var rn := Vector3(org.x + lcx, top + rh, org.y - mxy)
+					var rs := Vector3(org.x + lcx, top + rh, org.y - mny)
+					quad_n(rb, ne, se, rs, rn, tint, Vector3.UP)
+					quad_n(rb, sw, nw, rn, rs, tint, Vector3.UP)
+					tri_n(rb, nw, ne, rn, tint, Vector3(0, 0, -1))
+					tri_n(rb, se, sw, rs, tint, Vector3(0, 0, 1))
+			else:
+				var poly := PackedVector2Array()
+				for p in pts2:
+					poly.append(Vector2(p[0], p[1]))
+				var idx := Geometry2D.triangulate_polygon(poly)
+				for ii in idx:
+					var p := poly[ii]
+					rb["v"].append(Vector3(org.x + p.x, top, org.y - p.y))
+					rb["n"].append(Vector3.UP)
+					rb["uv"].append(Vector2((org.x + p.x) * 0.06, (org.y - p.y) * 0.06))
+					rb["c"].append(tint)
+			if h >= 22.0:
+				var nb := 1 + int(hash01(wcen.x * 7.31 + (-wcen.y) * 3.17) * 2.4)
+				for bi in nb:
+					var bh1 := hash01(wcen.x * (11.0 + bi * 3.0) + (-wcen.y) * 5.0 + bi)
+					var bh2 := hash01(wcen.x * 13.0 + (-wcen.y) * (7.0 + bi * 2.0) + bi * 2.0)
+					var bh3 := hash01(wcen.x * 17.0 + (-wcen.y) * 9.0 + bi * 3.0)
+					var hw := 2.5 + bh1 * 4.5
+					var hd := 2.5 + bh2 * 4.5
+					var hh := 1.4 + bh3 * 2.6
+					var rx := maxf(0.0, bw * 0.5 - hw * 0.5 - 1.2)
+					var rz := maxf(0.0, bd * 0.5 - hd * 0.5 - 1.2)
+					var ox := (bh1 - 0.5) * 2.0 * rx
+					var oz := (bh2 - 0.5) * 2.0 * rz
+					var gcol := 0.36 + 0.14 * bh3
+					push_box(junk, Vector3(wcen.x + ox, top, wcen.y + oz), Vector3(hw, hh, hd), Color(gcol, gcol, gcol * 0.97))
+	print("city buildings kept: ", total_kept)
+	for k in MATS:
+		var sa: Array = []
+		sa.resize(Mesh.ARRAY_MAX)
+		sa[Mesh.ARRAY_VERTEX] = sides[k]["v"]
+		sa[Mesh.ARRAY_NORMAL] = sides[k]["n"]
+		sa[Mesh.ARRAY_TEX_UV] = sides[k]["uv"]
+		sa[Mesh.ARRAY_COLOR] = sides[k]["c"]
+		add_mesh(sa, make_tex_material(MATS[k]["tex"], MATS[k]["nrm"], MATS[k]["rough"], MATS[k]["metal"], MATS[k].get("tint", Color(1, 1, 1)), MATS[k].get("rgh", "")), self)
+		var ra: Array = []
+		ra.resize(Mesh.ARRAY_MAX)
+		ra[Mesh.ARRAY_VERTEX] = roofs[k]["v"]
+		ra[Mesh.ARRAY_NORMAL] = roofs[k]["n"]
+		ra[Mesh.ARRAY_TEX_UV] = roofs[k]["uv"]
+		ra[Mesh.ARRAY_COLOR] = roofs[k]["c"]
+		var rm := StandardMaterial3D.new()
+		var rc: Color = MATS[k]["roof"]
+		rm.albedo_texture = load_tex("res://textures/roof.png")
+		rm.albedo_color = Color(rc.r * 1.9, rc.g * 1.9, rc.b * 1.9)
+		rm.roughness = 0.95
+		rm.vertex_color_use_as_albedo = true
+		rm.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+		rm.cull_mode = BaseMaterial3D.CULL_DISABLED
+		add_mesh(ra, rm, self)
+	var ja: Array = []
+	ja.resize(Mesh.ARRAY_MAX)
+	ja[Mesh.ARRAY_VERTEX] = junk["v"]
+	ja[Mesh.ARRAY_NORMAL] = junk["n"]
+	ja[Mesh.ARRAY_TEX_UV] = junk["uv"]
+	ja[Mesh.ARRAY_COLOR] = junk["c"]
+	add_mesh(ja, make_plain_material(Color.WHITE, 0.95), self)
+
+	# ---------- Bluffs terrain ----------
+	for key in terrain_keys:
+		var tpath: String = "res://data/terrain/" + key + ".json"
+		if not FileAccess.file_exists(tpath):
+			continue
+		var e2 := int(key.split("_")[0].substr(1))
+		var n2 := int(key.split("_")[1].substr(1))
+		var org := chunk_origin(e2, n2)
+		var td: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(tpath))
+		var res: int = td["res"]
+		var cell: float = td["cell"]
+		var hs: Array = td["h"]
+		var tv2 := PackedVector3Array()
+		var tn2 := PackedVector3Array()
+		var tuv2 := PackedVector2Array()
+		var tc2 := PackedColorArray()
+		var tidx := PackedInt32Array()
+		for i in res:
+			for j in res:
+				var wx := org.x + j * cell
+				var wz := org.y - (1000.0 - i * cell)
+				var hv: float = hs[i * res + j]
+				tv2.append(Vector3(wx, hv, wz))
+				var hx1: float = hs[i * res + mini(j + 1, res - 1)]
+				var hx0: float = hs[i * res + maxi(j - 1, 0)]
+				var hz1: float = hs[maxi(i - 1, 0) * res + j]
+				var hz0: float = hs[mini(i + 1, res - 1) * res + j]
+				var sx := (hx1 - hx0) / (2.0 * cell)
+				var sz := (hz0 - hz1) / (2.0 * cell)
+				tn2.append(Vector3(-sx, 1.0, -sz).normalized())
+				tuv2.append(Vector2.ZERO)
+				var slope := sqrt(sx * sx + sz * sz)
+				var col: Color
+				if hv < 1.2:
+					col = Color(0.72, 0.66, 0.50)
+				elif slope > 0.55:
+					col = Color(0.50, 0.45, 0.38)
+				elif slope > 0.28:
+					col = Color(0.42, 0.44, 0.30)
+				else:
+					var vv := 0.9 + 0.2 * hash01(wx * 0.013 + wz * 0.017)
+					if hash01(wx * 0.0031 + wz * 0.0027) < 0.18:
+						col = Color(0.46 * vv, 0.45 * vv, 0.42 * vv)
+					else:
+						col = Color(0.30 * vv, 0.42 * vv, 0.20 * vv)
+				tc2.append(col)
+		for i in res - 1:
+			for j in res - 1:
+				var a := i * res + j
+				var b2 := a + 1
+				var c2 := a + res
+				var d := c2 + 1
+				tidx.append_array([a, c2, b2, b2, c2, d])
+		var tarr: Array = []
+		tarr.resize(Mesh.ARRAY_MAX)
+		tarr[Mesh.ARRAY_VERTEX] = tv2
+		tarr[Mesh.ARRAY_NORMAL] = tn2
+		tarr[Mesh.ARRAY_TEX_UV] = tuv2
+		tarr[Mesh.ARRAY_COLOR] = tc2
+		tarr[Mesh.ARRAY_INDEX] = tidx
+		add_mesh(tarr, make_plain_material(Color.WHITE, 1.0), self)
+		print("terrain built: ", key)
+
+	# ---------- landmarks ----------
+	var conc_plain := make_plain_material(Color(0.49, 0.48, 0.46))
+	var pod_mat := make_plain_material(Color(0.44, 0.43, 0.40))
+	var dark_plain := make_plain_material(Color(0.36, 0.38, 0.41))
+	var pod_glass := make_plain_material(Color(0.22, 0.28, 0.34), 0.25)
+	pod_glass.metallic = 0.3
+	var arena_conc := make_tex_material("res://textures/concrete_a.png", "res://textures/concrete_a_n.png", 0.85, 0.0)
+	arena_conc.uv1_scale = Vector3(7, 0.7, 7)
+	arena_conc.albedo_color = Color(1.06, 0.99, 0.86)
+	var arena_glass := make_tex_material("res://textures/glass_a.png", "res://textures/glass_a_n.png", 0.3, 0.25)
+	arena_glass.uv1_scale = Vector3(10, 0.35, 10)
+	var tower_mat := StandardMaterial3D.new()
+	tower_mat.albedo_texture = load_tex("res://textures/tower.png")
+	tower_mat.roughness = 0.85
+	tower_mat.albedo_color = Color(0.92, 0.92, 0.92)
+	tower_mat.uv1_scale = Vector3(10, 26, 10)
+	tower_mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	tower_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var tower := Node3D.new()
+	tower.position = Vector3(TOWER_W.x, 5.5, TOWER_W.y)
+	cyl(tower, 13, 21, 60, 30, tower_mat)
+	cyl(tower, 7.5, 13, 282, 201, tower_mat)
+	cyl(tower, 33, 29, 12, 336, pod_mat)
+	cyl(tower, 35, 35, 10, 347, pod_glass)
+	cyl(tower, 26, 33, 10, 357, pod_mat)
+	cyl(tower, 5, 6.5, 80, 402, tower_mat)
+	cyl(tower, 11, 14, 12, 447, dark_plain)
+	cyl(tower, 1.2, 2.5, 96, 505, conc_plain, 8)
+	add_child(tower)
+	var dome_base := Node3D.new()
+	dome_base.position = Vector3(DOME_W.x, 5.5, DOME_W.y)
+	boxn(dome_base, Vector3(196, 14, 176), Vector3(0, 7, 0), conc_plain)
+	add_child(dome_base)
+	var dome := MeshInstance3D.new()
+	var dm := SphereMesh.new()
+	dm.radius = 105; dm.height = 210; dm.radial_segments = 28; dm.rings = 14; dm.is_hemisphere = true
+	dome.mesh = dm
+	dome.scale = Vector3(1, 0.30, 1)
+	dome.position = Vector3(DOME_W.x, 17.5, DOME_W.y)
+	dome.material_override = make_plain_material(Color(0.50, 0.50, 0.49), 0.8)
+	add_child(dome)
+	var arena := Node3D.new()
+	arena.position = Vector3(ARENA_W.x, 8.0, ARENA_W.y)
+	arena.rotation_degrees.y = 16.8
+	boxn(arena, Vector3(150, 22, 115), Vector3(0, 11, 0), arena_conc)
+	boxn(arena, Vector3(154, 6, 119), Vector3(0, 19, 0), arena_glass)
+	var aroof := MeshInstance3D.new()
+	var arm := SphereMesh.new()
+	arm.radius = 1; arm.height = 2; arm.radial_segments = 24; arm.rings = 10; arm.is_hemisphere = true
+	aroof.mesh = arm
+	aroof.scale = Vector3(80, 9, 62)
+	aroof.position.y = 22
+	aroof.material_override = make_plain_material(Color(0.36, 0.38, 0.42), 0.6)
+	arena.add_child(aroof)
+	add_child(arena)
+
+	# ---------- cameras + capture ----------
+	var cam := Camera3D.new()
+	cam.fov = 55
+	add_child(cam)
+	cam.current = true
+	# 1: wide — downtown + midtown from over the lake
+	cam.position = Vector3(-1350, 380, 1550)
+	cam.look_at(Vector3(500, 40, -900), Vector3.UP)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	await RenderingServer.frame_post_draw
+	var img := get_viewport().get_texture().get_image()
+	img.save_png("res://shot-city-wide.png")
+	print("CAPTURED wide ", img.get_size())
+	# 2: the Bluffs — cliff face from over the lake, looking NW
+	cam.position = Vector3(15600, 260, -9650)
+	cam.look_at(Vector3(13900, 70, -11750), Vector3.UP)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	await RenderingServer.frame_post_draw
+	var img2 := get_viewport().get_texture().get_image()
+	img2.save_png("res://shot-city-bluffs.png")
+	print("CAPTURED bluffs ", img2.get_size())
+	# 3: Brooklawn / Cliffcrest houses on the plateau
+	cam.position = Vector3(12850, 175, -11900)
+	cam.look_at(Vector3(12300, 92, -12550), Vector3.UP)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	await RenderingServer.frame_post_draw
+	var img3 := get_viewport().get_texture().get_image()
+	img3.save_png("res://shot-city-brooklawn.png")
+	print("CAPTURED brooklawn ", img3.get_size())
+	get_tree().quit()
+
+func tri_n(b: Dictionary, p1: Vector3, p2: Vector3, p3: Vector3, col: Color, ref: Vector3) -> void:
+	var n := (p2 - p1).cross(p3 - p1)
+	if n.length() < 0.0001:
+		return
+	n = n.normalized()
+	if n.dot(ref) < 0.0:
+		var t := p2
+		p2 = p3
+		p3 = t
+		n = -n
+	for p in [p1, p2, p3]:
+		b["v"].append(p)
+		b["n"].append(n)
+		b["uv"].append(Vector2(p.x * 0.06, p.z * 0.06))
+		b["c"].append(col)
+
+func quad_n(b: Dictionary, p1: Vector3, p2: Vector3, p3: Vector3, p4: Vector3, col: Color, ref: Vector3) -> void:
+	tri_n(b, p1, p2, p3, col, ref)
+	tri_n(b, p1, p3, p4, col, ref)
