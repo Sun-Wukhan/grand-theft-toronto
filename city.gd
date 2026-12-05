@@ -206,6 +206,7 @@ void fragment() {
 			terrain_keys.append("E%d_N%d" % [e, n])
 	var total_kept := 0
 	var total_lots := 0
+	var chunk_med := {}
 	for key in flat_keys + terrain_keys:
 		var path: String = "res://data/chunks/" + key + ".json"
 		if not FileAccess.file_exists(path):
@@ -219,6 +220,7 @@ void fragment() {
 			gs.append(float(b["g"]))
 		gs.sort()
 		var med_g: float = gs[gs.size() / 2] if gs.size() > 0 else 0.0
+		chunk_med[key] = med_g
 		if flat_keys.has(key):
 			var gp := MeshInstance3D.new()
 			var pm := PlaneMesh.new()
@@ -414,6 +416,67 @@ void fragment() {
 	fa[Mesh.ARRAY_TEX_UV] = found["uv"]
 	fa[Mesh.ARRAY_COLOR] = found["c"]
 	add_mesh(fa, make_plain_material(Color.WHITE, 0.95), self)
+
+	# ---------- roads + sidewalks (downtown flat chunks) ----------
+	# Real OSM centrelines (OpenStreetMap contributors, ODbL) converted to
+	# world coords by tools/convert_roads.py. Every vertex is seated on its
+	# own chunk's ground plane (chunk_med), the same plane the buildings sit
+	# on, so roads never float and never sink below the ground plane.
+	# Sidewalk ribbon runs 1.8 m wider per side, 0.02 below the asphalt.
+	var roads_drawn := 0
+	if FileAccess.file_exists("res://data/roads.json"):
+		var rdata: Array = JSON.parse_string(FileAccess.get_file_as_string("res://data/roads.json"))
+		var skip := {"footway": true, "steps": true, "path": true, "cycleway": true}
+		var rbuf := {"v": PackedVector3Array(), "n": PackedVector3Array(), "uv": PackedVector2Array(), "c": PackedColorArray()}
+		var sbuf := {"v": PackedVector3Array(), "n": PackedVector3Array(), "uv": PackedVector2Array(), "c": PackedColorArray()}
+		for rd in rdata:
+			if skip.has(rd["c"]):
+				continue
+			var rp: Array = rd["p"]
+			var half: float = float(rd["w"]) * 0.5
+			var ys: Array = []
+			var ok := true
+			for p in rp:
+				var kk := "E%d_N%d" % [630 + int(floor(p[0] / 1000.0)), 4833 + int(floor(-p[1] / 1000.0))]
+				if not chunk_med.has(kk):
+					ok = false
+					break
+				ys.append(float(chunk_med[kk]))
+			if not ok:
+				continue
+			roads_drawn += 1
+			for i in rp.size() - 1:
+				var a := Vector3(rp[i][0], ys[i] - 0.04, rp[i][1])
+				var b := Vector3(rp[i + 1][0], ys[i + 1] - 0.04, rp[i + 1][1])
+				var dir := b - a
+				dir.y = 0.0
+				if dir.length() < 0.01:
+					continue
+				dir = dir.normalized()
+				var perp := Vector3(-dir.z, 0, dir.x)
+				var rp2 := perp * half
+				quad_n(rbuf, a - rp2, a + rp2, b + rp2, b - rp2, Color(0.16, 0.16, 0.17), Vector3.UP)
+				var sp := perp * (half + 1.8)
+				var a2 := a
+				a2.y -= 0.02
+				var b2 := b
+				b2.y -= 0.02
+				quad_n(sbuf, a2 - sp, a2 + sp, b2 + sp, b2 - sp, Color(0.52, 0.52, 0.50), Vector3.UP)
+		var sarr: Array = []
+		sarr.resize(Mesh.ARRAY_MAX)
+		sarr[Mesh.ARRAY_VERTEX] = sbuf["v"]
+		sarr[Mesh.ARRAY_NORMAL] = sbuf["n"]
+		sarr[Mesh.ARRAY_TEX_UV] = sbuf["uv"]
+		sarr[Mesh.ARRAY_COLOR] = sbuf["c"]
+		add_mesh(sarr, make_plain_material(Color.WHITE, 1.0), self)
+		var rarr: Array = []
+		rarr.resize(Mesh.ARRAY_MAX)
+		rarr[Mesh.ARRAY_VERTEX] = rbuf["v"]
+		rarr[Mesh.ARRAY_NORMAL] = rbuf["n"]
+		rarr[Mesh.ARRAY_TEX_UV] = rbuf["uv"]
+		rarr[Mesh.ARRAY_COLOR] = rbuf["c"]
+		add_mesh(rarr, make_plain_material(Color.WHITE, 0.95), self)
+	print("roads drawn: ", roads_drawn)
 
 	# ---------- Bluffs terrain ----------
 	for key in terrain_keys:

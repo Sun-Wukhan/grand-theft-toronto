@@ -683,6 +683,48 @@
       "y_basis": "flat-chunk ground plane of E629_N4834 (chunk median g - 0.15, same convention as city.gd)",
       "note": "west park cluster with raccoon, goose and maple tree placements",
       "clearance": "centre+ring clear of all building footprints (r=7.3 m)"
+    },
+    {
+      "name": "GuildwoodGO",
+      "glb": "guildwood_go_station.glb",
+      "position": [
+        14200,
+        67.4,
+        -12900
+      ],
+      "rotation_y_deg": 0,
+      "scale": 3.0,
+      "y_basis": "Ontario DTM terrain height sampled from data/terrain grid at that point",
+      "note": "Scarborough chunk E644_N4845, inland Guildwood area (real Guildwood GO is in this part of Scarborough)",
+      "clearance": "grid-checked clear of chunk building footprints (40 m pad scan)"
+    },
+    {
+      "name": "BluffersLifeguard",
+      "glb": "bluffers_lifeguard_stand.glb",
+      "position": [
+        14900,
+        1.7,
+        -11300
+      ],
+      "rotation_y_deg": 180,
+      "scale": 2.0,
+      "y_basis": "Ontario DTM terrain height sampled from data/terrain grid at that point (beach level)",
+      "note": "Scarborough shoreline chunk E644_N4844, Bluffer's Park beach area south of the Bluffs",
+      "clearance": "grid-checked clear of chunk building footprints (40 m pad scan)"
+    },
+    {
+      "name": "HakkaShop",
+      "glb": "hakka_shop.glb",
+      "position": [
+        13300,
+        79.8,
+        -12300
+      ],
+      "rotation_y_deg": 0,
+      "scale": 6.0,
+      "y_basis": "Ontario DTM terrain height sampled from data/terrain grid at that point",
+      "note": "Scarborough chunk E643_N4845, inland Scarborough storefront (Midland Ave Hakka strip direction)",
+      "clearance": "grid-checked clear of chunk building footprints (40 m pad scan)"
     }
   ]
 }
