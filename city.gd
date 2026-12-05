@@ -307,15 +307,22 @@ void fragment() {
 			var bd := mxy - mny
 			var top := base + h
 			var gable := h < 8.5 and (base_cls == "low" or base_cls == "brick") and bw * bd < 320.0 and bw > 2.0 and bd > 2.0
-			# House archetype (Priority Queue 2, step 1): seeded 0..4 =
+			# House archetype (Priority Queue 2, steps 1-2): seeded 0..9 =
 			# 0 bay-and-gable Victorian, 1 postwar bungalow, 2 split-level,
-			# 3 Scarborough ranch, 4 condo townhouse. Ridge steepness varies
-			# by archetype; porch / garage / dormer / chimney detail is added
-			# in the h < 14 detail block below. Taller buildings keep plain
-			# extrusions, which is the distance LOD for this step.
-			var arch := mini(4, int(hash01(wcen.x * 5.13 + (-wcen.y) * 2.87) * 5.0))
-			var ridge_fs: Array[float] = [0.45, 0.22, 0.30, 0.25, 0.35]
+			# 3 Scarborough ranch, 4 condo townhouse, 5 Edwardian semi,
+			# 6 wartime one-and-a-half storey, 7 1960s backsplit,
+			# 8 modern infill, 9 duplex. Ridge steepness and roof colour
+			# vary by archetype plus a per-house seed; porch / garage /
+			# dormer / chimney detail is added in the h < 14 detail block
+			# below. Taller buildings keep plain extrusions (distance LOD).
+			var arch := mini(9, int(hash01(wcen.x * 5.13 + (-wcen.y) * 2.87) * 10.0))
+			var ridge_fs: Array[float] = [0.45, 0.22, 0.30, 0.25, 0.35, 0.50, 0.28, 0.32, 0.18, 0.38]
 			var ridge_f: float = ridge_fs[arch]
+			# Seeded roof colour: shingle grey, brown, charcoal, rust red
+			# or slate blue-grey, so neighbouring houses do not share one
+			# flat roof tone. Modern infill (8) always takes charcoal.
+			var roof_cols: Array[Color] = [Color(0.95, 0.93, 0.90), Color(1.05, 0.82, 0.62), Color(0.62, 0.62, 0.66), Color(1.08, 0.66, 0.55), Color(0.78, 0.86, 0.95)]
+			var roof_tint: Color = roof_cols[mini(4, int(hash01(wcen.x * 4.31 + (-wcen.y) * 6.17) * 5.0))] if arch != 8 else Color(0.55, 0.55, 0.58)
 			if gable:
 				var rh := minf(2.8, ridge_f * minf(bw, bd))
 				var nw := Vector3(org.x + mnx, top, org.y - mxy)
@@ -325,17 +332,17 @@ void fragment() {
 				if bw >= bd:
 					var rw := Vector3(org.x + mnx, top + rh, org.y - lcy)
 					var re := Vector3(org.x + mxx, top + rh, org.y - lcy)
-					quad_n(rb, nw, ne, re, rw, tint, Vector3.UP)
-					quad_n(rb, se, sw, rw, re, tint, Vector3.UP)
-					tri_n(rb, sw, nw, rw, tint, Vector3(-1, 0, 0))
-					tri_n(rb, ne, se, re, tint, Vector3(1, 0, 0))
+					quad_n(rb, nw, ne, re, rw, roof_tint, Vector3.UP)
+					quad_n(rb, se, sw, rw, re, roof_tint, Vector3.UP)
+					tri_n(rb, sw, nw, rw, roof_tint, Vector3(-1, 0, 0))
+					tri_n(rb, ne, se, re, roof_tint, Vector3(1, 0, 0))
 				else:
 					var rn := Vector3(org.x + lcx, top + rh, org.y - mxy)
 					var rs := Vector3(org.x + lcx, top + rh, org.y - mny)
-					quad_n(rb, ne, se, rs, rn, tint, Vector3.UP)
-					quad_n(rb, sw, nw, rn, rs, tint, Vector3.UP)
-					tri_n(rb, nw, ne, rn, tint, Vector3(0, 0, -1))
-					tri_n(rb, se, sw, rs, tint, Vector3(0, 0, 1))
+					quad_n(rb, ne, se, rs, rn, roof_tint, Vector3.UP)
+					quad_n(rb, sw, nw, rn, rs, roof_tint, Vector3.UP)
+					tri_n(rb, nw, ne, rn, roof_tint, Vector3(0, 0, -1))
+					tri_n(rb, se, sw, rs, roof_tint, Vector3(0, 0, 1))
 			else:
 				var poly := PackedVector2Array()
 				for p in pts2:
@@ -369,7 +376,7 @@ void fragment() {
 				# chimney on most houses, plus one signature piece each.
 				if bw > 3.0 and bd > 3.0:
 					total_detail += 1
-					if arch != 4:
+					if arch != 4 and arch != 8:
 						push_box(junk, Vector3(wcen.x + bw * 0.26, top - 0.2, wcen.y - bd * 0.18), Vector3(0.7, 1.3, 0.7), Color(0.48, 0.30, 0.24))
 					if arch == 0:
 						# Victorian: front porch slab + porch roof, dormer box
@@ -385,9 +392,30 @@ void fragment() {
 					elif arch == 3:
 						# Ranch: attached single garage on the east side
 						push_box(junk, Vector3(wcen.x + bw * 0.5 + 1.7, base, wcen.y), Vector3(3.4, 2.5, minf(bd, 5.5)), Color(0.60, 0.57, 0.52))
-					else:
+					elif arch == 4:
 						# Townhouse: slim entry canopy
 						push_box(junk, Vector3(wcen.x, base + 2.2, wcen.y + bd * 0.5 + 0.5), Vector3(1.8, 0.16, 1.0), Color(0.40, 0.40, 0.42))
+					elif arch == 5:
+						# Edwardian semi: two-storey front bay box plus white trim slab under the eaves
+						push_box(junk, Vector3(wcen.x - bw * 0.22, base, wcen.y + bd * 0.5 + 0.35), Vector3(minf(bw * 0.38, 2.6), h * 0.82, 0.7), Color(0.55, 0.38, 0.29))
+						push_box(junk, Vector3(wcen.x, top - 0.35, wcen.y + bd * 0.5 + 0.06), Vector3(bw * 0.96, 0.22, 0.12), Color(0.88, 0.86, 0.82))
+					elif arch == 6:
+						# Wartime one-and-a-half: small front porch plus a low dormer pair on the roof slope
+						push_box(junk, Vector3(wcen.x, base, wcen.y + bd * 0.5 + 0.7), Vector3(minf(bw * 0.5, 3.2), 0.22, 1.4), Color(0.56, 0.54, 0.51))
+						push_box(junk, Vector3(wcen.x - bw * 0.22, top + 0.15, wcen.y + bd * 0.20), Vector3(0.9, 0.8, 0.8), Color(0.60, 0.55, 0.48))
+						push_box(junk, Vector3(wcen.x + bw * 0.22, top + 0.15, wcen.y + bd * 0.20), Vector3(0.9, 0.8, 0.8), Color(0.60, 0.55, 0.48))
+					elif arch == 7:
+						# Backsplit: raised side volume on the west side plus a west attached garage
+						push_box(junk, Vector3(wcen.x - bw * 0.32, base, wcen.y), Vector3(maxf(bw * 0.34, 2.2), h * 0.5, bd * 0.92), Color(0.57, 0.54, 0.49))
+						push_box(junk, Vector3(wcen.x - bw * 0.5 - 1.7, base, wcen.y), Vector3(3.4, 2.5, minf(bd, 5.5)), Color(0.59, 0.56, 0.51))
+					elif arch == 8:
+						# Modern infill: boxy flat-roofed upper volume plus a wide dark entry canopy, no chimney
+						push_box(junk, Vector3(wcen.x + bw * 0.14, top - 0.1, wcen.y), Vector3(bw * 0.62, 1.1, bd * 0.70), Color(0.42, 0.42, 0.45))
+						push_box(junk, Vector3(wcen.x, base + 2.4, wcen.y + bd * 0.5 + 0.6), Vector3(minf(bw * 0.6, 4.0), 0.18, 1.2), Color(0.25, 0.25, 0.27))
+					else:
+						# Duplex: two entry canopies side by side, one per unit
+						push_box(junk, Vector3(wcen.x - bw * 0.25, base + 2.2, wcen.y + bd * 0.5 + 0.5), Vector3(1.6, 0.16, 1.0), Color(0.44, 0.42, 0.40))
+						push_box(junk, Vector3(wcen.x + bw * 0.25, base + 2.2, wcen.y + bd * 0.5 + 0.5), Vector3(1.6, 0.16, 1.0), Color(0.44, 0.42, 0.40))
 			if h >= 22.0:
 				var nb := 1 + int(hash01(wcen.x * 7.31 + (-wcen.y) * 3.17) * 2.4)
 				for bi in nb:
