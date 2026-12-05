@@ -194,6 +194,8 @@ void fragment() {
 		sides[k] = {"v": PackedVector3Array(), "n": PackedVector3Array(), "uv": PackedVector2Array(), "c": PackedColorArray()}
 		roofs[k] = {"v": PackedVector3Array(), "n": PackedVector3Array(), "uv": PackedVector2Array(), "c": PackedColorArray()}
 	var junk := {"v": PackedVector3Array(), "n": PackedVector3Array(), "uv": PackedVector2Array(), "c": PackedColorArray()}
+	var lots := {"v": PackedVector3Array(), "n": PackedVector3Array(), "uv": PackedVector2Array(), "c": PackedColorArray()}
+	var found := {"v": PackedVector3Array(), "n": PackedVector3Array(), "uv": PackedVector2Array(), "c": PackedColorArray()}
 	var flat_keys: Array = []
 	for e in range(628, 632):
 		for n in range(4831, 4835):
@@ -203,6 +205,7 @@ void fragment() {
 		for n in range(4844, 4846):
 			terrain_keys.append("E%d_N%d" % [e, n])
 	var total_kept := 0
+	var total_lots := 0
 	for key in flat_keys + terrain_keys:
 		var path: String = "res://data/chunks/" + key + ".json"
 		if not FileAccess.file_exists(path):
@@ -229,10 +232,15 @@ void fragment() {
 			gm.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 			gp.material_override = gm
 			add_child(gp)
+		var is_flat: bool = flat_keys.has(key)
 		for b in data:
 			var pts2: Array = b["p"]
 			var h: float = b["h"]
-			var base: float = b["g"]
+			# Flat chunks sit on a single ground plane at med_g - 0.15, so seat
+			# every building on that plane: raw g deviates by metres for most
+			# downtown buildings and left them floating or buried. Terrain
+			# chunks have real DTM ground, so they keep their sampled g.
+			var base: float = med_g if is_flat else float(b["g"])
 			var lcx := 0.0
 			var lcy := 0.0
 			for p in pts2:
@@ -327,6 +335,24 @@ void fragment() {
 					rb["n"].append(Vector3.UP)
 					rb["uv"].append(Vector2((org.x + p.x) * 0.06, (org.y - p.y) * 0.06))
 					rb["c"].append(tint)
+			if h < 14.0:
+				# Foundation skirt: concrete pad from 2 m below grade to 0.55 m
+				# above it, slightly wider than the footprint, so a house on a
+				# slope never shows air underneath.
+				push_box(found, Vector3(wcen.x, base - 2.0, wcen.y), Vector3(bw + 0.6, 2.55, bd + 0.6), Color(0.52, 0.51, 0.49))
+				# Lot: a muted parcel around the house (not lawn-sea) plus a
+				# concrete driveway strip up to the house edge.
+				var lot_y := base - 0.08
+				var lx0 := org.x + mnx - 3.0
+				var lx1 := org.x + mxx + 3.0
+				var lz0 := org.y - mxy - 3.0
+				var lz1 := org.y - mny + 3.0
+				var lv := 0.92 + 0.16 * hash01(wcen.x * 0.91 + (-wcen.y) * 1.31)
+				var lot_col := Color(0.36 * lv, 0.40 * lv, 0.27 * lv) if hash01(wcen.x * 1.73 + (-wcen.y) * 0.43) < 0.7 else Color(0.48 * lv, 0.47 * lv, 0.44 * lv)
+				quad_flat(lots, lx0, lz0, lx1, lz1, lot_y, lot_col)
+				var dw := minf(3.2, bw * 0.4)
+				quad_flat(lots, wcen.x + bw * 0.5 - dw * 0.5, lz0, wcen.x + bw * 0.5 + dw * 0.5, org.y - mny, lot_y + 0.015, Color(0.55, 0.54, 0.52))
+				total_lots += 1
 			if h >= 22.0:
 				var nb := 1 + int(hash01(wcen.x * 7.31 + (-wcen.y) * 3.17) * 2.4)
 				for bi in nb:
@@ -343,6 +369,7 @@ void fragment() {
 					var gcol := 0.36 + 0.14 * bh3
 					push_box(junk, Vector3(wcen.x + ox, top, wcen.y + oz), Vector3(hw, hh, hd), Color(gcol, gcol, gcol * 0.97))
 	print("city buildings kept: ", total_kept)
+	print("lots and foundation skirts built: ", total_lots)
 	for k in MATS:
 		var sa: Array = []
 		sa.resize(Mesh.ARRAY_MAX)
@@ -373,6 +400,20 @@ void fragment() {
 	ja[Mesh.ARRAY_TEX_UV] = junk["uv"]
 	ja[Mesh.ARRAY_COLOR] = junk["c"]
 	add_mesh(ja, make_plain_material(Color.WHITE, 0.95), self)
+	var la: Array = []
+	la.resize(Mesh.ARRAY_MAX)
+	la[Mesh.ARRAY_VERTEX] = lots["v"]
+	la[Mesh.ARRAY_NORMAL] = lots["n"]
+	la[Mesh.ARRAY_TEX_UV] = lots["uv"]
+	la[Mesh.ARRAY_COLOR] = lots["c"]
+	add_mesh(la, make_plain_material(Color.WHITE, 1.0), self)
+	var fa: Array = []
+	fa.resize(Mesh.ARRAY_MAX)
+	fa[Mesh.ARRAY_VERTEX] = found["v"]
+	fa[Mesh.ARRAY_NORMAL] = found["n"]
+	fa[Mesh.ARRAY_TEX_UV] = found["uv"]
+	fa[Mesh.ARRAY_COLOR] = found["c"]
+	add_mesh(fa, make_plain_material(Color.WHITE, 0.95), self)
 
 	# ---------- Bluffs terrain ----------
 	for key in terrain_keys:
@@ -418,7 +459,7 @@ void fragment() {
 					if hash01(wx * 0.0031 + wz * 0.0027) < 0.18:
 						col = Color(0.46 * vv, 0.45 * vv, 0.42 * vv)
 					else:
-						col = Color(0.30 * vv, 0.42 * vv, 0.20 * vv)
+						col = Color(0.35 * vv, 0.41 * vv, 0.25 * vv)
 				tc2.append(col)
 		for i in res - 1:
 			for j in res - 1:
@@ -526,6 +567,10 @@ void fragment() {
 	img3.save_png("res://shot-city-brooklawn.png")
 	print("CAPTURED brooklawn ", img3.get_size())
 	get_tree().quit()
+
+func quad_flat(b: Dictionary, x0: float, z0: float, x1: float, z1: float, y: float, col: Color) -> void:
+	tri_n(b, Vector3(x0, y, z0), Vector3(x1, y, z0), Vector3(x1, y, z1), col, Vector3.UP)
+	tri_n(b, Vector3(x0, y, z0), Vector3(x1, y, z1), Vector3(x0, y, z1), col, Vector3.UP)
 
 func tri_n(b: Dictionary, p1: Vector3, p2: Vector3, p3: Vector3, col: Color, ref: Vector3) -> void:
 	var n := (p2 - p1).cross(p3 - p1)
