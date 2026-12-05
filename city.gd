@@ -206,6 +206,7 @@ void fragment() {
 			terrain_keys.append("E%d_N%d" % [e, n])
 	var total_kept := 0
 	var total_lots := 0
+	var total_detail := 0
 	var chunk_med := {}
 	for key in flat_keys + terrain_keys:
 		var path: String = "res://data/chunks/" + key + ".json"
@@ -306,8 +307,17 @@ void fragment() {
 			var bd := mxy - mny
 			var top := base + h
 			var gable := h < 8.5 and (base_cls == "low" or base_cls == "brick") and bw * bd < 320.0 and bw > 2.0 and bd > 2.0
+			# House archetype (Priority Queue 2, step 1): seeded 0..4 =
+			# 0 bay-and-gable Victorian, 1 postwar bungalow, 2 split-level,
+			# 3 Scarborough ranch, 4 condo townhouse. Ridge steepness varies
+			# by archetype; porch / garage / dormer / chimney detail is added
+			# in the h < 14 detail block below. Taller buildings keep plain
+			# extrusions, which is the distance LOD for this step.
+			var arch := mini(4, int(hash01(wcen.x * 5.13 + (-wcen.y) * 2.87) * 5.0))
+			var ridge_fs: Array[float] = [0.45, 0.22, 0.30, 0.25, 0.35]
+			var ridge_f: float = ridge_fs[arch]
 			if gable:
-				var rh := minf(2.4, 0.32 * minf(bw, bd))
+				var rh := minf(2.8, ridge_f * minf(bw, bd))
 				var nw := Vector3(org.x + mnx, top, org.y - mxy)
 				var ne := Vector3(org.x + mxx, top, org.y - mxy)
 				var se := Vector3(org.x + mxx, top, org.y - mny)
@@ -355,6 +365,29 @@ void fragment() {
 				var dw := minf(3.2, bw * 0.4)
 				quad_flat(lots, wcen.x + bw * 0.5 - dw * 0.5, lz0, wcen.x + bw * 0.5 + dw * 0.5, org.y - mny, lot_y + 0.015, Color(0.55, 0.54, 0.52))
 				total_lots += 1
+				# Archetype detail (same seeded arch as the roof block):
+				# chimney on most houses, plus one signature piece each.
+				if bw > 3.0 and bd > 3.0:
+					total_detail += 1
+					if arch != 4:
+						push_box(junk, Vector3(wcen.x + bw * 0.26, top - 0.2, wcen.y - bd * 0.18), Vector3(0.7, 1.3, 0.7), Color(0.48, 0.30, 0.24))
+					if arch == 0:
+						# Victorian: front porch slab + porch roof, dormer box
+						push_box(junk, Vector3(wcen.x, base, wcen.y + bd * 0.5 + 0.8), Vector3(minf(bw * 0.7, 4.5), 0.25, 1.6), Color(0.55, 0.53, 0.50))
+						push_box(junk, Vector3(wcen.x, base + 2.3, wcen.y + bd * 0.5 + 0.8), Vector3(minf(bw * 0.7, 4.5), 0.18, 1.7), Color(0.36, 0.30, 0.27))
+						push_box(junk, Vector3(wcen.x, top + 0.3, wcen.y + bd * 0.22), Vector3(1.1, 1.0, 0.9), Color(0.52, 0.36, 0.28))
+					elif arch == 1:
+						# Bungalow: wide low porch slab across the front
+						push_box(junk, Vector3(wcen.x, base, wcen.y + bd * 0.5 + 0.9), Vector3(minf(bw * 0.85, 6.0), 0.22, 1.8), Color(0.56, 0.54, 0.51))
+					elif arch == 2:
+						# Split-level: raised side volume at a second height
+						push_box(junk, Vector3(wcen.x + bw * 0.32, base, wcen.y), Vector3(maxf(bw * 0.34, 2.2), h * 0.45, bd * 0.92), Color(0.58, 0.55, 0.50))
+					elif arch == 3:
+						# Ranch: attached single garage on the east side
+						push_box(junk, Vector3(wcen.x + bw * 0.5 + 1.7, base, wcen.y), Vector3(3.4, 2.5, minf(bd, 5.5)), Color(0.60, 0.57, 0.52))
+					else:
+						# Townhouse: slim entry canopy
+						push_box(junk, Vector3(wcen.x, base + 2.2, wcen.y + bd * 0.5 + 0.5), Vector3(1.8, 0.16, 1.0), Color(0.40, 0.40, 0.42))
 			if h >= 22.0:
 				var nb := 1 + int(hash01(wcen.x * 7.31 + (-wcen.y) * 3.17) * 2.4)
 				for bi in nb:
@@ -372,6 +405,7 @@ void fragment() {
 					push_box(junk, Vector3(wcen.x + ox, top, wcen.y + oz), Vector3(hw, hh, hd), Color(gcol, gcol, gcol * 0.97))
 	print("city buildings kept: ", total_kept)
 	print("lots and foundation skirts built: ", total_lots)
+	print("house archetypes detailed: ", total_detail)
 	for k in MATS:
 		var sa: Array = []
 		sa.resize(Mesh.ARRAY_MAX)
