@@ -725,6 +725,48 @@
       "y_basis": "Ontario DTM terrain height sampled from data/terrain grid at that point",
       "note": "Scarborough chunk E643_N4845, inland Scarborough storefront (Midland Ave Hakka strip direction)",
       "clearance": "grid-checked clear of chunk building footprints (40 m pad scan)"
+    },
+    {
+      "name": "ButterTartStand",
+      "glb": "butter_tart_stand.glb",
+      "position": [
+        1230.0,
+        6.15,
+        -1180.0
+      ],
+      "rotation_y_deg": 0,
+      "scale": 6.0,
+      "y_basis": "flat-chunk ground plane of E631_N4834 (chunk median g - 0.15, same convention as city.gd)",
+      "note": "extends the downtown storefront row east past RotiShop, Queen West butter tart stand",
+      "clearance": "footprint-checked against E631_N4834 building polygons with a 12 m radius, 0 conflicts"
+    },
+    {
+      "name": "StreetcarShelter",
+      "glb": "streetcar_shelter.glb",
+      "position": [
+        350.0,
+        -0.15,
+        -1240.0
+      ],
+      "rotation_y_deg": 0,
+      "scale": 3.0,
+      "y_basis": "flat-chunk ground plane of E630_N4834 (chunk median g - 0.15, same convention as city.gd)",
+      "note": "501 Queen streetcar shelter on the downtown storefront row",
+      "clearance": "footprint-checked against E630_N4834 building polygons with an 11 m radius, 0 conflicts"
+    },
+    {
+      "name": "TorontoSnowplow",
+      "glb": "toronto_snowplow.glb",
+      "position": [
+        1300.0,
+        2.05,
+        -640.0
+      ],
+      "rotation_y_deg": 20,
+      "scale": 2.0,
+      "y_basis": "flat-chunk ground plane of E631_N4833 (chunk median g - 0.15, same convention as city.gd)",
+      "note": "winter Toronto snowplow staged on the east downtown road corridor near the Shell station placement",
+      "clearance": "footprint-checked against E631_N4833 building polygons with a 14 m radius, 0 conflicts"
     }
   ]
 }

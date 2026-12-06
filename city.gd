@@ -122,18 +122,30 @@ func _ready() -> void:
 	env.background_mode = Environment.BG_SKY
 	var sky := Sky.new()
 	var sm := PanoramaSkyMaterial.new()
-	sm.panorama = load_tex("res://textures/sky.png")
+	# Real HDRI sky (textures/sky_hdr.hdr, 6.5 MB Radiance HDR already in the
+	# repo but previously unused); fall back to the generated sky.png if the
+	# HDR fails to load so the scene never ends up sky-less.
+	var sky_img := Image.new()
+	if sky_img.load("res://textures/sky_hdr.hdr") == OK and sky_img.get_width() > 0:
+		sm.panorama = ImageTexture.create_from_image(sky_img)
+	else:
+		sm.panorama = load_tex("res://textures/sky.png")
 	sm.energy_multiplier = 0.95
 	sky.sky_material = sm
 	env.sky = sky
-	env.ambient_light_source = Environment.AMBIENT_SOURCE_BG
-	env.ambient_light_energy = 0.5
+	# Ambient is a fixed sky colour, NOT sampled from the panorama: in the
+	# GL Compatibility renderer, ambient-from-BG on the runtime-loaded HDR
+	# collapses to black on up-facing rough surfaces (verified in captures:
+	# the Scarborough terrain went black while walls and roofs stayed lit).
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color = Color(0.62, 0.72, 0.85)
+	env.ambient_light_energy = 0.6
 	env.tonemap_mode = Environment.TONE_MAPPER_ACES
 	env.tonemap_exposure = 0.78
 	env.fog_enabled = true
 	env.fog_light_color = Color(0.76, 0.84, 0.92)
-	env.fog_density = 0.000045
-	env.fog_sky_affect = 0.0
+	env.fog_density = 0.00009
+	env.fog_sky_affect = 0.35
 	env.adjustment_enabled = true
 	env.adjustment_saturation = 1.05
 	env.adjustment_contrast = 1.06
@@ -145,6 +157,7 @@ func _ready() -> void:
 	sun.light_energy = 2.1
 	sun.rotation_degrees = Vector3(-40, -38, 0)
 	sun.shadow_enabled = true
+	sun.shadow_blur = 1.4
 	sun.directional_shadow_max_distance = 9000.0
 	sun.directional_shadow_split_1 = 0.1
 	sun.directional_shadow_split_2 = 0.3
