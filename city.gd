@@ -966,6 +966,56 @@ void fragment() {
 		add_mesh(_arr(mbuf), make_plain_material(Color.WHITE, 1.0), self)
 	print("macro tonal zones built: ", mzones)
 
+	# ---------- worn ground streaks (Queue 2, procedural aerial step 6) ----------
+	# A fifth layer: long thin worn streaks (dirt paths, gravel tracks,
+	# dry worn runs) on a jittered 110 m grid, axis aligned long in x or
+	# z by seed, seated just above the micro speckles (flat: plane
+	# - 0.108 offset via ground_y; terrain: DTM + 0.065) and still below
+	# roads, sidewalks and lots, so open ground gains the linear wear
+	# real aerial imagery shows instead of only square mottling.
+	var wbuf := {"v": PackedVector3Array(), "n": PackedVector3Array(), "uv": PackedVector2Array(), "c": PackedColorArray()}
+	var wstreaks := 0
+	var wcols: Array = [Color(0.44, 0.38, 0.28), Color(0.52, 0.50, 0.42), Color(0.40, 0.36, 0.24), Color(0.47, 0.42, 0.30)]
+	for wkey in flat_keys + terrain_keys:
+		if wf_keys.has(wkey):
+			continue
+		var we2 := int(wkey.split("_")[0].substr(1))
+		var wn2 := int(wkey.split("_")[1].substr(1))
+		var worg := chunk_origin(we2, wn2)
+		var wis_terr: bool = terrain_keys.has(wkey)
+		for wi in range(9):
+			for wj in range(9):
+				var wseed := float(we2 * 719 + wn2 * 83 + wi * 23 + wj * 29 + 81000)
+				if hash01(wseed * 1.53) > 0.22:
+					continue
+				var wcx := worg.x + 55.0 + float(wj) * 110.0 + (hash01(wseed * 2.31) - 0.5) * 30.0
+				var wcz := worg.y - 55.0 - float(wi) * 110.0 - (hash01(wseed * 3.47) - 0.5) * 30.0
+				var wlen := 18.0 + hash01(wseed * 4.61) * 24.0
+				var wwid := 1.8 + hash01(wseed * 5.13) * 1.8
+				var walongx: bool = hash01(wseed * 6.77) > 0.5
+				var wxhalf := wlen * 0.5 if walongx else wwid * 0.5
+				var wzhalf := wwid * 0.5 if walongx else wlen * 0.5
+				var wcol: Color = wcols[int(hash01(wseed * 7.31) * 4.0) % 4]
+				var wv := 0.93 + 0.14 * hash01(wseed * 8.19)
+				wcol = Color(wcol.r * wv, wcol.g * wv, wcol.b * wv)
+				if wis_terr:
+					var wy00 := ground_y(wcx - wxhalf, wcz - wzhalf, chunk_med, terr)
+					var wy10 := ground_y(wcx + wxhalf, wcz - wzhalf, chunk_med, terr)
+					var wy11 := ground_y(wcx + wxhalf, wcz + wzhalf, chunk_med, terr)
+					var wy01 := ground_y(wcx - wxhalf, wcz + wzhalf, chunk_med, terr)
+					if wy00 < -9000.0 or wy10 < -9000.0 or wy11 < -9000.0 or wy01 < -9000.0:
+						continue
+					quad_n(wbuf, Vector3(wcx - wxhalf, wy00 + 0.065, wcz - wzhalf), Vector3(wcx + wxhalf, wy10 + 0.065, wcz - wzhalf), Vector3(wcx + wxhalf, wy11 + 0.065, wcz + wzhalf), Vector3(wcx - wxhalf, wy01 + 0.065, wcz + wzhalf), wcol, Vector3.UP)
+				else:
+					var wgy := ground_y(wcx, wcz, chunk_med, terr)
+					if wgy < -9000.0:
+						continue
+					quad_flat(wbuf, wcx - wxhalf, wcz - wzhalf, wcx + wxhalf, wcz + wzhalf, wgy - 0.108, wcol)
+				wstreaks += 1
+	if wstreaks > 0:
+		add_mesh(_arr(wbuf), make_plain_material(Color.WHITE, 1.0), self)
+	print("worn ground streaks built: ", wstreaks)
+
 	# ---------- Bluffs terrain ----------
 	for key in terrain_keys:
 		var tpath: String = "res://data/terrain/" + key + ".json"
