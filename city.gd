@@ -921,6 +921,51 @@ void fragment() {
 		add_mesh(_arr(sbuf), make_plain_material(Color.WHITE, 1.0), self)
 	print("micro ground speckles built: ", speckles)
 
+	# ---------- macro tonal zones (Queue 2, procedural aerial step 5) ----------
+	# A fourth, largest layer UNDER the coarse patches: very large, low
+	# contrast tonal zones on a jittered 250 m grid, seated below the
+	# coarse layer (flat: plane - 0.125 offset via ground_y; terrain:
+	# DTM + 0.03), so whole blocks read with the slow tonal drift real
+	# aerial imagery shows instead of one uniform ground tint per chunk.
+	var mbuf := {"v": PackedVector3Array(), "n": PackedVector3Array(), "uv": PackedVector2Array(), "c": PackedColorArray()}
+	var mzones := 0
+	var mcols: Array = [Color(0.42, 0.44, 0.30), Color(0.48, 0.46, 0.34), Color(0.38, 0.42, 0.28), Color(0.50, 0.48, 0.38)]
+	for mkey in flat_keys + terrain_keys:
+		if wf_keys.has(mkey):
+			continue
+		var me := int(mkey.split("_")[0].substr(1))
+		var mn := int(mkey.split("_")[1].substr(1))
+		var morg := chunk_origin(me, mn)
+		var mis_terr: bool = terrain_keys.has(mkey)
+		for mi in range(4):
+			for mj in range(4):
+				var mseed := float(me * 613 + mn * 71 + mi * 17 + mj * 19 + 54000)
+				if hash01(mseed * 1.37) > 0.55:
+					continue
+				var mcx := morg.x + 125.0 + float(mj) * 250.0 + (hash01(mseed * 2.17) - 0.5) * 60.0
+				var mcz := morg.y - 125.0 - float(mi) * 250.0 - (hash01(mseed * 3.11) - 0.5) * 60.0
+				var mhalf := 90.0 + hash01(mseed * 4.37) * 70.0
+				var mcol: Color = mcols[int(hash01(mseed * 5.71) * 4.0) % 4]
+				var mv := 0.94 + 0.12 * hash01(mseed * 6.29)
+				mcol = Color(mcol.r * mv, mcol.g * mv, mcol.b * mv)
+				if mis_terr:
+					var my00 := ground_y(mcx - mhalf, mcz - mhalf, chunk_med, terr)
+					var my10 := ground_y(mcx + mhalf, mcz - mhalf, chunk_med, terr)
+					var my11 := ground_y(mcx + mhalf, mcz + mhalf, chunk_med, terr)
+					var my01 := ground_y(mcx - mhalf, mcz + mhalf, chunk_med, terr)
+					if my00 < -9000.0 or my10 < -9000.0 or my11 < -9000.0 or my01 < -9000.0:
+						continue
+					quad_n(mbuf, Vector3(mcx - mhalf, my00 + 0.03, mcz - mhalf), Vector3(mcx + mhalf, my10 + 0.03, mcz - mhalf), Vector3(mcx + mhalf, my11 + 0.03, mcz + mhalf), Vector3(mcx - mhalf, my01 + 0.03, mcz + mhalf), mcol, Vector3.UP)
+				else:
+					var mgy := ground_y(mcx, mcz, chunk_med, terr)
+					if mgy < -9000.0:
+						continue
+					quad_flat(mbuf, mcx - mhalf, mcz - mhalf, mcx + mhalf, mcz + mhalf, mgy - 0.125, mcol)
+				mzones += 1
+	if mzones > 0:
+		add_mesh(_arr(mbuf), make_plain_material(Color.WHITE, 1.0), self)
+	print("macro tonal zones built: ", mzones)
+
 	# ---------- Bluffs terrain ----------
 	for key in terrain_keys:
 		var tpath: String = "res://data/terrain/" + key + ".json"

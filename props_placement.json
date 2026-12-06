@@ -921,6 +921,34 @@
    "y_basis": "rail corridor ground convention (same 1.95 as GOTrain and UPExpress placements)",
    "note": "on the downtown rail corridor east of the UPExpress placement",
    "clearance": "footprint-checked against E631_N4833 chunk building polygons, nearest footprint point 40.4 m"
+  },
+  {
+   "name": "GuildParkArch",
+   "glb": "guild_park_arch.glb",
+   "position": [
+    14250,
+    67.2,
+    -12950
+   ],
+   "rotation_y_deg": 0,
+   "scale": 3.0,
+   "y_basis": "Ontario DTM terrain height sampled from data/terrain grid at that point",
+   "note": "Scarborough chunk E644_N4845, Guildwood area near the GuildwoodGO placement (real Guild Park and Gardens is in Guildwood)",
+   "clearance": "grid-checked clear of chunk building footprints and the GuildwoodGO prop (nearest point 70.7 m)"
+  },
+  {
+   "name": "CathedralBluffsLookout",
+   "glb": "cathedral_bluffs_lookout.glb",
+   "position": [
+    14800,
+    2.8,
+    -11150
+   ],
+   "rotation_y_deg": 180,
+   "scale": 3.0,
+   "y_basis": "Ontario DTM terrain height sampled from data/terrain grid at that point (shoreline level)",
+   "note": "Scarborough shoreline chunk E644_N4844, Cathedral Bluffs Park area west of the BluffersLifeguard placement",
+   "clearance": "grid-checked clear of chunk building footprints (nearest building point 175.6 m)"
   }
  ]
 }
