@@ -784,6 +784,53 @@ void fragment() {
 	print("roads drawn: ", roads_drawn)
 	print("waterfront land cells built: ", wf_cells, " (shore cells: ", wf_shore, ")")
 
+	# ---------- ground patches (Priority Queue 2, procedural aerial step) ----------
+	# True aerial drape stays blocked on a licensed open source, so open
+	# ground gets seeded tonal patches instead: dry grass, worn dirt and
+	# darker green quads on a jittered 90 m grid, seated just above the
+	# ground (flat: plane + 0.03; terrain: DTM + 0.04) and below roads,
+	# sidewalks and lots, so they break up plain lawn-sea and open fields
+	# without ever covering a street or a building base. Waterfront
+	# chunks are skipped so no patch can float on the lake.
+	var pbuf := {"v": PackedVector3Array(), "n": PackedVector3Array(), "uv": PackedVector2Array(), "c": PackedColorArray()}
+	var patches := 0
+	var patch_cols: Array = [Color(0.42, 0.44, 0.26), Color(0.48, 0.42, 0.32), Color(0.28, 0.36, 0.20), Color(0.50, 0.50, 0.34)]
+	for pkey in flat_keys + terrain_keys:
+		if wf_keys.has(pkey):
+			continue
+		var pe := int(pkey.split("_")[0].substr(1))
+		var pn := int(pkey.split("_")[1].substr(1))
+		var porg := chunk_origin(pe, pn)
+		var is_terr: bool = terrain_keys.has(pkey)
+		for gi in range(11):
+			for gj in range(11):
+				var seed := float(pe * 131 + pn * 17 + gi * 7 + gj * 3)
+				if hash01(seed * 1.37) > 0.55:
+					continue
+				var cx := porg.x + 45.0 + float(gj) * 90.0 + (hash01(seed * 2.11) - 0.5) * 36.0
+				var cz := porg.y - 45.0 - float(gi) * 90.0 - (hash01(seed * 3.07) - 0.5) * 36.0
+				var half := 9.0 + hash01(seed * 4.53) * 16.0
+				var pcol: Color = patch_cols[int(hash01(seed * 5.91) * 4.0) % 4]
+				var pv := 0.92 + 0.16 * hash01(seed * 6.37)
+				pcol = Color(pcol.r * pv, pcol.g * pv, pcol.b * pv)
+				if is_terr:
+					var y00 := ground_y(cx - half, cz - half, chunk_med, terr)
+					var y10 := ground_y(cx + half, cz - half, chunk_med, terr)
+					var y11 := ground_y(cx + half, cz + half, chunk_med, terr)
+					var y01 := ground_y(cx - half, cz + half, chunk_med, terr)
+					if y00 < -9000.0 or y10 < -9000.0 or y11 < -9000.0 or y01 < -9000.0:
+						continue
+					quad_n(pbuf, Vector3(cx - half, y00 + 0.04, cz - half), Vector3(cx + half, y10 + 0.04, cz - half), Vector3(cx + half, y11 + 0.04, cz + half), Vector3(cx - half, y01 + 0.04, cz + half), pcol, Vector3.UP)
+				else:
+					var gy := ground_y(cx, cz, chunk_med, terr)
+					if gy < -9000.0:
+						continue
+					quad_flat(pbuf, cx - half, cz - half, cx + half, cz + half, gy - 0.12, pcol)
+				patches += 1
+	if patches > 0:
+		add_mesh(_arr(pbuf), make_plain_material(Color.WHITE, 1.0), self)
+	print("ground patches built: ", patches)
+
 	# ---------- Bluffs terrain ----------
 	for key in terrain_keys:
 		var tpath: String = "res://data/terrain/" + key + ".json"
