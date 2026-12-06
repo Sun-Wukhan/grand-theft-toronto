@@ -879,6 +879,48 @@
    "y_basis": "Ontario DTM terrain height sampled from data/terrain grid at that point",
    "note": "Scarborough chunk E643_N4845, inland Scarborough storefront row (Scarborough Village direction, Eglinton Ave E strip)",
    "clearance": "grid-checked clear of chunk building footprints (nearest building point 268.3 m)"
+  },
+  {
+   "name": "SushiShop",
+   "glb": "sushi_shop.glb",
+   "position": [
+    1640.0,
+    6.15,
+    -1140.0
+   ],
+   "rotation_y_deg": 0,
+   "scale": 6.0,
+   "y_basis": "flat-chunk ground plane convention of E631_N4834 (same 6.15 as the neighbouring downtown storefront row)",
+   "note": "downtown storefront row, west of DosaShop",
+   "clearance": "footprint-checked against E631_N4834 chunk building polygons, nearest footprint point 50.1 m"
+  },
+  {
+   "name": "VintageShop",
+   "glb": "vintage_shop.glb",
+   "position": [
+    1760.0,
+    6.15,
+    -1400.0
+   ],
+   "rotation_y_deg": 0,
+   "scale": 6.0,
+   "y_basis": "flat-chunk ground plane convention of E631_N4834 (same 6.15 as the neighbouring downtown storefront row)",
+   "note": "south downtown row, Kensington direction from the core",
+   "clearance": "footprint-checked against E631_N4834 chunk building polygons, nearest footprint point 32.1 m"
+  },
+  {
+   "name": "SubwayCar",
+   "glb": "ttc_subway_car.glb",
+   "position": [
+    1050.0,
+    1.95,
+    -740.0
+   ],
+   "rotation_y_deg": 0,
+   "scale": 3.0,
+   "y_basis": "rail corridor ground convention (same 1.95 as GOTrain and UPExpress placements)",
+   "note": "on the downtown rail corridor east of the UPExpress placement",
+   "clearance": "footprint-checked against E631_N4833 chunk building polygons, nearest footprint point 40.4 m"
   }
  ]
 }

@@ -831,6 +831,51 @@ void fragment() {
 		add_mesh(_arr(pbuf), make_plain_material(Color.WHITE, 1.0), self)
 	print("ground patches built: ", patches)
 
+	# ---------- fine ground patches (Queue 2, procedural aerial step 3) ----------
+	# A second, finer layer over the coarse patches: small worn, mulch and
+	# deep green quads on a jittered 45 m grid, seated a hair above the
+	# coarse layer (flat: plane + 0.035; terrain: DTM + 0.05) and still
+	# below roads, sidewalks and lots, so open ground reads as mottled
+	# aerial texture at street level instead of flat tinted fields.
+	var fbuf := {"v": PackedVector3Array(), "n": PackedVector3Array(), "uv": PackedVector2Array(), "c": PackedColorArray()}
+	var fpatches := 0
+	var fcols: Array = [Color(0.46, 0.40, 0.30), Color(0.38, 0.30, 0.22), Color(0.52, 0.50, 0.36), Color(0.24, 0.33, 0.18)]
+	for fkey in flat_keys + terrain_keys:
+		if wf_keys.has(fkey):
+			continue
+		var fe := int(fkey.split("_")[0].substr(1))
+		var fn := int(fkey.split("_")[1].substr(1))
+		var forg := chunk_origin(fe, fn)
+		var fis_terr: bool = terrain_keys.has(fkey)
+		for fi2 in range(22):
+			for fj2 in range(22):
+				var fseed := float(fe * 271 + fn * 37 + fi2 * 11 + fj2 * 5 + 9000)
+				if hash01(fseed * 1.53) > 0.38:
+					continue
+				var fcx := forg.x + 23.0 + float(fj2) * 45.0 + (hash01(fseed * 2.29) - 0.5) * 18.0
+				var fcz := forg.y - 23.0 - float(fi2) * 45.0 - (hash01(fseed * 3.31) - 0.5) * 18.0
+				var fhalf := 4.0 + hash01(fseed * 4.71) * 7.0
+				var fcol: Color = fcols[int(hash01(fseed * 5.97) * 4.0) % 4]
+				var fv := 0.92 + 0.16 * hash01(fseed * 6.43)
+				fcol = Color(fcol.r * fv, fcol.g * fv, fcol.b * fv)
+				if fis_terr:
+					var fy00 := ground_y(fcx - fhalf, fcz - fhalf, chunk_med, terr)
+					var fy10 := ground_y(fcx + fhalf, fcz - fhalf, chunk_med, terr)
+					var fy11 := ground_y(fcx + fhalf, fcz + fhalf, chunk_med, terr)
+					var fy01 := ground_y(fcx - fhalf, fcz + fhalf, chunk_med, terr)
+					if fy00 < -9000.0 or fy10 < -9000.0 or fy11 < -9000.0 or fy01 < -9000.0:
+						continue
+					quad_n(fbuf, Vector3(fcx - fhalf, fy00 + 0.05, fcz - fhalf), Vector3(fcx + fhalf, fy10 + 0.05, fcz - fhalf), Vector3(fcx + fhalf, fy11 + 0.05, fcz + fhalf), Vector3(fcx - fhalf, fy01 + 0.05, fcz + fhalf), fcol, Vector3.UP)
+				else:
+					var fgy := ground_y(fcx, fcz, chunk_med, terr)
+					if fgy < -9000.0:
+						continue
+					quad_flat(fbuf, fcx - fhalf, fcz - fhalf, fcx + fhalf, fcz + fhalf, fgy - 0.115, fcol)
+				fpatches += 1
+	if fpatches > 0:
+		add_mesh(_arr(fbuf), make_plain_material(Color.WHITE, 1.0), self)
+	print("fine ground patches built: ", fpatches)
+
 	# ---------- Bluffs terrain ----------
 	for key in terrain_keys:
 		var tpath: String = "res://data/terrain/" + key + ".json"
