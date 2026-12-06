@@ -221,6 +221,40 @@ void fragment() {
 	var total_lots := 0
 	var total_detail := 0
 	var chunk_med := {}
+	# ---------- waterfront pre-scan (Priority Queue 0) ----------
+	# The southern flat chunks are mostly Lake Ontario: the Toronto Islands
+	# and Billy Bishop airport sit in E630/E631 N4831, the harbour fills most
+	# of E629/E630 N4832, and Humber Bay fills the south of E628 N4832. A full
+	# 1 km ground plane per chunk paved the lake with beige ground, so these
+	# chunks get land cells instead: 20 m cells kept only near a building
+	# (spatial hash over every flat-chunk building centroid, so land stays
+	# continuous across chunk borders), with sandy cells at the water edge.
+	# Every island / airport building keeps land at its own chunk height
+	# under it; open water stays water.
+	var wf_keys := {"E628_N4831": true, "E629_N4831": true, "E630_N4831": true, "E631_N4831": true, "E628_N4832": true, "E629_N4832": true, "E630_N4832": true}
+	var wf_hash := {}
+	for fk in flat_keys:
+		var fp: String = "res://data/chunks/" + fk + ".json"
+		if not FileAccess.file_exists(fp):
+			continue
+		var fe := int(fk.split("_")[0].substr(1))
+		var fn := int(fk.split("_")[1].substr(1))
+		var forg := chunk_origin(fe, fn)
+		var fdata: Array = JSON.parse_string(FileAccess.get_file_as_string(fp))
+		for fb in fdata:
+			var fpts: Array = fb["p"]
+			var fx := 0.0
+			var fy := 0.0
+			for fp2 in fpts:
+				fx += fp2[0]
+				fy += fp2[1]
+			var fc := Vector2(forg.x + fx / fpts.size(), forg.y - fy / fpts.size())
+			var bk := Vector2i(floori(fc.x / 100.0), floori(fc.y / 100.0))
+			if not wf_hash.has(bk):
+				wf_hash[bk] = []
+			wf_hash[bk].append(fc)
+	var wf_cells := 0
+	var wf_shore := 0
 	for key in flat_keys + terrain_keys:
 		var path: String = "res://data/chunks/" + key + ".json"
 		if not FileAccess.file_exists(path):
@@ -235,7 +269,81 @@ void fragment() {
 		gs.sort()
 		var med_g: float = gs[gs.size() / 2] if gs.size() > 0 else 0.0
 		chunk_med[key] = med_g
-		if flat_keys.has(key):
+		if flat_keys.has(key) and wf_keys.has(key):
+			# Waterfront chunk: land cells only, no full plane over the lake.
+			# A cell is land when a building centroid sits within 110 m;
+			# land cells touching open water get a sandy shore colour, the
+			# rest a muted harbour green-grey. Cells sit at med_g - 0.15,
+			# the same height the old plane used, so buildings stay seated.
+			var cell := 20.0
+			# Island row (N4831) gets a wider radius so the sparse island
+			# houses merge into continuous island landmasses instead of
+			# separate blobs; the harbour gaps are all wider than 280 m,
+			# so the channel to the mainland stays open water.
+			var rad := 140.0 if key.ends_with("_N4831") else 110.0
+			var land := {}
+			for ci in 50:
+				for cj in 50:
+					var ccx := org.x + ci * cell + cell * 0.5
+					var ccz := org.y - cj * cell - cell * 0.5
+					var is_land := false
+					var bk0 := Vector2i(floori((ccx - rad) / 100.0), floori((ccz - rad) / 100.0))
+					var bk1 := Vector2i(floori((ccx + rad) / 100.0), floori((ccz + rad) / 100.0))
+					for bx in range(bk0.x, bk1.x + 1):
+						if is_land:
+							break
+						for by in range(bk0.y, bk1.y + 1):
+							var bucket: Array = wf_hash.get(Vector2i(bx, by), [])
+							for fc2 in bucket:
+								if Vector2(ccx, ccz).distance_to(fc2) <= rad:
+									is_land = true
+									break
+							if is_land:
+								break
+					if is_land:
+						land[Vector2i(ci, cj)] = true
+			for cell_key in land:
+				var ci2: int = cell_key.x
+				var cj2: int = cell_key.y
+				var shore := false
+				for dxy in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+					var nb2: Vector2i = cell_key + dxy
+					if nb2.x < 0 or nb2.x > 49 or nb2.y < 0 or nb2.y > 49 or not land.has(nb2):
+						shore = true
+				var gx0 := org.x + ci2 * cell
+				var gx1 := gx0 + cell
+				var gz1 := org.y - cj2 * cell
+				var gz0 := gz1 - cell
+				var gcol2: Color
+				if shore:
+					gcol2 = Color(0.72, 0.66, 0.50)
+					wf_shore += 1
+				else:
+					var gv := 0.92 + 0.16 * hash01(gx0 * 0.017 + gz0 * 0.013)
+					gcol2 = Color(0.35 * gv, 0.41 * gv, 0.27 * gv)
+				quad_flat(lots, gx0, gz0, gx1, gz1, med_g - 0.15, gcol2)
+				wf_cells += 1
+				if shore:
+					# Skirt: a dark vertical edge from the land surface down
+					# to below the lake surface on every water-facing side,
+					# so the landmass has visible thickness from low angles
+					# and island houses never read as floating on the water.
+					var yt := med_g - 0.15
+					var yb := med_g - 1.25
+					var scol := Color(0.45, 0.42, 0.36)
+					for dxy2 in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+						var nb3: Vector2i = cell_key + dxy2
+						if nb3.x >= 0 and nb3.x <= 49 and nb3.y >= 0 and nb3.y <= 49 and land.has(nb3):
+							continue
+						if dxy2 == Vector2i(1, 0):
+							quad_n(lots, Vector3(gx1, yb, gz0), Vector3(gx1, yb, gz1), Vector3(gx1, yt, gz1), Vector3(gx1, yt, gz0), scol, Vector3(1, 0, 0))
+						elif dxy2 == Vector2i(-1, 0):
+							quad_n(lots, Vector3(gx0, yb, gz1), Vector3(gx0, yb, gz0), Vector3(gx0, yt, gz0), Vector3(gx0, yt, gz1), scol, Vector3(-1, 0, 0))
+						elif dxy2 == Vector2i(0, 1):
+							quad_n(lots, Vector3(gx1, yb, gz0), Vector3(gx0, yb, gz0), Vector3(gx0, yt, gz0), Vector3(gx1, yt, gz0), scol, Vector3(0, 0, -1))
+						else:
+							quad_n(lots, Vector3(gx0, yb, gz1), Vector3(gx1, yb, gz1), Vector3(gx1, yt, gz1), Vector3(gx0, yt, gz1), scol, Vector3(0, 0, 1))
+		elif flat_keys.has(key):
 			var gp := MeshInstance3D.new()
 			var pm := PlaneMesh.new()
 			pm.size = Vector2(1000, 1000)
@@ -552,6 +660,7 @@ void fragment() {
 		rarr[Mesh.ARRAY_COLOR] = rbuf["c"]
 		add_mesh(rarr, make_plain_material(Color.WHITE, 0.95), self)
 	print("roads drawn: ", roads_drawn)
+	print("waterfront land cells built: ", wf_cells, " (shore cells: ", wf_shore, ")")
 
 	# ---------- Bluffs terrain ----------
 	for key in terrain_keys:
@@ -704,6 +813,16 @@ void fragment() {
 	var img3 := get_viewport().get_texture().get_image()
 	img3.save_png("res://shot-city-brooklawn.png")
 	print("CAPTURED brooklawn ", img3.get_size())
+	# 4: the waterfront — harbour, Toronto Islands and the airport from
+	# over the lake, looking north at the skyline (Priority Queue 0 check)
+	cam.position = Vector3(450, 300, 2900)
+	cam.look_at(Vector3(250, 10, 300), Vector3.UP)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	await RenderingServer.frame_post_draw
+	var img4 := get_viewport().get_texture().get_image()
+	img4.save_png("res://shot-city-waterfront.png")
+	print("CAPTURED waterfront ", img4.get_size())
 	get_tree().quit()
 
 func quad_flat(b: Dictionary, x0: float, z0: float, x1: float, z1: float, y: float, col: Color) -> void:
