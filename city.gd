@@ -1066,6 +1066,56 @@ void fragment() {
 		add_mesh(_arr(cbuf), make_plain_material(Color.WHITE, 1.0), self)
 	print("scrub clusters built: ", clusters)
 
+	# ---------- leaf litter clusters (Queue 2, procedural aerial step 8) ----------
+	# A seventh layer: clustered leaf litter, four tiny warm toned quads
+	# grouped per seed point on a jittered 60 m grid, so open ground gains
+	# the autumn leaf fall mottling Toronto aerial imagery shows under
+	# tree cover. Seated just above the scrub clusters (flat: plane
+	# - 0.102 offset via ground_y; terrain: DTM + 0.075) and still below
+	# roads, sidewalks and lots. Waterfront chunks are skipped again.
+	var lbuf := {"v": PackedVector3Array(), "n": PackedVector3Array(), "uv": PackedVector2Array(), "c": PackedColorArray()}
+	var litter := 0
+	var lcols: Array = [Color(0.52, 0.38, 0.20), Color(0.58, 0.44, 0.24), Color(0.46, 0.34, 0.22), Color(0.55, 0.36, 0.18)]
+	for lkey in flat_keys + terrain_keys:
+		if wf_keys.has(lkey):
+			continue
+		var le2 := int(lkey.split("_")[0].substr(1))
+		var ln2 := int(lkey.split("_")[1].substr(1))
+		var lorg := chunk_origin(le2, ln2)
+		var lis_terr: bool = terrain_keys.has(lkey)
+		for li in range(16):
+			for lj in range(16):
+				var lseed := float(le2 * 733 + ln2 * 89 + li * 41 + lj * 43 + 131000)
+				if hash01(lseed * 1.53) > 0.26:
+					continue
+				var lcx := lorg.x + 31.0 + float(lj) * 60.0 + (hash01(lseed * 2.29) - 0.5) * 22.0
+				var lcz := lorg.y - 31.0 - float(li) * 60.0 - (hash01(lseed * 3.31) - 0.5) * 22.0
+				for lk in range(4):
+					var kkseed := lseed + float(lk * 113)
+					var kx2 := lcx + (hash01(kkseed * 4.19) - 0.5) * 11.0
+					var kz2 := lcz + (hash01(kkseed * 5.23) - 0.5) * 11.0
+					var khalf2 := 1.4 + hash01(kkseed * 6.07) * 1.8
+					var lcol: Color = lcols[int(hash01(kkseed * 7.13) * 4.0) % 4]
+					var lv := 0.92 + 0.16 * hash01(kkseed * 8.19)
+					lcol = Color(lcol.r * lv, lcol.g * lv, lcol.b * lv)
+					if lis_terr:
+						var ly00 := ground_y(kx2 - khalf2, kz2 - khalf2, chunk_med, terr)
+						var ly10 := ground_y(kx2 + khalf2, kz2 - khalf2, chunk_med, terr)
+						var ly11 := ground_y(kx2 + khalf2, kz2 + khalf2, chunk_med, terr)
+						var ly01 := ground_y(kx2 - khalf2, kz2 + khalf2, chunk_med, terr)
+						if ly00 < -9000.0 or ly10 < -9000.0 or ly11 < -9000.0 or ly01 < -9000.0:
+							continue
+						quad_n(lbuf, Vector3(kx2 - khalf2, ly00 + 0.075, kz2 - khalf2), Vector3(kx2 + khalf2, ly10 + 0.075, kz2 - khalf2), Vector3(kx2 + khalf2, ly11 + 0.075, kz2 + khalf2), Vector3(kx2 - khalf2, ly01 + 0.075, kz2 + khalf2), lcol, Vector3.UP)
+					else:
+						var lgy := ground_y(kx2, kz2, chunk_med, terr)
+						if lgy < -9000.0:
+							continue
+						quad_flat(lbuf, kx2 - khalf2, kz2 - khalf2, kx2 + khalf2, kz2 + khalf2, lgy - 0.102, lcol)
+					litter += 1
+	if litter > 0:
+		add_mesh(_arr(lbuf), make_plain_material(Color.WHITE, 1.0), self)
+	print("leaf litter clusters built: ", litter)
+
 	# ---------- Bluffs terrain ----------
 	for key in terrain_keys:
 		var tpath: String = "res://data/terrain/" + key + ".json"
