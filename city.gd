@@ -600,15 +600,29 @@ void fragment() {
 	fa[Mesh.ARRAY_COLOR] = found["c"]
 	add_mesh(fa, make_plain_material(Color.WHITE, 0.95), self)
 
-	# ---------- roads + sidewalks (downtown flat chunks) ----------
+	# ---------- roads + sidewalks (downtown flat + Scarborough terrain) ----------
 	# Real OSM centrelines (OpenStreetMap contributors, ODbL) converted to
-	# world coords by tools/convert_roads.py. Every vertex is seated on its
-	# own chunk's ground plane (chunk_med), the same plane the buildings sit
-	# on, so roads never float and never sink below the ground plane.
-	# Sidewalk ribbon runs 1.8 m wider per side, 0.02 below the asphalt.
+	# world coords by tools/convert_roads.py (downtown) and
+	# tools/fetch_scarborough_roads.py (Scarborough, Priority Queue 0b).
+	# Downtown vertices sit on their chunk's ground plane (chunk_med), the
+	# same plane the buildings sit on. Scarborough vertices are sampled
+	# from the real DTM heightmap (bilinear, segments subdivided to 20 m)
+	# so asphalt follows the terrain instead of floating at a median.
+	# Sidewalk ribbon runs 1.8 m wider per side, just below the asphalt.
+	var terr := {}
+	for tkey in terrain_keys:
+		var tp2: String = "res://data/terrain/" + tkey + ".json"
+		if FileAccess.file_exists(tp2):
+			var td2: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(tp2))
+			var te := int(tkey.split("_")[0].substr(1))
+			var tn := int(tkey.split("_")[1].substr(1))
+			terr[tkey] = {"org": chunk_origin(te, tn), "res": int(td2["res"]), "cell": float(td2["cell"]), "h": td2["h"]}
 	var roads_drawn := 0
-	if FileAccess.file_exists("res://data/roads.json"):
-		var rdata: Array = JSON.parse_string(FileAccess.get_file_as_string("res://data/roads.json"))
+	var rdata: Array = []
+	for rf in ["res://data/roads.json", "res://data/roads_scarborough.json"]:
+		if FileAccess.file_exists(rf):
+			rdata.append_array(JSON.parse_string(FileAccess.get_file_as_string(rf)))
+	if rdata.size() > 0:
 		var skip := {"footway": true, "steps": true, "path": true, "cycleway": true}
 		var rbuf := {"v": PackedVector3Array(), "n": PackedVector3Array(), "uv": PackedVector2Array(), "c": PackedColorArray()}
 		var sbuf := {"v": PackedVector3Array(), "n": PackedVector3Array(), "uv": PackedVector2Array(), "c": PackedColorArray()}
@@ -617,20 +631,41 @@ void fragment() {
 				continue
 			var rp: Array = rd["p"]
 			var half: float = float(rd["w"]) * 0.5
-			var ys: Array = []
+			# Expand to a 3D point list: subdivide segments to 20 m steps
+			# whenever either end sits in a terrain chunk, so the ribbon
+			# can follow the DTM; flat chunks keep their original nodes.
+			var pts3: Array = []
 			var ok := true
-			for p in rp:
-				var kk := "E%d_N%d" % [630 + int(floor(p[0] / 1000.0)), 4833 + int(floor(-p[1] / 1000.0))]
-				if not chunk_med.has(kk):
+			for i in rp.size():
+				var p: Array = rp[i]
+				var gy := ground_y(p[0], p[1], chunk_med, terr)
+				if gy < -9000.0:
 					ok = false
 					break
-				ys.append(float(chunk_med[kk]))
-			if not ok:
+				var lift := 0.05 if terr.has("E%d_N%d" % [630 + int(floor(p[0] / 1000.0)), 4833 + int(floor(-p[1] / 1000.0))]) else -0.04
+				if i > 0:
+					var prev: Array = rp[i - 1]
+					var seg_len := Vector2(p[0] - prev[0], p[1] - prev[1]).length()
+					var steps := int(ceil(seg_len / 20.0))
+					if steps > 1:
+						for s in range(1, steps):
+							var f := float(s) / float(steps)
+							var mx: float = prev[0] + (p[0] - prev[0]) * f
+							var mz: float = prev[1] + (p[1] - prev[1]) * f
+							var my := ground_y(mx, mz, chunk_med, terr)
+							if my < -9000.0:
+								ok = false
+								break
+							pts3.append(Vector3(mx, my + lift, mz))
+						if not ok:
+							break
+				pts3.append(Vector3(p[0], gy + lift, p[1]))
+			if not ok or pts3.size() < 2:
 				continue
 			roads_drawn += 1
-			for i in rp.size() - 1:
-				var a := Vector3(rp[i][0], ys[i] - 0.04, rp[i][1])
-				var b := Vector3(rp[i + 1][0], ys[i + 1] - 0.04, rp[i + 1][1])
+			for i in pts3.size() - 1:
+				var a: Vector3 = pts3[i]
+				var b: Vector3 = pts3[i + 1]
 				var dir := b - a
 				dir.y = 0.0
 				if dir.length() < 0.01:
@@ -824,6 +859,33 @@ void fragment() {
 	img4.save_png("res://shot-city-waterfront.png")
 	print("CAPTURED waterfront ", img4.get_size())
 	get_tree().quit()
+
+func ground_y(x: float, z: float, chunk_med: Dictionary, terr: Dictionary) -> float:
+	# Ground height at a world point: bilinear DTM sample in terrain
+	# chunks, chunk median plane in flat chunks, -9999 when unloaded.
+	var kk := "E%d_N%d" % [630 + int(floor(x / 1000.0)), 4833 + int(floor(-z / 1000.0))]
+	if terr.has(kk):
+		var t: Dictionary = terr[kk]
+		var org: Vector2 = t["org"]
+		var res: int = t["res"]
+		var cell: float = t["cell"]
+		var hs: Array = t["h"]
+		var fj := clampf((x - org.x) / cell, 0.0, float(res - 1))
+		var fi := clampf((z - org.y + 1000.0) / cell, 0.0, float(res - 1))
+		var j0 := int(floor(fj))
+		var i0 := int(floor(fi))
+		var j1 := mini(j0 + 1, res - 1)
+		var i1 := mini(i0 + 1, res - 1)
+		var tj := fj - j0
+		var ti := fi - i0
+		var h00: float = hs[i0 * res + j0]
+		var h01: float = hs[i0 * res + j1]
+		var h10: float = hs[i1 * res + j0]
+		var h11: float = hs[i1 * res + j1]
+		return lerpf(lerpf(h00, h01, tj), lerpf(h10, h11, tj), ti)
+	if chunk_med.has(kk):
+		return float(chunk_med[kk])
+	return -9999.0
 
 func quad_flat(b: Dictionary, x0: float, z0: float, x1: float, z1: float, y: float, col: Color) -> void:
 	tri_n(b, Vector3(x0, y, z0), Vector3(x1, y, z0), Vector3(x1, y, z1), col, Vector3.UP)
