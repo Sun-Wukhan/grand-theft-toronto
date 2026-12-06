@@ -1016,6 +1016,56 @@ void fragment() {
 		add_mesh(_arr(wbuf), make_plain_material(Color.WHITE, 1.0), self)
 	print("worn ground streaks built: ", wstreaks)
 
+	# ---------- scrub clusters (Queue 2, procedural aerial step 7) ----------
+	# A sixth layer: clustered scrub, three small quads grouped per seed
+	# point on a jittered 75 m grid, so open ground gains the clustered
+	# vegetation mottling real aerial imagery shows instead of only
+	# uniform scatter. Seated just above the worn streaks (flat: plane
+	# - 0.105 offset via ground_y; terrain: DTM + 0.07) and still below
+	# roads, sidewalks and lots. Waterfront chunks are skipped again.
+	var cbuf := {"v": PackedVector3Array(), "n": PackedVector3Array(), "uv": PackedVector2Array(), "c": PackedColorArray()}
+	var clusters := 0
+	var ccols: Array = [Color(0.30, 0.38, 0.20), Color(0.36, 0.40, 0.22), Color(0.42, 0.40, 0.26), Color(0.27, 0.34, 0.19)]
+	for ckey in flat_keys + terrain_keys:
+		if wf_keys.has(ckey):
+			continue
+		var ce2 := int(ckey.split("_")[0].substr(1))
+		var cn2 := int(ckey.split("_")[1].substr(1))
+		var corg := chunk_origin(ce2, cn2)
+		var cis_terr: bool = terrain_keys.has(ckey)
+		for ci in range(13):
+			for cj in range(13):
+				var cseed := float(ce2 * 911 + cn2 * 107 + ci * 31 + cj * 37 + 92000)
+				if hash01(cseed * 1.61) > 0.30:
+					continue
+				var ccx := corg.x + 38.0 + float(cj) * 75.0 + (hash01(cseed * 2.37) - 0.5) * 26.0
+				var ccz := corg.y - 38.0 - float(ci) * 75.0 - (hash01(cseed * 3.41) - 0.5) * 26.0
+				for ck in range(3):
+					var kseed := cseed + float(ck * 101)
+					var kx := ccx + (hash01(kseed * 4.23) - 0.5) * 14.0
+					var kz := ccz + (hash01(kseed * 5.29) - 0.5) * 14.0
+					var khalf := 2.6 + hash01(kseed * 6.11) * 3.4
+					var ccol: Color = ccols[int(hash01(kseed * 7.17) * 4.0) % 4]
+					var cv := 0.92 + 0.16 * hash01(kseed * 8.23)
+					ccol = Color(ccol.r * cv, ccol.g * cv, ccol.b * cv)
+					if cis_terr:
+						var cy00 := ground_y(kx - khalf, kz - khalf, chunk_med, terr)
+						var cy10 := ground_y(kx + khalf, kz - khalf, chunk_med, terr)
+						var cy11 := ground_y(kx + khalf, kz + khalf, chunk_med, terr)
+						var cy01 := ground_y(kx - khalf, kz + khalf, chunk_med, terr)
+						if cy00 < -9000.0 or cy10 < -9000.0 or cy11 < -9000.0 or cy01 < -9000.0:
+							continue
+						quad_n(cbuf, Vector3(kx - khalf, cy00 + 0.07, kz - khalf), Vector3(kx + khalf, cy10 + 0.07, kz - khalf), Vector3(kx + khalf, cy11 + 0.07, kz + khalf), Vector3(kx - khalf, cy01 + 0.07, kz + khalf), ccol, Vector3.UP)
+					else:
+						var cgy := ground_y(kx, kz, chunk_med, terr)
+						if cgy < -9000.0:
+							continue
+						quad_flat(cbuf, kx - khalf, kz - khalf, kx + khalf, kz + khalf, cgy - 0.105, ccol)
+					clusters += 1
+	if clusters > 0:
+		add_mesh(_arr(cbuf), make_plain_material(Color.WHITE, 1.0), self)
+	print("scrub clusters built: ", clusters)
+
 	# ---------- Bluffs terrain ----------
 	for key in terrain_keys:
 		var tpath: String = "res://data/terrain/" + key + ".json"
