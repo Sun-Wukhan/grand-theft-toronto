@@ -209,6 +209,7 @@ void fragment() {
 	var junk := {"v": PackedVector3Array(), "n": PackedVector3Array(), "uv": PackedVector2Array(), "c": PackedColorArray()}
 	var lots := {"v": PackedVector3Array(), "n": PackedVector3Array(), "uv": PackedVector2Array(), "c": PackedColorArray()}
 	var found := {"v": PackedVector3Array(), "n": PackedVector3Array(), "uv": PackedVector2Array(), "c": PackedColorArray()}
+	var fences := {"v": PackedVector3Array(), "n": PackedVector3Array(), "uv": PackedVector2Array(), "c": PackedColorArray()}
 	var flat_keys: Array = []
 	for e in range(628, 632):
 		for n in range(4831, 4835):
@@ -219,6 +220,7 @@ void fragment() {
 			terrain_keys.append("E%d_N%d" % [e, n])
 	var total_kept := 0
 	var total_lots := 0
+	var total_fences := 0
 	var total_detail := 0
 	var chunk_med := {}
 	# ---------- waterfront pre-scan (Priority Queue 0) ----------
@@ -494,18 +496,42 @@ void fragment() {
 				# 0.28 m shows above grade, in a darker concrete tone.
 				push_box(found, Vector3(wcen.x, base - 2.0, wcen.y), Vector3(bw + 0.4, 2.28, bd + 0.4), Color(0.38, 0.37, 0.35))
 				# Lot: a muted parcel around the house (not lawn-sea) plus a
-				# concrete driveway strip up to the house edge.
+				# concrete driveway strip up to the house edge. Queue 0
+				# close polish (Dec 6): the parcel margin shrinks 3.0 m to
+				# 1.8 m and the concrete variant gets rarer (12 percent)
+				# and darker, so lots stop reading as pale cake-stand pads
+				# under the houses in the street-level capture.
 				var lot_y := base - 0.08
-				var lx0 := org.x + mnx - 3.0
-				var lx1 := org.x + mxx + 3.0
-				var lz0 := org.y - mxy - 3.0
-				var lz1 := org.y - mny + 3.0
+				var lx0 := org.x + mnx - 1.8
+				var lx1 := org.x + mxx + 1.8
+				var lz0 := org.y - mxy - 1.8
+				var lz1 := org.y - mny + 1.8
 				var lv := 0.92 + 0.16 * hash01(wcen.x * 0.91 + (-wcen.y) * 1.31)
-				var lot_col := Color(0.36 * lv, 0.40 * lv, 0.27 * lv) if hash01(wcen.x * 1.73 + (-wcen.y) * 0.43) < 0.7 else Color(0.48 * lv, 0.47 * lv, 0.44 * lv)
+				var lot_col := Color(0.36 * lv, 0.40 * lv, 0.27 * lv) if hash01(wcen.x * 1.73 + (-wcen.y) * 0.43) < 0.88 else Color(0.36 * lv, 0.35 * lv, 0.33 * lv)
 				quad_flat(lots, lx0, lz0, lx1, lz1, lot_y, lot_col)
 				var dw := minf(3.2, bw * 0.4)
-				quad_flat(lots, wcen.x + bw * 0.5 - dw * 0.5, lz0, wcen.x + bw * 0.5 + dw * 0.5, org.y - mny, lot_y + 0.015, Color(0.55, 0.54, 0.52))
+				quad_flat(lots, wcen.x + bw * 0.5 - dw * 0.5, lz0, wcen.x + bw * 0.5 + dw * 0.5, org.y - mny, lot_y + 0.015, Color(0.47, 0.46, 0.44))
 				total_lots += 1
+				# Backyard fences (Queue 0d, Navid Dec 5: "Allow fences
+				# also"): seeded so most but not all lots get them. A rear
+				# run along the back lot line plus side runs from the rear
+				# line forward to the house's rear wall only, so fences
+				# read between backyards and never cross the front yard,
+				# the driveway strip (which sits inside the lot's east
+				# edge, clear of the side line) or any road. Boxes sink
+				# 0.35 m so slope gaps never show air underneath.
+				if bw > 4.0 and bd > 4.0 and hash01(wcen.x * 2.53 + (-wcen.y) * 4.19) < 0.72:
+					var fv := 0.9 + 0.2 * hash01(wcen.x * 3.71 + (-wcen.y) * 1.93)
+					var fcol := Color(0.48 * fv, 0.38 * fv, 0.27 * fv)
+					var fz := lz1 - 0.15
+					var fh := 1.1
+					push_box(fences, Vector3(wcen.x, base - 0.35, fz), Vector3((lx1 - lx0) - 0.3, fh + 0.35, 0.09), fcol)
+					var sz0 := org.y - mxy
+					var slen := fz - sz0
+					if slen > 1.0:
+						push_box(fences, Vector3(lx0 + 0.15, base - 0.35, sz0 + slen * 0.5), Vector3(0.09, fh + 0.35, slen), fcol)
+						push_box(fences, Vector3(lx1 - 0.15, base - 0.35, sz0 + slen * 0.5), Vector3(0.09, fh + 0.35, slen), fcol)
+					total_fences += 1
 				# Archetype detail (same seeded arch as the roof block):
 				# chimney on most houses, plus one signature piece each.
 				if bw > 3.0 and bd > 3.0:
@@ -567,6 +593,7 @@ void fragment() {
 					push_box(junk, Vector3(wcen.x + ox, top, wcen.y + oz), Vector3(hw, hh, hd), Color(gcol, gcol, gcol * 0.97))
 	print("city buildings kept: ", total_kept)
 	print("lots and foundation skirts built: ", total_lots)
+	print("backyard fences built: ", total_fences)
 	print("house archetypes detailed: ", total_detail)
 	for k in MATS:
 		var sa: Array = []
@@ -612,16 +639,28 @@ void fragment() {
 	fa[Mesh.ARRAY_TEX_UV] = found["uv"]
 	fa[Mesh.ARRAY_COLOR] = found["c"]
 	add_mesh(fa, make_plain_material(Color.WHITE, 0.95), self)
+	var fna: Array = []
+	fna.resize(Mesh.ARRAY_MAX)
+	fna[Mesh.ARRAY_VERTEX] = fences["v"]
+	fna[Mesh.ARRAY_NORMAL] = fences["n"]
+	fna[Mesh.ARRAY_TEX_UV] = fences["uv"]
+	fna[Mesh.ARRAY_COLOR] = fences["c"]
+	add_mesh(fna, make_plain_material(Color.WHITE, 0.95), self)
 
 	# ---------- roads + sidewalks (downtown flat + Scarborough terrain) ----------
 	# Real OSM centrelines (OpenStreetMap contributors, ODbL) converted to
 	# world coords by tools/convert_roads.py (downtown) and
 	# tools/fetch_scarborough_roads.py (Scarborough, Priority Queue 0b).
-	# Downtown vertices sit on their chunk's ground plane (chunk_med), the
-	# same plane the buildings sit on. Scarborough vertices are sampled
-	# from the real DTM heightmap (bilinear, segments subdivided to 20 m)
-	# so asphalt follows the terrain instead of floating at a median.
-	# Sidewalk ribbon runs 1.8 m wider per side, just below the asphalt.
+	# Rendering fix (Navid, Dec 5: streets dug into the grass as jagged
+	# stepped ribbons): segments are subdivided to 5 m, heights are
+	# smoothed along each way with two [0.25, 0.5, 0.25] passes so the
+	# surface is continuous instead of raw DTM steps, every vertex sits
+	# a consistent lift ABOVE the ground (0.14 m on terrain, 0.07 m on
+	# flat chunks, never below grade) so they sit on the land without
+	# z-fighting or trenching, joints
+	# are mitered from averaged segment directions so edges stay straight
+	# and clean at corners, and a curb strip runs between the asphalt
+	# edge and the wider sidewalk so asphalt meets the lot cleanly.
 	var terr := {}
 	for tkey in terrain_keys:
 		var tp2: String = "res://data/terrain/" + tkey + ".json"
@@ -639,74 +678,109 @@ void fragment() {
 		var skip := {"footway": true, "steps": true, "path": true, "cycleway": true}
 		var rbuf := {"v": PackedVector3Array(), "n": PackedVector3Array(), "uv": PackedVector2Array(), "c": PackedColorArray()}
 		var sbuf := {"v": PackedVector3Array(), "n": PackedVector3Array(), "uv": PackedVector2Array(), "c": PackedColorArray()}
+		var cbuf := {"v": PackedVector3Array(), "n": PackedVector3Array(), "uv": PackedVector2Array(), "c": PackedColorArray()}
 		for rd in rdata:
 			if skip.has(rd["c"]):
 				continue
 			var rp: Array = rd["p"]
 			var half: float = float(rd["w"]) * 0.5
-			# Expand to a 3D point list: subdivide segments to 20 m steps
-			# whenever either end sits in a terrain chunk, so the ribbon
-			# can follow the DTM; flat chunks keep their original nodes.
-			var pts3: Array = []
+			# Expand to a 3D point list at 5 m steps, sampling ground per
+			# point, then smooth the heights along the way.
+			var raw: Array = []
 			var ok := true
 			for i in rp.size():
 				var p: Array = rp[i]
+				if i > 0:
+					var prev: Array = rp[i - 1]
+					var seg_len := Vector2(p[0] - prev[0], p[1] - prev[1]).length()
+					var steps := int(ceil(seg_len / 5.0))
+					for st in range(1, steps):
+						var f := float(st) / float(steps)
+						var mx: float = prev[0] + (p[0] - prev[0]) * f
+						var mz: float = prev[1] + (p[1] - prev[1]) * f
+						var my := ground_y(mx, mz, chunk_med, terr)
+						if my < -9000.0:
+							ok = false
+							break
+						raw.append(Vector3(mx, my, mz))
+					if not ok:
+						break
 				var gy := ground_y(p[0], p[1], chunk_med, terr)
 				if gy < -9000.0:
 					ok = false
 					break
-				var lift := 0.05 if terr.has("E%d_N%d" % [630 + int(floor(p[0] / 1000.0)), 4833 + int(floor(-p[1] / 1000.0))]) else -0.04
-				if i > 0:
-					var prev: Array = rp[i - 1]
-					var seg_len := Vector2(p[0] - prev[0], p[1] - prev[1]).length()
-					var steps := int(ceil(seg_len / 20.0))
-					if steps > 1:
-						for s in range(1, steps):
-							var f := float(s) / float(steps)
-							var mx: float = prev[0] + (p[0] - prev[0]) * f
-							var mz: float = prev[1] + (p[1] - prev[1]) * f
-							var my := ground_y(mx, mz, chunk_med, terr)
-							if my < -9000.0:
-								ok = false
-								break
-							pts3.append(Vector3(mx, my + lift, mz))
-						if not ok:
-							break
-				pts3.append(Vector3(p[0], gy + lift, p[1]))
-			if not ok or pts3.size() < 2:
+				raw.append(Vector3(p[0], gy, p[1]))
+			if not ok or raw.size() < 2:
 				continue
+			# Two smoothing passes over the sampled heights.
+			var smpts: Array = raw.duplicate()
+			for _pass in 2:
+				var nxt: Array = smpts.duplicate()
+				for i in range(1, smpts.size() - 1):
+					var a: Vector3 = smpts[i - 1]
+					var b: Vector3 = smpts[i]
+					var c: Vector3 = smpts[i + 1]
+					nxt[i] = Vector3(b.x, a.y * 0.25 + b.y * 0.5 + c.y * 0.25, b.z)
+				smpts = nxt
+			# Apply the consistent lift, terrain versus flat.
+			var pts3: Array = []
+			for q in smpts:
+				var v: Vector3 = q
+				var kk := "E%d_N%d" % [630 + int(floor(v.x / 1000.0)), 4833 + int(floor(-v.z / 1000.0))]
+				v.y += 0.14 if terr.has(kk) else 0.07
+				pts3.append(v)
 			roads_drawn += 1
+			# Mitered edge points: average the adjacent segment directions
+			# at each interior point so corners have one clean edge pair.
+			var lefts: Array = []
+			var rights: Array = []
+			for i in pts3.size():
+				var dir := Vector3.ZERO
+				if i > 0:
+					var d0: Vector3 = pts3[i] - pts3[i - 1]
+					d0.y = 0.0
+					if d0.length() > 0.01:
+						dir += d0.normalized()
+				if i < pts3.size() - 1:
+					var d1: Vector3 = pts3[i + 1] - pts3[i]
+					d1.y = 0.0
+					if d1.length() > 0.01:
+						dir += d1.normalized()
+				if dir.length() < 0.01:
+					dir = Vector3(1, 0, 0)
+				dir = dir.normalized()
+				var perp := Vector3(-dir.z, 0, dir.x)
+				lefts.append(pts3[i] - perp * half)
+				rights.append(pts3[i] + perp * half)
 			for i in pts3.size() - 1:
 				var a: Vector3 = pts3[i]
 				var b: Vector3 = pts3[i + 1]
-				var dir := b - a
-				dir.y = 0.0
-				if dir.length() < 0.01:
-					continue
-				dir = dir.normalized()
-				var perp := Vector3(-dir.z, 0, dir.x)
-				var rp2 := perp * half
-				quad_n(rbuf, a - rp2, a + rp2, b + rp2, b - rp2, Color(0.16, 0.16, 0.17), Vector3.UP)
-				var sp := perp * (half + 1.8)
-				var a2 := a
-				a2.y -= 0.02
-				var b2 := b
-				b2.y -= 0.02
-				quad_n(sbuf, a2 - sp, a2 + sp, b2 + sp, b2 - sp, Color(0.52, 0.52, 0.50), Vector3.UP)
-		var sarr: Array = []
-		sarr.resize(Mesh.ARRAY_MAX)
-		sarr[Mesh.ARRAY_VERTEX] = sbuf["v"]
-		sarr[Mesh.ARRAY_NORMAL] = sbuf["n"]
-		sarr[Mesh.ARRAY_TEX_UV] = sbuf["uv"]
-		sarr[Mesh.ARRAY_COLOR] = sbuf["c"]
-		add_mesh(sarr, make_plain_material(Color.WHITE, 1.0), self)
-		var rarr: Array = []
-		rarr.resize(Mesh.ARRAY_MAX)
-		rarr[Mesh.ARRAY_VERTEX] = rbuf["v"]
-		rarr[Mesh.ARRAY_NORMAL] = rbuf["n"]
-		rarr[Mesh.ARRAY_TEX_UV] = rbuf["uv"]
-		rarr[Mesh.ARRAY_COLOR] = rbuf["c"]
-		add_mesh(rarr, make_plain_material(Color.WHITE, 0.95), self)
+				quad_n(rbuf, lefts[i], rights[i], rights[i + 1], lefts[i + 1], Color(0.16, 0.16, 0.17), Vector3.UP)
+				var perp2: Vector3 = (rights[i] - lefts[i]).normalized()
+				var cl := a - perp2 * (half + 0.3)
+				var cr := a + perp2 * (half + 0.3)
+				var cl2 := b - perp2 * (half + 0.3)
+				var cr2 := b + perp2 * (half + 0.3)
+				var ca := a
+				ca.y -= 0.03
+				var cb := b
+				cb.y -= 0.03
+				quad_n(cbuf, Vector3(cl.x, ca.y, cl.z), Vector3(cr.x, ca.y, cr.z), Vector3(cr2.x, cb.y, cr2.z), Vector3(cl2.x, cb.y, cl2.z), Color(0.40, 0.40, 0.38), Vector3.UP)
+				var sl := a - perp2 * (half + 2.1)
+				var sr := a + perp2 * (half + 2.1)
+				var sl2 := b - perp2 * (half + 2.1)
+				var sr2 := b + perp2 * (half + 2.1)
+				var sa := a
+				sa.y -= 0.06
+				var sb := b
+				sb.y -= 0.06
+				quad_n(sbuf, Vector3(sl.x, sa.y, sl.z), Vector3(sr.x, sa.y, sr.z), Vector3(sr2.x, sb.y, sr2.z), Vector3(sl2.x, sb.y, sl2.z), Color(0.52, 0.52, 0.50), Vector3.UP)
+		var smat := make_plain_material(Color.WHITE, 1.0)
+		add_mesh(_arr(sbuf), smat, self)
+		var cmat := make_plain_material(Color.WHITE, 1.0)
+		add_mesh(_arr(cbuf), cmat, self)
+		var rmat := make_plain_material(Color.WHITE, 0.95)
+		add_mesh(_arr(rbuf), rmat, self)
 	print("roads drawn: ", roads_drawn)
 	print("waterfront land cells built: ", wf_cells, " (shore cells: ", wf_shore, ")")
 
@@ -871,7 +945,28 @@ void fragment() {
 	var img4 := get_viewport().get_texture().get_image()
 	img4.save_png("res://shot-city-waterfront.png")
 	print("CAPTURED waterfront ", img4.get_size())
+	# 5: street level in Brooklawn / Cliffcrest (Queue 0 close pass):
+	# low and close, so road seating, eave seating, wall palette and
+	# backyard fence lines can be judged at the scale a player sees
+	# them, not only from the high plateau camera.
+	cam.position = Vector3(12580, 118, -12180)
+	cam.look_at(Vector3(12320, 94, -12520), Vector3.UP)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	await RenderingServer.frame_post_draw
+	var img5 := get_viewport().get_texture().get_image()
+	img5.save_png("res://shot-city-street.png")
+	print("CAPTURED street ", img5.get_size())
 	get_tree().quit()
+
+func _arr(b: Dictionary) -> Array:
+	var a: Array = []
+	a.resize(Mesh.ARRAY_MAX)
+	a[Mesh.ARRAY_VERTEX] = b["v"]
+	a[Mesh.ARRAY_NORMAL] = b["n"]
+	a[Mesh.ARRAY_TEX_UV] = b["uv"]
+	a[Mesh.ARRAY_COLOR] = b["c"]
+	return a
 
 func ground_y(x: float, z: float, chunk_med: Dictionary, terr: Dictionary) -> float:
 	# Ground height at a world point: bilinear DTM sample in terrain
