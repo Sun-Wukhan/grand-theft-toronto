@@ -876,6 +876,51 @@ void fragment() {
 		add_mesh(_arr(fbuf), make_plain_material(Color.WHITE, 1.0), self)
 	print("fine ground patches built: ", fpatches)
 
+	# ---------- micro ground speckles (Queue 2, procedural aerial step 4) ----------
+	# A third, smallest layer: tiny soil, gravel and moss speckles on a
+	# jittered 22 m grid, seated a hair above the fine layer (flat: plane
+	# + 0.04; terrain: DTM + 0.06) and still below roads, sidewalks and
+	# lots, so street level ground reads as granular aerial texture
+	# instead of smooth tinted quads.
+	var sbuf := {"v": PackedVector3Array(), "n": PackedVector3Array(), "uv": PackedVector2Array(), "c": PackedColorArray()}
+	var speckles := 0
+	var scols: Array = [Color(0.36, 0.30, 0.24), Color(0.55, 0.53, 0.46), Color(0.30, 0.38, 0.22), Color(0.50, 0.44, 0.30)]
+	for skey in flat_keys + terrain_keys:
+		if wf_keys.has(skey):
+			continue
+		var se := int(skey.split("_")[0].substr(1))
+		var sn := int(skey.split("_")[1].substr(1))
+		var sorg := chunk_origin(se, sn)
+		var sis_terr: bool = terrain_keys.has(skey)
+		for si in range(45):
+			for sj in range(45):
+				var sseed := float(se * 397 + sn * 53 + si * 13 + sj * 7 + 27000)
+				if hash01(sseed * 1.71) > 0.30:
+					continue
+				var scx := sorg.x + 11.0 + float(sj) * 22.0 + (hash01(sseed * 2.41) - 0.5) * 9.0
+				var scz := sorg.y - 11.0 - float(si) * 22.0 - (hash01(sseed * 3.53) - 0.5) * 9.0
+				var shalf := 1.2 + hash01(sseed * 4.83) * 2.0
+				var scol: Color = scols[int(hash01(sseed * 5.99) * 4.0) % 4]
+				var sv := 0.92 + 0.16 * hash01(sseed * 6.51)
+				scol = Color(scol.r * sv, scol.g * sv, scol.b * sv)
+				if sis_terr:
+					var sy00 := ground_y(scx - shalf, scz - shalf, chunk_med, terr)
+					var sy10 := ground_y(scx + shalf, scz - shalf, chunk_med, terr)
+					var sy11 := ground_y(scx + shalf, scz + shalf, chunk_med, terr)
+					var sy01 := ground_y(scx - shalf, scz + shalf, chunk_med, terr)
+					if sy00 < -9000.0 or sy10 < -9000.0 or sy11 < -9000.0 or sy01 < -9000.0:
+						continue
+					quad_n(sbuf, Vector3(scx - shalf, sy00 + 0.06, scz - shalf), Vector3(scx + shalf, sy10 + 0.06, scz - shalf), Vector3(scx + shalf, sy11 + 0.06, scz + shalf), Vector3(scx - shalf, sy01 + 0.06, scz + shalf), scol, Vector3.UP)
+				else:
+					var sgy := ground_y(scx, scz, chunk_med, terr)
+					if sgy < -9000.0:
+						continue
+					quad_flat(sbuf, scx - shalf, scz - shalf, scx + shalf, scz + shalf, sgy - 0.11, scol)
+				speckles += 1
+	if speckles > 0:
+		add_mesh(_arr(sbuf), make_plain_material(Color.WHITE, 1.0), self)
+	print("micro ground speckles built: ", speckles)
+
 	# ---------- Bluffs terrain ----------
 	for key in terrain_keys:
 		var tpath: String = "res://data/terrain/" + key + ".json"
