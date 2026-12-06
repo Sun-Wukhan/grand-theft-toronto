@@ -380,6 +380,13 @@ void fragment() {
 			var br := 0.84 + 0.24 * hash01(wcen.x * 1.37 + (-wcen.y) * 0.71)
 			var tint := Color(br * (0.94 + 0.10 * hash01(wcen.x * 0.37)), br, br * (0.93 + 0.11 * hash01((-wcen.y) * 0.53)))
 			var base_cls := cls_of(h, hash01(wcen.x * 3.77 + (-wcen.y) * 1.97))
+			# Queue 0c: houses take a seeded Toronto wall palette (red-brown
+			# brick, beige brick, siding grey, cream, taupe) instead of the
+			# near-white tint that made every house read as a toy model.
+			# White survives only as trim in the archetype detail boxes.
+			if h < 14.0 and (base_cls == "low" or base_cls == "brick"):
+				var wall_cols: Array[Color] = [Color(0.60, 0.40, 0.32), Color(0.76, 0.66, 0.53), Color(0.62, 0.64, 0.66), Color(0.82, 0.75, 0.64), Color(0.58, 0.49, 0.42), Color(0.68, 0.56, 0.46), Color(0.55, 0.36, 0.30), Color(0.72, 0.70, 0.66)]
+				tint = wall_cols[mini(7, int(hash01(wcen.x * 6.23 + (-wcen.y) * 3.41) * 8.0))]
 			var variant := 0
 			if (base_cls == "glass" or base_cls == "concrete" or base_cls == "darkglass") and hash01(wcen.x * 2.91 + (-wcen.y) * 1.13) >= 0.5:
 				variant = 1
@@ -437,29 +444,35 @@ void fragment() {
 			# dormer / chimney detail is added in the h < 14 detail block
 			# below. Taller buildings keep plain extrusions (distance LOD).
 			var arch := mini(9, int(hash01(wcen.x * 5.13 + (-wcen.y) * 2.87) * 10.0))
-			var ridge_fs: Array[float] = [0.45, 0.22, 0.30, 0.25, 0.35, 0.50, 0.28, 0.32, 0.18, 0.38]
+			var ridge_fs: Array[float] = [0.48, 0.34, 0.38, 0.36, 0.42, 0.52, 0.36, 0.40, 0.18, 0.44]
 			var ridge_f: float = ridge_fs[arch]
-			# Seeded roof colour: shingle grey, brown, charcoal, rust red
-			# or slate blue-grey, so neighbouring houses do not share one
-			# flat roof tone. Modern infill (8) always takes charcoal.
-			var roof_cols: Array[Color] = [Color(0.95, 0.93, 0.90), Color(1.05, 0.82, 0.62), Color(0.62, 0.62, 0.66), Color(1.08, 0.66, 0.55), Color(0.78, 0.86, 0.95)]
-			var roof_tint: Color = roof_cols[mini(4, int(hash01(wcen.x * 4.31 + (-wcen.y) * 6.17) * 5.0))] if arch != 8 else Color(0.55, 0.55, 0.58)
+			# Queue 0c: muted shingle palette only (dark grey, charcoal,
+			# weathered brown, muted brick red, slate). The old tints ran
+			# above 1.0 and rendered as bright orange and red hats.
+			var roof_cols: Array[Color] = [Color(0.50, 0.50, 0.53), Color(0.36, 0.36, 0.39), Color(0.54, 0.43, 0.35), Color(0.56, 0.35, 0.29), Color(0.43, 0.49, 0.55)]
+			var roof_tint: Color = roof_cols[mini(4, int(hash01(wcen.x * 4.31 + (-wcen.y) * 6.17) * 5.0))] if arch != 8 else Color(0.30, 0.30, 0.33)
 			if gable:
-				var rh := minf(2.8, ridge_f * minf(bw, bd))
-				var nw := Vector3(org.x + mnx, top, org.y - mxy)
-				var ne := Vector3(org.x + mxx, top, org.y - mxy)
-				var se := Vector3(org.x + mxx, top, org.y - mny)
-				var sw := Vector3(org.x + mnx, top, org.y - mny)
+				# Queue 0c: roof seated INTO the wall box. Eaves drop 0.12 m
+				# below the wall top with a thin 0.35 m overhang, and ridge
+				# height is clamped proportionate to the short side, so the
+				# roof reads as pitched mass, not a flat hat on a slab.
+				var rh := clampf(ridge_f * minf(bw, bd), 1.1, 2.6)
+				var ey := top - 0.12
+				var ov := 0.35
+				var nw := Vector3(org.x + mnx - ov, ey, org.y - mxy - ov)
+				var ne := Vector3(org.x + mxx + ov, ey, org.y - mxy - ov)
+				var se := Vector3(org.x + mxx + ov, ey, org.y - mny + ov)
+				var sw := Vector3(org.x + mnx - ov, ey, org.y - mny + ov)
 				if bw >= bd:
-					var rw := Vector3(org.x + mnx, top + rh, org.y - lcy)
-					var re := Vector3(org.x + mxx, top + rh, org.y - lcy)
+					var rw := Vector3(org.x + mnx - ov, ey + rh, org.y - lcy)
+					var re := Vector3(org.x + mxx + ov, ey + rh, org.y - lcy)
 					quad_n(rb, nw, ne, re, rw, roof_tint, Vector3.UP)
 					quad_n(rb, se, sw, rw, re, roof_tint, Vector3.UP)
 					tri_n(rb, sw, nw, rw, roof_tint, Vector3(-1, 0, 0))
 					tri_n(rb, ne, se, re, roof_tint, Vector3(1, 0, 0))
 				else:
-					var rn := Vector3(org.x + lcx, top + rh, org.y - mxy)
-					var rs := Vector3(org.x + lcx, top + rh, org.y - mny)
+					var rn := Vector3(org.x + lcx, ey + rh, org.y - mxy - ov)
+					var rs := Vector3(org.x + lcx, ey + rh, org.y - mny + ov)
 					quad_n(rb, ne, se, rs, rn, roof_tint, Vector3.UP)
 					quad_n(rb, sw, nw, rn, rs, roof_tint, Vector3.UP)
 					tri_n(rb, nw, ne, rn, roof_tint, Vector3(0, 0, -1))
@@ -476,10 +489,10 @@ void fragment() {
 					rb["uv"].append(Vector2((org.x + p.x) * 0.06, (org.y - p.y) * 0.06))
 					rb["c"].append(tint)
 			if h < 14.0:
-				# Foundation skirt: concrete pad from 2 m below grade to 0.55 m
-				# above it, slightly wider than the footprint, so a house on a
-				# slope never shows air underneath.
-				push_box(found, Vector3(wcen.x, base - 2.0, wcen.y), Vector3(bw + 0.6, 2.55, bd + 0.6), Color(0.52, 0.51, 0.49))
+				# Foundation skirt (Queue 0c): thinned and darkened so it
+				# reads as a concrete skirt line, not a cake stand: only
+				# 0.28 m shows above grade, in a darker concrete tone.
+				push_box(found, Vector3(wcen.x, base - 2.0, wcen.y), Vector3(bw + 0.4, 2.28, bd + 0.4), Color(0.38, 0.37, 0.35))
 				# Lot: a muted parcel around the house (not lawn-sea) plus a
 				# concrete driveway strip up to the house edge.
 				var lot_y := base - 0.08
