@@ -1424,6 +1424,57 @@ void fragment() {
 		add_mesh(_arr(bkbuf), make_plain_material(Color.WHITE, 1.0), self)
 	print("bark chips built: ", barks)
 
+	# ---------- limestone gravel clusters (Queue 2, procedural aerial step 15) ----------
+	# A fourteenth layer: clustered pale limestone gravel, four small
+	# light grey quads grouped per seed point on a jittered 28 m grid, so
+	# open ground gains the pale gravel speckle Toronto aerial imagery
+	# shows on shoulders, laneway aprons and worn path edges. Seated just
+	# above the bark chips (flat: plane - 0.081 offset via ground_y;
+	# terrain: DTM + 0.11) and still below roads, sidewalks and lots.
+	# Waterfront chunks are skipped again so no gravel can float on the lake.
+	var grbuf := {"v": PackedVector3Array(), "n": PackedVector3Array(), "uv": PackedVector2Array(), "c": PackedColorArray()}
+	var gravels := 0
+	var grcols: Array = [Color(0.66, 0.64, 0.59), Color(0.58, 0.56, 0.52), Color(0.72, 0.70, 0.65), Color(0.52, 0.51, 0.47)]
+	for grkey in flat_keys + terrain_keys:
+		if wf_keys.has(grkey):
+			continue
+		var gre := int(grkey.split("_")[0].substr(1))
+		var grn := int(grkey.split("_")[1].substr(1))
+		var grorg := chunk_origin(gre, grn)
+		var gr_terr: bool = terrain_keys.has(grkey)
+		for gri in range(35):
+			for grj in range(35):
+				var grseed := float(gre * 1031 + grn * 167 + gri * 73 + grj * 79 + 389000)
+				if hash01(grseed * 1.91) > 0.12:
+					continue
+				var grcx := grorg.x + 14.0 + float(grj) * 28.0 + (hash01(grseed * 2.67) - 0.5) * 11.0
+				var grcz := grorg.y - 14.0 - float(gri) * 28.0 - (hash01(grseed * 3.71) - 0.5) * 11.0
+				for grk in range(4):
+					var kgrseed := grseed + float(grk * 179)
+					var kx9 := grcx + (hash01(kgrseed * 4.53) - 0.5) * 5.0
+					var kz9 := grcz + (hash01(kgrseed * 5.61) - 0.5) * 5.0
+					var khalf9 := 0.6 + hash01(kgrseed * 6.31) * 1.0
+					var grcol: Color = grcols[int(hash01(kgrseed * 7.43) * 4.0) % 4]
+					var grv := 0.92 + 0.16 * hash01(kgrseed * 8.51)
+					grcol = Color(grcol.r * grv, grcol.g * grv, grcol.b * grv)
+					if gr_terr:
+						var gy00 := ground_y(kx9 - khalf9, kz9 - khalf9, chunk_med, terr)
+						var gy10 := ground_y(kx9 + khalf9, kz9 - khalf9, chunk_med, terr)
+						var gy11 := ground_y(kx9 + khalf9, kz9 + khalf9, chunk_med, terr)
+						var gy01 := ground_y(kx9 - khalf9, kz9 + khalf9, chunk_med, terr)
+						if gy00 < -9000.0 or gy10 < -9000.0 or gy11 < -9000.0 or gy01 < -9000.0:
+							continue
+						quad_n(grbuf, Vector3(kx9 - khalf9, gy00 + 0.11, kz9 - khalf9), Vector3(kx9 + khalf9, gy10 + 0.11, kz9 - khalf9), Vector3(kx9 + khalf9, gy11 + 0.11, kz9 + khalf9), Vector3(kx9 - khalf9, gy01 + 0.11, kz9 + khalf9), grcol, Vector3.UP)
+					else:
+						var grgy := ground_y(kx9, kz9, chunk_med, terr)
+						if grgy < -9000.0:
+							continue
+						quad_flat(grbuf, kx9 - khalf9, kz9 - khalf9, kx9 + khalf9, kz9 + khalf9, grgy - 0.081, grcol)
+					gravels += 1
+	if gravels > 0:
+		add_mesh(_arr(grbuf), make_plain_material(Color.WHITE, 1.0), self)
+	print("gravel clusters built: ", gravels)
+
 	# ---------- Bluffs terrain ----------
 	for key in terrain_keys:
 		var tpath: String = "res://data/terrain/" + key + ".json"

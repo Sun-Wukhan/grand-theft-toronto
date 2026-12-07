@@ -1047,6 +1047,62 @@
       "y_basis": "Ontario DTM terrain height sampled from data/terrain grid at that point",
       "note": "Scarborough chunk E644_N4845, Highland Creek valley direction in the Guildwood and West Hill area (the creek runs through Morningside Park toward the lake in this part of Scarborough)",
       "clearance": "grid-checked clear of chunk building footprints (nearest building point 65.4 m)"
+    },
+    {
+      "name": "EatonCentre",
+      "glb": "eaton_centre.glb",
+      "position": [
+        400.0,
+        20.05,
+        -1500.0
+      ],
+      "rotation_y_deg": 0,
+      "scale": 4.0,
+      "y_basis": "flat-chunk ground plane of E630_N4834 (same convention as CityHall and AGO)",
+      "note": "downtown galleria mall at Yonge and Dundas direction, north downtown cluster",
+      "clearance": "footprint-checked against E630_N4834 building polygons, nearest footprint point 59.8 m clear"
+    },
+    {
+      "name": "ScotiabankArena",
+      "glb": "scotiabank_arena.glb",
+      "position": [
+        700.0,
+        1.95,
+        -500.0
+      ],
+      "rotation_y_deg": 0,
+      "scale": 4.0,
+      "y_basis": "flat-chunk ground plane of E630_N4833 (same convention as UnionStation)",
+      "note": "arena on Bay St south-east of Union Station, waterfront corridor",
+      "clearance": "footprint-checked against E630_N4833 building polygons, nearest footprint point 24.8 m clear"
+    },
+    {
+      "name": "OldCityHall",
+      "glb": "old_city_hall.glb",
+      "position": [
+        0.0,
+        20.05,
+        -1600.0
+      ],
+      "rotation_y_deg": 0,
+      "scale": 3.5,
+      "y_basis": "flat-chunk ground plane of E630_N4834 (same convention as CityHall)",
+      "note": "limestone clock tower beside the CityHall placement at Queen and Bay",
+      "clearance": "footprint-checked against E630_N4834 building polygons, nearest footprint point 57.6 m clear"
+    },
+    {
+      "name": "ScarboroughGOStation",
+      "glb": "scarborough_go_station.glb",
+      "position": [
+        13600,
+        83.9,
+        -11700
+      ],
+      "rotation_y_deg": 0,
+      "scale": 3.0,
+      "y_basis": "Ontario DTM terrain height sampled from data/terrain grid at that point",
+      "note": "Scarborough chunk E643_N4844, Midland Ave and rail corridor direction in south-west Scarborough (the Scarborough GO station sits on the Lakeshore East line west of Guildwood)",
+      "clearance": "grid-checked clear of chunk building footprints (nearest building point 74.7 m)"
     }
   ]
 }
