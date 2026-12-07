@@ -1527,6 +1527,59 @@ void fragment() {
 		add_mesh(_arr(sdbuf), make_plain_material(Color.WHITE, 1.0), self)
 	print("sand clusters built: ", sands)
 
+	# ---------- clay and silt clusters (Queue 2, procedural aerial step 17) ----------
+	# A sixteenth layer: clustered clay and silt, four small reddish
+	# brown quads grouped per seed point on a jittered 23 m grid, so
+	# open ground gains the clay speckle Toronto aerial imagery shows
+	# on ravine edges, construction margins and worn field corners.
+	# Seated just above the sand and grit (flat: plane - 0.075 offset
+	# via ground_y; terrain: DTM + 0.12) and still below roads,
+	# sidewalks and lots. Waterfront chunks are skipped again so no
+	# clay can float on the lake.
+	var clbuf := {"v": PackedVector3Array(), "n": PackedVector3Array(), "uv": PackedVector2Array(), "c": PackedColorArray()}
+	var clays := 0
+	var clcols: Array = [Color(0.62, 0.47, 0.36), Color(0.55, 0.41, 0.31), Color(0.70, 0.54, 0.41), Color(0.49, 0.37, 0.28)]
+	for clkey in flat_keys + terrain_keys:
+		if wf_keys.has(clkey):
+			continue
+		var cle := int(clkey.split("_")[0].substr(1))
+		var cln := int(clkey.split("_")[1].substr(1))
+		var clorg := chunk_origin(cle, cln)
+		var cl_terr: bool = terrain_keys.has(clkey)
+		for cli in range(43):
+			for clj in range(43):
+				var clseed := float(cle * 1031 + cln * 167 + cli * 73 + clj * 79 + 533000)
+				if hash01(clseed * 1.91) > 0.10:
+					continue
+				var clcx := clorg.x + 11.5 + float(clj) * 23.0 + (hash01(clseed * 2.67) - 0.5) * 10.0
+				var clcz := clorg.y - 11.5 - float(cli) * 23.0 - (hash01(clseed * 3.71) - 0.5) * 9.0
+				for clk in range(4):
+					var kclseed := clseed + float(clk * 179)
+					var kx11 := clcx + (hash01(kclseed * 4.03) - 0.5) * 4.0
+					var kz11 := clcz + (hash01(kclseed * 5.61) - 0.5) * 4.0
+					var khalf11 := 0.45 + hash01(kclseed * 6.31) * 0.8
+					var clcol: Color = clcols[int(hash01(kclseed * 7.43) * 4.0) % 4]
+					var clv := 0.92 + 0.16 * hash01(kclseed * 8.51)
+					clcol = Color(clcol.r * clv, clcol.g * clv, clcol.b * clv)
+					if cl_terr:
+						var cy00 := ground_y(kx11 - khalf11, kz11 - khalf11, chunk_med, terr)
+						var cy10 := ground_y(kx11 + khalf11, kz11 - khalf11, chunk_med, terr)
+						var cy11 := ground_y(kx11 + khalf11, kz11 + khalf11, chunk_med, terr)
+						var cy01 := ground_y(kx11 - khalf11, kz11 + khalf11, chunk_med, terr)
+						if cy00 < -9000.0 or cy10 < -9000.0 or cy11 < -9000.0 or cy01 < -9000.0:
+							continue
+						quad_n(clbuf, Vector3(kx11 - khalf11, cy00 + 0.12, kz11 - khalf11), Vector3(kx11 + khalf11, cy10 + 0.12, kz11 - khalf11), Vector3(kx11 + khalf11, cy11 + 0.12, kz11 + khalf11), Vector3(kx11 - khalf11, cy01 + 0.12, kz11 + khalf11), clcol, Vector3.UP)
+					else:
+						var clgy := ground_y(kx11, kz11, chunk_med, terr)
+						if clgy < -9000.0:
+							continue
+						quad_flat(clbuf, kx11 - khalf11, kz11 - khalf11, kx11 + khalf11, kz11 + khalf11, clgy - 0.075, clcol)
+					clays += 1
+	if clays > 0:
+		add_mesh(_arr(clbuf), make_plain_material(Color.WHITE, 1.0), self)
+	print("clay clusters built: ", clays)
+
+
 	# ---------- Bluffs terrain ----------
 	for key in terrain_keys:
 		var tpath: String = "res://data/terrain/" + key + ".json"
