@@ -1684,6 +1684,58 @@ void fragment() {
 		add_mesh(_arr(shbuf), make_plain_material(Color.WHITE, 1.0), self)
 	print("shale clusters built: ", shales)
 
+	# ---------- granite and gneiss chips (Queue 2, procedural aerial step 20) ----------
+	# A nineteenth layer: clustered granite and gneiss chips, four
+	# small warm grey quads grouped per seed point on a jittered
+	# 17 m grid, so open ground gains the pale glacial erratic speckle
+	# Toronto aerial imagery shows on till plains, ravine edges and
+	# worn park ground. Seated just above the shale fragments
+	# (flat: plane - 0.066 offset via ground_y; terrain: DTM + 0.135)
+	# and still below roads, sidewalks and lots. Waterfront chunks
+	# are skipped again so no chip can float on the lake.
+	var gnbuf := {"v": PackedVector3Array(), "n": PackedVector3Array(), "uv": PackedVector2Array(), "c": PackedColorArray()}
+	var granites := 0
+	var gncols: Array = [Color(0.66, 0.62, 0.58), Color(0.60, 0.56, 0.54), Color(0.70, 0.64, 0.60), Color(0.56, 0.54, 0.52)]
+	for gnkey in flat_keys + terrain_keys:
+		if wf_keys.has(gnkey):
+			continue
+		var gne := int(gnkey.split("_")[0].substr(1))
+		var gnn := int(gnkey.split("_")[1].substr(1))
+		var gnorg := chunk_origin(gne, gnn)
+		var gn_terr: bool = terrain_keys.has(gnkey)
+		for gni in range(59):
+			for gnj in range(59):
+				var gnseed := float(gne * 1031 + gnn * 167 + gni * 103 + gnj * 107 + 767000)
+				if hash01(gnseed * 1.99) > 0.075:
+					continue
+				var gncx := gnorg.x + 8.5 + float(gnj) * 17.0 + (hash01(gnseed * 2.89) - 0.5) * 7.0
+				var gncz := gnorg.y - 8.5 - float(gni) * 17.0 - (hash01(gnseed * 4.01) - 0.5) * 6.0
+				for gnk in range(4):
+					var kgnseed := gnseed + float(gnk * 223)
+					var kx14 := gncx + (hash01(kgnseed * 4.31) - 0.5) * 2.8
+					var kz14 := gncz + (hash01(kgnseed * 5.97) - 0.5) * 2.8
+					var khalf14 := 0.3 + hash01(kgnseed * 6.71) * 0.6
+					var gncol: Color = gncols[int(hash01(kgnseed * 7.83) * 4.0) % 4]
+					var gnv := 0.92 + 0.16 * hash01(kgnseed * 8.91)
+					gncol = Color(gncol.r * gnv, gncol.g * gnv, gncol.b * gnv)
+					if gn_terr:
+						var gy00 := ground_y(kx14 - khalf14, kz14 - khalf14, chunk_med, terr)
+						var gy10 := ground_y(kx14 + khalf14, kz14 - khalf14, chunk_med, terr)
+						var gy11 := ground_y(kx14 + khalf14, kz14 + khalf14, chunk_med, terr)
+						var gy01 := ground_y(kx14 - khalf14, kz14 + khalf14, chunk_med, terr)
+						if gy00 < -9000.0 or gy10 < -9000.0 or gy11 < -9000.0 or gy01 < -9000.0:
+							continue
+						quad_n(gnbuf, Vector3(kx14 - khalf14, gy00 + 0.135, kz14 - khalf14), Vector3(kx14 + khalf14, gy10 + 0.135, kz14 - khalf14), Vector3(kx14 + khalf14, gy11 + 0.135, kz14 + khalf14), Vector3(kx14 - khalf14, gy01 + 0.135, kz14 + khalf14), gncol, Vector3.UP)
+					else:
+						var gngy := ground_y(kx14, kz14, chunk_med, terr)
+						if gngy < -9000.0:
+							continue
+						quad_flat(gnbuf, kx14 - khalf14, kz14 - khalf14, kx14 + khalf14, kz14 + khalf14, gngy - 0.066, gncol)
+					granites += 1
+	if granites > 0:
+		add_mesh(_arr(gnbuf), make_plain_material(Color.WHITE, 1.0), self)
+	print("granite clusters built: ", granites)
+
 	# ---------- Bluffs terrain ----------
 	for key in terrain_keys:
 		var tpath: String = "res://data/terrain/" + key + ".json"
