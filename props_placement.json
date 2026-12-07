@@ -1,954 +1,996 @@
 {
- "comment": "Toronto Blender pack props placed into the Godot city. Coordinates are city.gd world metres (x=(E-630)*1000+lx, z=-((N-4833)*1000+ly)). y sampled from chunk building ground data unless noted. CNTower and RogersCentre GLBs are copied into assets/props but intentionally not placed: city.gd already builds bespoke full-scale versions.",
- "skipped": [
-  {
-   "name": "CNTower",
-   "glb": "cn_tower.glb",
-   "reason": "city.gd already builds a bespoke full-scale CN Tower at (87.4, -442.3); pack version not placed to avoid a duplicate"
-  },
-  {
-   "name": "RogersCentre",
-   "glb": "rogers_centre.glb",
-   "reason": "city.gd already builds a bespoke Rogers Centre dome at (-87.5, -305.6); pack version not placed to avoid a duplicate"
-  }
- ],
- "props": [
-  {
-   "name": "QueensPark",
-   "glb": "queens_park.glb",
-   "position": [
-    -180.0,
-    20.05,
-    -1750.0
-   ],
-   "rotation_y_deg": 0,
-   "scale": 3.5,
-   "y_basis": "flat-chunk ground plane of E629_N4834 (chunk median g - 0.15, same convention as city.gd)",
-   "note": "north downtown, directionally toward real Queen's Park (real site is north of loaded chunks)",
-   "clearance": "nudged 70 m from original spot to clear building footprints (r=18.9 m)"
-  },
-  {
-   "name": "UniversityCollege",
-   "glb": "university_college.glb",
-   "position": [
-    -560.0,
-    20.05,
-    -1520.0
-   ],
-   "rotation_y_deg": 15,
-   "scale": 3.0,
-   "y_basis": "flat-chunk ground plane of E629_N4834 (chunk median g - 0.15, same convention as city.gd)",
-   "note": "west of Queen's Park placement, as in real life",
-   "clearance": "nudged 80 m from original spot to clear building footprints (r=11.9 m)"
-  },
-  {
-   "name": "AGO",
-   "glb": "ago.glb",
-   "position": [
-    -310.0,
-    20.05,
-    -1420.0
-   ],
-   "rotation_y_deg": 0,
-   "scale": 3.0,
-   "y_basis": "flat-chunk ground plane of E629_N4834 (chunk median g - 0.15, same convention as city.gd)",
-   "note": "approx real AGO area (Dundas/McCaul)",
-   "clearance": "nudged 20 m from original spot to clear building footprints (r=10.4 m)"
-  },
-  {
-   "name": "CityHall",
-   "glb": "city_hall.glb",
-   "position": [
-    -120,
-    20.05,
-    -1520
-   ],
-   "rotation_y_deg": 0,
-   "scale": 4.0,
-   "y_basis": "flat-chunk ground plane of E629_N4834 (chunk median g - 0.15, same convention as city.gd)",
-   "note": "approx real City Hall (Queen/Bay)",
-   "clearance": "centre+ring clear of all building footprints (r=5.5 m)"
-  },
-  {
-   "name": "SankofaSquare",
-   "glb": "sankofa_square.glb",
-   "position": [
-    1150,
-    6.15,
-    -1820
-   ],
-   "rotation_y_deg": -20,
-   "scale": 2.5,
-   "y_basis": "flat-chunk ground plane of E631_N4834 (chunk median g - 0.15, same convention as city.gd)",
-   "note": "NE downtown, toward real Yonge/Dundas (real site just north of chunks)",
-   "clearance": "centre+ring clear of all building footprints (r=9.4 m)"
-  },
-  {
-   "name": "ROMCrystal",
-   "glb": "rom_crystal.glb",
-   "position": [
-    -60,
-    20.05,
-    -1900
-   ],
-   "rotation_y_deg": 10,
-   "scale": 3.0,
-   "y_basis": "flat-chunk ground plane of E629_N4834 (chunk median g - 0.15, same convention as city.gd)",
-   "note": "north edge, toward real ROM (Bloor)",
-   "clearance": "centre+ring clear of all building footprints (r=2.6 m)"
-  },
-  {
-   "name": "CasaLoma",
-   "glb": "casa_loma_turret.glb",
-   "position": [
-    -710.0,
-    20.05,
-    -1880.0
-   ],
-   "rotation_y_deg": 0,
-   "scale": 3.0,
-   "y_basis": "flat-chunk ground plane of E629_N4834 (chunk median g - 0.15, same convention as city.gd)",
-   "note": "NW edge, directionally toward real Casa Loma",
-   "clearance": "nudged 10 m from original spot to clear building footprints (r=2.7 m)"
-  },
-  {
-   "name": "PrincesGates",
-   "glb": "princes_gates.glb",
-   "position": [
-    -1600,
-    3.15,
-    300
-   ],
-   "rotation_y_deg": 0,
-   "scale": 3.0,
-   "y_basis": "flat-chunk ground plane of E628_N4832 (chunk median g - 0.15, same convention as city.gd)",
-   "note": "approx real Exhibition Place gates",
-   "clearance": "centre+ring clear of all building footprints (r=12.4 m)"
-  },
-  {
-   "name": "FortYork",
-   "glb": "fort_york.glb",
-   "position": [
-    -1080.0,
-    3.15,
-    70.0
-   ],
-   "rotation_y_deg": 10,
-   "scale": 2.5,
-   "y_basis": "flat-chunk ground plane of E628_N4832 (chunk median g - 0.15, same convention as city.gd)",
-   "note": "approx real Fort York",
-   "clearance": "nudged 10 m from original spot to clear building footprints (r=9.2 m)"
-  },
-  {
-   "name": "HumberBridge",
-   "glb": "humber_bridge.glb",
-   "position": [
-    -1780,
-    0.0,
-    700
-   ],
-   "rotation_y_deg": 0,
-   "scale": 2.0,
-   "y_basis": "lake surface (city lake plane at y=-0.25)",
-   "note": "SW shoreline, directionally toward real Humber Bay (real site west of chunks)",
-   "clearance": "centre+ring clear of all building footprints (r=10.4 m)"
-  },
-  {
-   "name": "DistilleryDistrict",
-   "glb": "distillery_district.glb",
-   "position": [
-    1720,
-    2.05,
-    -380
-   ],
-   "rotation_y_deg": -10,
-   "scale": 2.5,
-   "y_basis": "flat-chunk ground plane of E631_N4833 (chunk median g - 0.15, same convention as city.gd)",
-   "note": "east downtown edge, toward real Distillery (real site just east of chunks)",
-   "clearance": "centre+ring clear of all building footprints (r=11.2 m)"
-  },
-  {
-   "name": "Flatiron",
-   "glb": "flatiron_building.glb",
-   "position": [
-    560,
-    -0.15,
-    -1020
-   ],
-   "rotation_y_deg": 0,
-   "scale": 3.0,
-   "y_basis": "flat-chunk ground plane of E630_N4834 (chunk median g - 0.15, same convention as city.gd)",
-   "note": "approx real Gooderham (Front/Church)",
-   "clearance": "centre+ring clear of all building footprints (r=3.2 m)"
-  },
-  {
-   "name": "UnionStation",
-   "glb": "union_station.glb",
-   "position": [
-    330,
-    1.95,
-    -560
-   ],
-   "rotation_y_deg": 0,
-   "scale": 3.0,
-   "y_basis": "flat-chunk ground plane of E630_N4833 (chunk median g - 0.15, same convention as city.gd)",
-   "note": "approx real Union Station (Front/Bay)",
-   "clearance": "centre+ring clear of all building footprints (r=3.9 m)"
-  },
-  {
-   "name": "StLawrenceMarket",
-   "glb": "st_lawrence_market.glb",
-   "position": [
-    690.0,
-    1.95,
-    -900.0
-   ],
-   "rotation_y_deg": 0,
-   "scale": 3.0,
-   "y_basis": "flat-chunk ground plane of E630_N4833 (chunk median g - 0.15, same convention as city.gd)",
-   "note": "approx real St Lawrence Market",
-   "clearance": "nudged 10 m from original spot to clear building footprints (r=3.3 m)"
-  },
-  {
-   "name": "ShawarmaShop",
-   "glb": "shawarma_shop.glb",
-   "position": [
-    -677.3,
-    20.05,
-    -1170.0
-   ],
-   "rotation_y_deg": 0,
-   "scale": 6.0,
-   "y_basis": "flat-chunk ground plane of E629_N4834 (chunk median g - 0.15, same convention as city.gd)",
-   "note": "storefront row, Queen St style strip",
-   "clearance": "nudged 20 m from original spot to clear building footprints (r=4.4 m)"
-  },
-  {
-   "name": "CoffeeShop",
-   "glb": "coffee_shop.glb",
-   "position": [
-    -470,
-    20.05,
-    -1180
-   ],
-   "rotation_y_deg": 0,
-   "scale": 6.0,
-   "y_basis": "flat-chunk ground plane of E629_N4834 (chunk median g - 0.15, same convention as city.gd)",
-   "note": "storefront row",
-   "clearance": "centre+ring clear of all building footprints (r=6.1 m)"
-  },
-  {
-   "name": "PattyShop",
-   "glb": "patty_shop.glb",
-   "position": [
-    -285.0,
-    20.05,
-    -1188.7
-   ],
-   "rotation_y_deg": 0,
-   "scale": 6.0,
-   "y_basis": "flat-chunk ground plane of E629_N4834 (chunk median g - 0.15, same convention as city.gd)",
-   "note": "storefront row",
-   "clearance": "nudged 10 m from original spot to clear building footprints (r=6.2 m)"
-  },
-  {
-   "name": "BubbleTeaShop",
-   "glb": "bubble_tea_shop.glb",
-   "position": [
-    -90,
-    20.05,
-    -1180
-   ],
-   "rotation_y_deg": 0,
-   "scale": 6.0,
-   "y_basis": "flat-chunk ground plane of E629_N4834 (chunk median g - 0.15, same convention as city.gd)",
-   "note": "storefront row",
-   "clearance": "centre+ring clear of all building footprints (r=6.1 m)"
-  },
-  {
-   "name": "PizzaShop",
-   "glb": "pizza_shop.glb",
-   "position": [
-    100,
-    -0.15,
-    -1180
-   ],
-   "rotation_y_deg": 0,
-   "scale": 6.0,
-   "y_basis": "flat-chunk ground plane of E630_N4834 (chunk median g - 0.15, same convention as city.gd)",
-   "note": "storefront row",
-   "clearance": "centre+ring clear of all building footprints (r=6.2 m)"
-  },
-  {
-   "name": "ChinatownShop",
-   "glb": "chinatown_shop.glb",
-   "position": [
-    290,
-    -0.15,
-    -1180
-   ],
-   "rotation_y_deg": 0,
-   "scale": 6.0,
-   "y_basis": "flat-chunk ground plane of E630_N4834 (chunk median g - 0.15, same convention as city.gd)",
-   "note": "storefront row",
-   "clearance": "centre+ring clear of all building footprints (r=6.8 m)"
-  },
-  {
-   "name": "FruitStand",
-   "glb": "kensington_fruit_stand.glb",
-   "position": [
-    480.0,
-    -0.15,
-    -1220.0
-   ],
-   "rotation_y_deg": 0,
-   "scale": 5.0,
-   "y_basis": "flat-chunk ground plane of E630_N4834 (chunk median g - 0.15, same convention as city.gd)",
-   "note": "storefront row end / market stall",
-   "clearance": "nudged 40 m from original spot to clear building footprints (r=4.0 m)"
-  },
-  {
-   "name": "HotDogCart",
-   "glb": "hot_dog_cart.glb",
-   "position": [
-    580.0,
-    -0.15,
-    -1115.4
-   ],
-   "rotation_y_deg": -30,
-   "scale": 2.0,
-   "y_basis": "flat-chunk ground plane of E630_N4834 (chunk median g - 0.15, same convention as city.gd)",
-   "note": "sidewalk in front of storefront row",
-   "clearance": "nudged 40 m from original spot to clear building footprints (r=1.2 m)"
-  },
-  {
-   "name": "SubwayEntrance",
-   "glb": "ttc_subway_entrance.glb",
-   "position": [
-    -750.0,
-    20.05,
-    -1150.0
-   ],
-   "rotation_y_deg": 20,
-   "scale": 2.0,
-   "y_basis": "flat-chunk ground plane of E629_N4834 (chunk median g - 0.15, same convention as city.gd)",
-   "note": "west end of storefront row",
-   "clearance": "nudged 10 m from original spot to clear building footprints (r=1.8 m)"
-  },
-  {
-   "name": "Streetcar",
-   "glb": "ttc_streetcar.glb",
-   "position": [
-    -300,
-    12.05,
-    -620
-   ],
-   "rotation_y_deg": 0,
-   "scale": 2.5,
-   "y_basis": "flat-chunk ground plane of E629_N4833 (chunk median g - 0.15, same convention as city.gd)",
-   "note": "downtown flat, Queens Quay / King style running",
-   "clearance": "centre+ring clear of all building footprints (r=5.1 m)"
-  },
-  {
-   "name": "TTCBUS",
-   "glb": "ttc_bus.glb",
-   "position": [
-    -60.0,
-    12.05,
-    -670.0
-   ],
-   "rotation_y_deg": 5,
-   "scale": 3.0,
-   "y_basis": "flat-chunk ground plane of E629_N4833 (chunk median g - 0.15, same convention as city.gd)",
-   "note": "downtown flat near streetcar",
-   "clearance": "nudged 10 m from original spot to clear building footprints (r=3.9 m)"
-  },
-  {
-   "name": "GOTrain",
-   "glb": "go_train.glb",
-   "position": [
-    590.0,
-    1.95,
-    -772.0
-   ],
-   "rotation_y_deg": 0,
-   "scale": 3.0,
-   "y_basis": "flat-chunk ground plane of E630_N4833 (chunk median g - 0.15, same convention as city.gd)",
-   "note": "east of Union Station placement, rail corridor direction",
-   "clearance": "nudged 60 m from original spot to clear building footprints (r=5.0 m)"
-  },
-  {
-   "name": "SedanCar",
-   "glb": "sedan_car.glb",
-   "position": [
-    170.0,
-    1.95,
-    -545.4
-   ],
-   "rotation_y_deg": 18,
-   "scale": 1.0,
-   "y_basis": "flat-chunk ground plane of E630_N4833 (chunk median g - 0.15, same convention as city.gd)",
-   "note": "downtown street parking",
-   "clearance": "nudged 40 m from original spot to clear building footprints (r=1.5 m)"
-  },
-  {
-   "name": "SUVCar",
-   "glb": "suv_car.glb",
-   "position": [
-    225,
-    1.95,
-    -555
-   ],
-   "rotation_y_deg": -14,
-   "scale": 1.0,
-   "y_basis": "flat-chunk ground plane of E630_N4833 (chunk median g - 0.15, same convention as city.gd)",
-   "note": "downtown street parking",
-   "clearance": "centre+ring clear of all building footprints (r=1.5 m)"
-  },
-  {
-   "name": "TaxiCar",
-   "glb": "taxi_car.glb",
-   "position": [
-    90.0,
-    1.95,
-    -521.3
-   ],
-   "rotation_y_deg": 10,
-   "scale": 1.0,
-   "y_basis": "flat-chunk ground plane of E630_N4833 (chunk median g - 0.15, same convention as city.gd)",
-   "note": "downtown street, near Union",
-   "clearance": "nudged 10 m from original spot to clear building footprints (r=1.5 m)"
-  },
-  {
-   "name": "ChipTruck",
-   "glb": "chip_truck.glb",
-   "position": [
-    430,
-    1.95,
-    -630
-   ],
-   "rotation_y_deg": -8,
-   "scale": 2.0,
-   "y_basis": "flat-chunk ground plane of E630_N4833 (chunk median g - 0.15, same convention as city.gd)",
-   "note": "near Union / arena district",
-   "clearance": "centre+ring clear of all building footprints (r=2.2 m)"
-  },
-  {
-   "name": "BikeShare",
-   "glb": "bike_share.glb",
-   "position": [
-    -38.7,
-    20.05,
-    -1135.0
-   ],
-   "rotation_y_deg": 40,
-   "scale": 1.6,
-   "y_basis": "flat-chunk ground plane of E629_N4834 (chunk median g - 0.15, same convention as city.gd)",
-   "note": "dock by storefront row",
-   "clearance": "nudged 10 m from original spot to clear building footprints (r=0.9 m)"
-  },
-  {
-   "name": "ConstructionCrane",
-   "glb": "construction_crane.glb",
-   "position": [
-    962.7,
-    1.95,
-    -830.0
-   ],
-   "rotation_y_deg": 25,
-   "scale": 3.0,
-   "y_basis": "flat-chunk ground plane of E630_N4833 (chunk median g - 0.15, same convention as city.gd)",
-   "note": "midtown-east building site",
-   "clearance": "nudged 20 m from original spot to clear building footprints (r=5.5 m)"
-  },
-  {
-   "name": "HockeyRink",
-   "glb": "hockey_rink.glb",
-   "position": [
-    -915.0,
-    20.05,
-    -1338.7
-   ],
-   "rotation_y_deg": 0,
-   "scale": 4.0,
-   "y_basis": "flat-chunk ground plane of E629_N4834 (chunk median g - 0.15, same convention as city.gd)",
-   "note": "park green west downtown",
-   "clearance": "nudged 10 m from original spot to clear building footprints (r=5.4 m)"
-  },
-  {
-   "name": "Raccoon",
-   "glb": "raccoon.glb",
-   "position": [
-    -820.0,
-    20.05,
-    -1260.0
-   ],
-   "rotation_y_deg": -35,
-   "scale": 2.0,
-   "y_basis": "flat-chunk ground plane of E629_N4834 (chunk median g - 0.15, same convention as city.gd)",
-   "note": "park cluster",
-   "clearance": "nudged 10 m from original spot to clear building footprints (r=0.8 m)"
-  },
-  {
-   "name": "CanadaGoose",
-   "glb": "canada_goose.glb",
-   "position": [
-    -792.3,
-    20.05,
-    -1205.0
-   ],
-   "rotation_y_deg": 50,
-   "scale": 2.0,
-   "y_basis": "flat-chunk ground plane of E629_N4834 (chunk median g - 0.15, same convention as city.gd)",
-   "note": "park cluster",
-   "clearance": "nudged 20 m from original spot to clear building footprints (r=0.8 m)"
-  },
-  {
-   "name": "WhiteSquirrel",
-   "glb": "white_squirrel.glb",
-   "position": [
-    -870.0,
-    20.05,
-    -1336.3
-   ],
-   "rotation_y_deg": 0,
-   "scale": 3.0,
-   "y_basis": "flat-chunk ground plane of E629_N4834 (chunk median g - 0.15, same convention as city.gd)",
-   "note": "park cluster (Trinity Bellwoods nod)",
-   "clearance": "nudged 10 m from original spot to clear building footprints (r=0.7 m)"
-  },
-  {
-   "name": "CherryTree",
-   "glb": "cherry_blossom_tree.glb",
-   "position": [
-    -745,
-    20.05,
-    -1300
-   ],
-   "rotation_y_deg": 0,
-   "scale": 2.5,
-   "y_basis": "flat-chunk ground plane of E629_N4834 (chunk median g - 0.15, same convention as city.gd)",
-   "note": "park cluster",
-   "clearance": "centre+ring clear of all building footprints (r=1.7 m)"
-  },
-  {
-   "name": "MapleTree",
-   "glb": "maple_tree_fall.glb",
-   "position": [
-    -940.0,
-    20.05,
-    -1250.0
-   ],
-   "rotation_y_deg": 0,
-   "scale": 2.5,
-   "y_basis": "flat-chunk ground plane of E629_N4834 (chunk median g - 0.15, same convention as city.gd)",
-   "note": "park cluster",
-   "clearance": "nudged 10 m from original spot to clear building footprints (r=1.7 m)"
-  },
-  {
-   "name": "ShellGasStation",
-   "glb": "shell_gas_station.glb",
-   "position": [
-    1490.0,
-    2.05,
-    -720.0
-   ],
-   "rotation_y_deg": -12,
-   "scale": 2.5,
-   "y_basis": "flat-chunk ground plane of E631_N4833 (chunk median g - 0.15, same convention as city.gd)",
-   "note": "east downtown lot, paired with parking lot",
-   "clearance": "nudged 10 m from original spot to clear building footprints (r=7.5 m)"
-  },
-  {
-   "name": "ParkingLot",
-   "glb": "parking_lot.glb",
-   "position": [
-    1660,
-    2.05,
-    -560
-   ],
-   "rotation_y_deg": -12,
-   "scale": 2.5,
-   "y_basis": "flat-chunk ground plane of E631_N4833 (chunk median g - 0.15, same convention as city.gd)",
-   "note": "beside Shell station",
-   "clearance": "centre+ring clear of all building footprints (r=6.7 m)"
-  },
-  {
-   "name": "Ferry",
-   "glb": "islands_ferry.glb",
-   "position": [
-    260,
-    0.0,
-    330
-   ],
-   "rotation_y_deg": 15,
-   "scale": 4.0,
-   "y_basis": "lake surface (city lake plane at y=-0.25)",
-   "note": "harbour, south of downtown (lake)",
-   "clearance": "centre+ring clear of all building footprints (r=5.3 m)"
-  },
-  {
-   "name": "Sailboat",
-   "glb": "sailboat.glb",
-   "position": [
-    560,
-    0.0,
-    540
-   ],
-   "rotation_y_deg": -25,
-   "scale": 3.0,
-   "y_basis": "lake surface (city lake plane at y=-0.25)",
-   "note": "harbour",
-   "clearance": "centre+ring clear of all building footprints (r=2.5 m)"
-  },
-  {
-   "name": "Bluffs",
-   "glb": "scarborough_bluffs.glb",
-   "position": [
-    13500,
-    92.1,
-    -11150
-   ],
-   "rotation_y_deg": 180,
-   "scale": 6.0,
-   "y_basis": "Ontario DTM terrain height sampled from data/terrain grid",
-   "note": "south edge of Scarborough terrain chunks (shoreline side)"
-  },
-  {
-   "name": "PhoShop",
-   "glb": "pho_shop.glb",
-   "position": [
-    770.0,
-    -0.15,
-    -1170.0
-   ],
-   "rotation_y_deg": 0,
-   "scale": 6.0,
-   "y_basis": "flat-chunk ground plane of E630_N4834 (chunk median g - 0.15, same convention as city.gd)",
-   "note": "east extension of the downtown storefront row (Pizza/Chinatown/FruitStand line), Gerrard-style pho house",
-   "clearance": "nudged 10 m from original spot to clear building footprints (r=11.8 m)"
-  },
-  {
-   "name": "RotiShop",
-   "glb": "roti_shop.glb",
-   "position": [
-    1000.0,
-    6.15,
-    -1180.0
-   ],
-   "rotation_y_deg": 0,
-   "scale": 6.0,
-   "y_basis": "flat-chunk ground plane of E631_N4834 (chunk median g - 0.15, same convention as city.gd)",
-   "note": "east end of the storefront row, Caribbean roti shop",
-   "clearance": "nudged 40 m from original spot to clear building footprints (r=14.9 m)"
-  },
-  {
-   "name": "UPExpress",
-   "glb": "up_express.glb",
-   "position": [
-    810.0,
-    1.95,
-    -740.0
-   ],
-   "rotation_y_deg": 0,
-   "scale": 3.0,
-   "y_basis": "flat-chunk ground plane of E630_N4833 (chunk median g - 0.15, same convention as city.gd)",
-   "note": "on the rail corridor east of the GO Train placement, airport link",
-   "clearance": "nudged 10 m from original spot to clear building footprints (r=14.7 m)"
-  },
-  {
-   "name": "PrestoGate",
-   "glb": "presto_gate.glb",
-   "position": [
-    -690.0,
-    20.05,
-    -1120.0
-   ],
-   "rotation_y_deg": 0,
-   "scale": 2.0,
-   "y_basis": "flat-chunk ground plane of E629_N4834 (chunk median g - 0.15, same convention as city.gd)",
-   "note": "beside the TTC Subway Entrance placement, fare gate pair",
-   "clearance": "nudged 10 m from original spot to clear building footprints (r=6.9 m)"
-  },
-  {
-   "name": "Beaver",
-   "glb": "beaver.glb",
-   "position": [
-    -980.0,
-    20.05,
-    -1180.0
-   ],
-   "rotation_y_deg": 20,
-   "scale": 2.0,
-   "y_basis": "flat-chunk ground plane of E629_N4834 (chunk median g - 0.15, same convention as city.gd)",
-   "note": "west park cluster with raccoon, goose and maple tree placements",
-   "clearance": "centre+ring clear of all building footprints (r=7.3 m)"
-  },
-  {
-   "name": "GuildwoodGO",
-   "glb": "guildwood_go_station.glb",
-   "position": [
-    14200,
-    67.4,
-    -12900
-   ],
-   "rotation_y_deg": 0,
-   "scale": 3.0,
-   "y_basis": "Ontario DTM terrain height sampled from data/terrain grid at that point",
-   "note": "Scarborough chunk E644_N4845, inland Guildwood area (real Guildwood GO is in this part of Scarborough)",
-   "clearance": "grid-checked clear of chunk building footprints (40 m pad scan)"
-  },
-  {
-   "name": "BluffersLifeguard",
-   "glb": "bluffers_lifeguard_stand.glb",
-   "position": [
-    14900,
-    1.7,
-    -11300
-   ],
-   "rotation_y_deg": 180,
-   "scale": 2.0,
-   "y_basis": "Ontario DTM terrain height sampled from data/terrain grid at that point (beach level)",
-   "note": "Scarborough shoreline chunk E644_N4844, Bluffer's Park beach area south of the Bluffs",
-   "clearance": "grid-checked clear of chunk building footprints (40 m pad scan)"
-  },
-  {
-   "name": "HakkaShop",
-   "glb": "hakka_shop.glb",
-   "position": [
-    13300,
-    79.8,
-    -12300
-   ],
-   "rotation_y_deg": 0,
-   "scale": 6.0,
-   "y_basis": "Ontario DTM terrain height sampled from data/terrain grid at that point",
-   "note": "Scarborough chunk E643_N4845, inland Scarborough storefront (Midland Ave Hakka strip direction)",
-   "clearance": "grid-checked clear of chunk building footprints (40 m pad scan)"
-  },
-  {
-   "name": "ButterTartStand",
-   "glb": "butter_tart_stand.glb",
-   "position": [
-    1230.0,
-    6.15,
-    -1180.0
-   ],
-   "rotation_y_deg": 0,
-   "scale": 6.0,
-   "y_basis": "flat-chunk ground plane of E631_N4834 (chunk median g - 0.15, same convention as city.gd)",
-   "note": "extends the downtown storefront row east past RotiShop, Queen West butter tart stand",
-   "clearance": "footprint-checked against E631_N4834 building polygons with a 12 m radius, 0 conflicts"
-  },
-  {
-   "name": "StreetcarShelter",
-   "glb": "streetcar_shelter.glb",
-   "position": [
-    350.0,
-    -0.15,
-    -1240.0
-   ],
-   "rotation_y_deg": 0,
-   "scale": 3.0,
-   "y_basis": "flat-chunk ground plane of E630_N4834 (chunk median g - 0.15, same convention as city.gd)",
-   "note": "501 Queen streetcar shelter on the downtown storefront row",
-   "clearance": "footprint-checked against E630_N4834 building polygons with an 11 m radius, 0 conflicts"
-  },
-  {
-   "name": "TorontoSnowplow",
-   "glb": "toronto_snowplow.glb",
-   "position": [
-    1300.0,
-    2.05,
-    -640.0
-   ],
-   "rotation_y_deg": 20,
-   "scale": 2.0,
-   "y_basis": "flat-chunk ground plane of E631_N4833 (chunk median g - 0.15, same convention as city.gd)",
-   "note": "winter Toronto snowplow staged on the east downtown road corridor near the Shell station placement",
-   "clearance": "footprint-checked against E631_N4833 building polygons with a 14 m radius, 0 conflicts"
-  },
-  {
-   "name": "DosaShop",
-   "glb": "dosa_shop.glb",
-   "position": [
-    1700.0,
-    6.15,
-    -1180.0
-   ],
-   "rotation_y_deg": 0,
-   "scale": 6.0,
-   "y_basis": "flat-chunk ground plane of E631_N4834 (chunk median g - 0.15, same convention as city.gd)",
-   "note": "extends the downtown storefront row east past ButterTartStand, Queen West dosa house",
-   "clearance": "footprint-checked against E631_N4834 building polygons with a 12 m radius, 0 conflicts (nearest footprint 28.5 m)"
-  },
-  {
-   "name": "KoreanBBQShop",
-   "glb": "korean_bbq_shop.glb",
-   "position": [
-    1780.0,
-    6.15,
-    -1180.0
-   ],
-   "rotation_y_deg": 0,
-   "scale": 6.0,
-   "y_basis": "flat-chunk ground plane of E631_N4834 (chunk median g - 0.15, same convention as city.gd)",
-   "note": "extends the downtown storefront row east, Spadina/Kensington Korean BBQ house",
-   "clearance": "footprint-checked against E631_N4834 building polygons with a 12 m radius, 0 conflicts (nearest footprint 17.4 m)"
-  },
-  {
-   "name": "TorontoZamboni",
-   "glb": "toronto_zamboni.glb",
-   "position": [
-    -1000.0,
-    20.05,
-    -1200.0
-   ],
-   "rotation_y_deg": 15,
-   "scale": 3.0,
-   "y_basis": "flat-chunk ground plane of E629_N4834 (chunk median g - 0.15, same convention as neighbouring west park props)",
-   "note": "winter Toronto Zamboni in the west park cluster near the Hockey Rink and Beaver",
-   "clearance": "footprint-checked against E629_N4834 building polygons with a 10 m radius, 0 conflicts (nearest footprint 19.4 m)"
-  },
-  {
-   "name": "BluffersMarina",
-   "glb": "bluffers_marina.glb",
-   "position": [
-    15050,
-    1.5,
-    -11400
-   ],
-   "rotation_y_deg": 180,
-   "scale": 3.0,
-   "y_basis": "Ontario DTM terrain height sampled from data/terrain grid at that point (beach level)",
-   "note": "Scarborough shoreline chunk E645_N4844, Bluffer's Park marina area just east of the lifeguard stand placement",
-   "clearance": "grid-checked clear of chunk building footprints (nearest building point 185.0 m)"
-  },
-  {
-   "name": "EthiopianShop",
-   "glb": "ethiopian_shop.glb",
-   "position": [
-    1860.0,
-    6.15,
-    -1240.0
-   ],
-   "rotation_y_deg": 0,
-   "scale": 6.0,
-   "y_basis": "flat-chunk ground plane of E631_N4834 (chunk median g - 0.15, same convention as city.gd)",
-   "note": "extends the downtown storefront row, Bloor West Ethiopian coffee house on the south row",
-   "clearance": "footprint-checked against E631_N4834 building polygons with a 12 m radius, 0 conflicts (nearest footprint 22.2 m)"
-  },
-  {
-   "name": "FilipinoShop",
-   "glb": "filipino_shop.glb",
-   "position": [
-    1900.0,
-    6.15,
-    -1240.0
-   ],
-   "rotation_y_deg": 0,
-   "scale": 6.0,
-   "y_basis": "flat-chunk ground plane of E631_N4834 (chunk median g - 0.15, same convention as city.gd)",
-   "note": "extends the downtown storefront row, Bathurst Filipino sari-sari and bakery",
-   "clearance": "footprint-checked against E631_N4834 building polygons with a 12 m radius, 0 conflicts (nearest footprint 30.8 m)"
-  },
-  {
-   "name": "BagelShop",
-   "glb": "bagel_shop.glb",
-   "position": [
-    1980.0,
-    6.15,
-    -1300.0
-   ],
-   "rotation_y_deg": 0,
-   "scale": 6.0,
-   "y_basis": "flat-chunk ground plane of E631_N4834 (chunk median g - 0.15, same convention as city.gd)",
-   "note": "Kensington Baldwin St bagel shop east of the storefront row",
-   "clearance": "footprint-checked against E631_N4834 building polygons with a 12 m radius, 0 conflicts (nearest footprint 23.6 m)"
-  },
-  {
-   "name": "ScarboroughVillageShops",
-   "glb": "scarborough_village_shops.glb",
-   "position": [
-    13700,
-    53.0,
-    -12900
-   ],
-   "rotation_y_deg": 0,
-   "scale": 3.0,
-   "y_basis": "Ontario DTM terrain height sampled from data/terrain grid at that point",
-   "note": "Scarborough chunk E643_N4845, inland Scarborough storefront row (Scarborough Village direction, Eglinton Ave E strip)",
-   "clearance": "grid-checked clear of chunk building footprints (nearest building point 268.3 m)"
-  },
-  {
-   "name": "SushiShop",
-   "glb": "sushi_shop.glb",
-   "position": [
-    1640.0,
-    6.15,
-    -1140.0
-   ],
-   "rotation_y_deg": 0,
-   "scale": 6.0,
-   "y_basis": "flat-chunk ground plane convention of E631_N4834 (same 6.15 as the neighbouring downtown storefront row)",
-   "note": "downtown storefront row, west of DosaShop",
-   "clearance": "footprint-checked against E631_N4834 chunk building polygons, nearest footprint point 50.1 m"
-  },
-  {
-   "name": "VintageShop",
-   "glb": "vintage_shop.glb",
-   "position": [
-    1760.0,
-    6.15,
-    -1400.0
-   ],
-   "rotation_y_deg": 0,
-   "scale": 6.0,
-   "y_basis": "flat-chunk ground plane convention of E631_N4834 (same 6.15 as the neighbouring downtown storefront row)",
-   "note": "south downtown row, Kensington direction from the core",
-   "clearance": "footprint-checked against E631_N4834 chunk building polygons, nearest footprint point 32.1 m"
-  },
-  {
-   "name": "SubwayCar",
-   "glb": "ttc_subway_car.glb",
-   "position": [
-    1050.0,
-    1.95,
-    -740.0
-   ],
-   "rotation_y_deg": 0,
-   "scale": 3.0,
-   "y_basis": "rail corridor ground convention (same 1.95 as GOTrain and UPExpress placements)",
-   "note": "on the downtown rail corridor east of the UPExpress placement",
-   "clearance": "footprint-checked against E631_N4833 chunk building polygons, nearest footprint point 40.4 m"
-  },
-  {
-   "name": "GuildParkArch",
-   "glb": "guild_park_arch.glb",
-   "position": [
-    14250,
-    67.2,
-    -12950
-   ],
-   "rotation_y_deg": 0,
-   "scale": 3.0,
-   "y_basis": "Ontario DTM terrain height sampled from data/terrain grid at that point",
-   "note": "Scarborough chunk E644_N4845, Guildwood area near the GuildwoodGO placement (real Guild Park and Gardens is in Guildwood)",
-   "clearance": "grid-checked clear of chunk building footprints and the GuildwoodGO prop (nearest point 70.7 m)"
-  },
-  {
-   "name": "CathedralBluffsLookout",
-   "glb": "cathedral_bluffs_lookout.glb",
-   "position": [
-    14800,
-    2.8,
-    -11150
-   ],
-   "rotation_y_deg": 180,
-   "scale": 3.0,
-   "y_basis": "Ontario DTM terrain height sampled from data/terrain grid at that point (shoreline level)",
-   "note": "Scarborough shoreline chunk E644_N4844, Cathedral Bluffs Park area west of the BluffersLifeguard placement",
-   "clearance": "grid-checked clear of chunk building footprints (nearest building point 175.6 m)"
-  }
- ]
+  "comment": "Toronto Blender pack props placed into the Godot city. Coordinates are city.gd world metres (x=(E-630)*1000+lx, z=-((N-4833)*1000+ly)). y sampled from chunk building ground data unless noted. CNTower and RogersCentre GLBs are copied into assets/props but intentionally not placed: city.gd already builds bespoke full-scale versions.",
+  "skipped": [
+    {
+      "name": "CNTower",
+      "glb": "cn_tower.glb",
+      "reason": "city.gd already builds a bespoke full-scale CN Tower at (87.4, -442.3); pack version not placed to avoid a duplicate"
+    },
+    {
+      "name": "RogersCentre",
+      "glb": "rogers_centre.glb",
+      "reason": "city.gd already builds a bespoke Rogers Centre dome at (-87.5, -305.6); pack version not placed to avoid a duplicate"
+    }
+  ],
+  "props": [
+    {
+      "name": "QueensPark",
+      "glb": "queens_park.glb",
+      "position": [
+        -180.0,
+        20.05,
+        -1750.0
+      ],
+      "rotation_y_deg": 0,
+      "scale": 3.5,
+      "y_basis": "flat-chunk ground plane of E629_N4834 (chunk median g - 0.15, same convention as city.gd)",
+      "note": "north downtown, directionally toward real Queen's Park (real site is north of loaded chunks)",
+      "clearance": "nudged 70 m from original spot to clear building footprints (r=18.9 m)"
+    },
+    {
+      "name": "UniversityCollege",
+      "glb": "university_college.glb",
+      "position": [
+        -560.0,
+        20.05,
+        -1520.0
+      ],
+      "rotation_y_deg": 15,
+      "scale": 3.0,
+      "y_basis": "flat-chunk ground plane of E629_N4834 (chunk median g - 0.15, same convention as city.gd)",
+      "note": "west of Queen's Park placement, as in real life",
+      "clearance": "nudged 80 m from original spot to clear building footprints (r=11.9 m)"
+    },
+    {
+      "name": "AGO",
+      "glb": "ago.glb",
+      "position": [
+        -310.0,
+        20.05,
+        -1420.0
+      ],
+      "rotation_y_deg": 0,
+      "scale": 3.0,
+      "y_basis": "flat-chunk ground plane of E629_N4834 (chunk median g - 0.15, same convention as city.gd)",
+      "note": "approx real AGO area (Dundas/McCaul)",
+      "clearance": "nudged 20 m from original spot to clear building footprints (r=10.4 m)"
+    },
+    {
+      "name": "CityHall",
+      "glb": "city_hall.glb",
+      "position": [
+        -120,
+        20.05,
+        -1520
+      ],
+      "rotation_y_deg": 0,
+      "scale": 4.0,
+      "y_basis": "flat-chunk ground plane of E629_N4834 (chunk median g - 0.15, same convention as city.gd)",
+      "note": "approx real City Hall (Queen/Bay)",
+      "clearance": "centre+ring clear of all building footprints (r=5.5 m)"
+    },
+    {
+      "name": "SankofaSquare",
+      "glb": "sankofa_square.glb",
+      "position": [
+        1150,
+        6.15,
+        -1820
+      ],
+      "rotation_y_deg": -20,
+      "scale": 2.5,
+      "y_basis": "flat-chunk ground plane of E631_N4834 (chunk median g - 0.15, same convention as city.gd)",
+      "note": "NE downtown, toward real Yonge/Dundas (real site just north of chunks)",
+      "clearance": "centre+ring clear of all building footprints (r=9.4 m)"
+    },
+    {
+      "name": "ROMCrystal",
+      "glb": "rom_crystal.glb",
+      "position": [
+        -60,
+        20.05,
+        -1900
+      ],
+      "rotation_y_deg": 10,
+      "scale": 3.0,
+      "y_basis": "flat-chunk ground plane of E629_N4834 (chunk median g - 0.15, same convention as city.gd)",
+      "note": "north edge, toward real ROM (Bloor)",
+      "clearance": "centre+ring clear of all building footprints (r=2.6 m)"
+    },
+    {
+      "name": "CasaLoma",
+      "glb": "casa_loma_turret.glb",
+      "position": [
+        -710.0,
+        20.05,
+        -1880.0
+      ],
+      "rotation_y_deg": 0,
+      "scale": 3.0,
+      "y_basis": "flat-chunk ground plane of E629_N4834 (chunk median g - 0.15, same convention as city.gd)",
+      "note": "NW edge, directionally toward real Casa Loma",
+      "clearance": "nudged 10 m from original spot to clear building footprints (r=2.7 m)"
+    },
+    {
+      "name": "PrincesGates",
+      "glb": "princes_gates.glb",
+      "position": [
+        -1600,
+        3.15,
+        300
+      ],
+      "rotation_y_deg": 0,
+      "scale": 3.0,
+      "y_basis": "flat-chunk ground plane of E628_N4832 (chunk median g - 0.15, same convention as city.gd)",
+      "note": "approx real Exhibition Place gates",
+      "clearance": "centre+ring clear of all building footprints (r=12.4 m)"
+    },
+    {
+      "name": "FortYork",
+      "glb": "fort_york.glb",
+      "position": [
+        -1080.0,
+        3.15,
+        70.0
+      ],
+      "rotation_y_deg": 10,
+      "scale": 2.5,
+      "y_basis": "flat-chunk ground plane of E628_N4832 (chunk median g - 0.15, same convention as city.gd)",
+      "note": "approx real Fort York",
+      "clearance": "nudged 10 m from original spot to clear building footprints (r=9.2 m)"
+    },
+    {
+      "name": "HumberBridge",
+      "glb": "humber_bridge.glb",
+      "position": [
+        -1780,
+        0.0,
+        700
+      ],
+      "rotation_y_deg": 0,
+      "scale": 2.0,
+      "y_basis": "lake surface (city lake plane at y=-0.25)",
+      "note": "SW shoreline, directionally toward real Humber Bay (real site west of chunks)",
+      "clearance": "centre+ring clear of all building footprints (r=10.4 m)"
+    },
+    {
+      "name": "DistilleryDistrict",
+      "glb": "distillery_district.glb",
+      "position": [
+        1720,
+        2.05,
+        -380
+      ],
+      "rotation_y_deg": -10,
+      "scale": 2.5,
+      "y_basis": "flat-chunk ground plane of E631_N4833 (chunk median g - 0.15, same convention as city.gd)",
+      "note": "east downtown edge, toward real Distillery (real site just east of chunks)",
+      "clearance": "centre+ring clear of all building footprints (r=11.2 m)"
+    },
+    {
+      "name": "Flatiron",
+      "glb": "flatiron_building.glb",
+      "position": [
+        560,
+        -0.15,
+        -1020
+      ],
+      "rotation_y_deg": 0,
+      "scale": 3.0,
+      "y_basis": "flat-chunk ground plane of E630_N4834 (chunk median g - 0.15, same convention as city.gd)",
+      "note": "approx real Gooderham (Front/Church)",
+      "clearance": "centre+ring clear of all building footprints (r=3.2 m)"
+    },
+    {
+      "name": "UnionStation",
+      "glb": "union_station.glb",
+      "position": [
+        330,
+        1.95,
+        -560
+      ],
+      "rotation_y_deg": 0,
+      "scale": 3.0,
+      "y_basis": "flat-chunk ground plane of E630_N4833 (chunk median g - 0.15, same convention as city.gd)",
+      "note": "approx real Union Station (Front/Bay)",
+      "clearance": "centre+ring clear of all building footprints (r=3.9 m)"
+    },
+    {
+      "name": "StLawrenceMarket",
+      "glb": "st_lawrence_market.glb",
+      "position": [
+        690.0,
+        1.95,
+        -900.0
+      ],
+      "rotation_y_deg": 0,
+      "scale": 3.0,
+      "y_basis": "flat-chunk ground plane of E630_N4833 (chunk median g - 0.15, same convention as city.gd)",
+      "note": "approx real St Lawrence Market",
+      "clearance": "nudged 10 m from original spot to clear building footprints (r=3.3 m)"
+    },
+    {
+      "name": "ShawarmaShop",
+      "glb": "shawarma_shop.glb",
+      "position": [
+        -677.3,
+        20.05,
+        -1170.0
+      ],
+      "rotation_y_deg": 0,
+      "scale": 6.0,
+      "y_basis": "flat-chunk ground plane of E629_N4834 (chunk median g - 0.15, same convention as city.gd)",
+      "note": "storefront row, Queen St style strip",
+      "clearance": "nudged 20 m from original spot to clear building footprints (r=4.4 m)"
+    },
+    {
+      "name": "CoffeeShop",
+      "glb": "coffee_shop.glb",
+      "position": [
+        -470,
+        20.05,
+        -1180
+      ],
+      "rotation_y_deg": 0,
+      "scale": 6.0,
+      "y_basis": "flat-chunk ground plane of E629_N4834 (chunk median g - 0.15, same convention as city.gd)",
+      "note": "storefront row",
+      "clearance": "centre+ring clear of all building footprints (r=6.1 m)"
+    },
+    {
+      "name": "PattyShop",
+      "glb": "patty_shop.glb",
+      "position": [
+        -285.0,
+        20.05,
+        -1188.7
+      ],
+      "rotation_y_deg": 0,
+      "scale": 6.0,
+      "y_basis": "flat-chunk ground plane of E629_N4834 (chunk median g - 0.15, same convention as city.gd)",
+      "note": "storefront row",
+      "clearance": "nudged 10 m from original spot to clear building footprints (r=6.2 m)"
+    },
+    {
+      "name": "BubbleTeaShop",
+      "glb": "bubble_tea_shop.glb",
+      "position": [
+        -90,
+        20.05,
+        -1180
+      ],
+      "rotation_y_deg": 0,
+      "scale": 6.0,
+      "y_basis": "flat-chunk ground plane of E629_N4834 (chunk median g - 0.15, same convention as city.gd)",
+      "note": "storefront row",
+      "clearance": "centre+ring clear of all building footprints (r=6.1 m)"
+    },
+    {
+      "name": "PizzaShop",
+      "glb": "pizza_shop.glb",
+      "position": [
+        100,
+        -0.15,
+        -1180
+      ],
+      "rotation_y_deg": 0,
+      "scale": 6.0,
+      "y_basis": "flat-chunk ground plane of E630_N4834 (chunk median g - 0.15, same convention as city.gd)",
+      "note": "storefront row",
+      "clearance": "centre+ring clear of all building footprints (r=6.2 m)"
+    },
+    {
+      "name": "ChinatownShop",
+      "glb": "chinatown_shop.glb",
+      "position": [
+        290,
+        -0.15,
+        -1180
+      ],
+      "rotation_y_deg": 0,
+      "scale": 6.0,
+      "y_basis": "flat-chunk ground plane of E630_N4834 (chunk median g - 0.15, same convention as city.gd)",
+      "note": "storefront row",
+      "clearance": "centre+ring clear of all building footprints (r=6.8 m)"
+    },
+    {
+      "name": "FruitStand",
+      "glb": "kensington_fruit_stand.glb",
+      "position": [
+        480.0,
+        -0.15,
+        -1220.0
+      ],
+      "rotation_y_deg": 0,
+      "scale": 5.0,
+      "y_basis": "flat-chunk ground plane of E630_N4834 (chunk median g - 0.15, same convention as city.gd)",
+      "note": "storefront row end / market stall",
+      "clearance": "nudged 40 m from original spot to clear building footprints (r=4.0 m)"
+    },
+    {
+      "name": "HotDogCart",
+      "glb": "hot_dog_cart.glb",
+      "position": [
+        580.0,
+        -0.15,
+        -1115.4
+      ],
+      "rotation_y_deg": -30,
+      "scale": 2.0,
+      "y_basis": "flat-chunk ground plane of E630_N4834 (chunk median g - 0.15, same convention as city.gd)",
+      "note": "sidewalk in front of storefront row",
+      "clearance": "nudged 40 m from original spot to clear building footprints (r=1.2 m)"
+    },
+    {
+      "name": "SubwayEntrance",
+      "glb": "ttc_subway_entrance.glb",
+      "position": [
+        -750.0,
+        20.05,
+        -1150.0
+      ],
+      "rotation_y_deg": 20,
+      "scale": 2.0,
+      "y_basis": "flat-chunk ground plane of E629_N4834 (chunk median g - 0.15, same convention as city.gd)",
+      "note": "west end of storefront row",
+      "clearance": "nudged 10 m from original spot to clear building footprints (r=1.8 m)"
+    },
+    {
+      "name": "Streetcar",
+      "glb": "ttc_streetcar.glb",
+      "position": [
+        -300,
+        12.05,
+        -620
+      ],
+      "rotation_y_deg": 0,
+      "scale": 2.5,
+      "y_basis": "flat-chunk ground plane of E629_N4833 (chunk median g - 0.15, same convention as city.gd)",
+      "note": "downtown flat, Queens Quay / King style running",
+      "clearance": "centre+ring clear of all building footprints (r=5.1 m)"
+    },
+    {
+      "name": "TTCBUS",
+      "glb": "ttc_bus.glb",
+      "position": [
+        -60.0,
+        12.05,
+        -670.0
+      ],
+      "rotation_y_deg": 5,
+      "scale": 3.0,
+      "y_basis": "flat-chunk ground plane of E629_N4833 (chunk median g - 0.15, same convention as city.gd)",
+      "note": "downtown flat near streetcar",
+      "clearance": "nudged 10 m from original spot to clear building footprints (r=3.9 m)"
+    },
+    {
+      "name": "GOTrain",
+      "glb": "go_train.glb",
+      "position": [
+        590.0,
+        1.95,
+        -772.0
+      ],
+      "rotation_y_deg": 0,
+      "scale": 3.0,
+      "y_basis": "flat-chunk ground plane of E630_N4833 (chunk median g - 0.15, same convention as city.gd)",
+      "note": "east of Union Station placement, rail corridor direction",
+      "clearance": "nudged 60 m from original spot to clear building footprints (r=5.0 m)"
+    },
+    {
+      "name": "SedanCar",
+      "glb": "sedan_car.glb",
+      "position": [
+        170.0,
+        1.95,
+        -545.4
+      ],
+      "rotation_y_deg": 18,
+      "scale": 1.0,
+      "y_basis": "flat-chunk ground plane of E630_N4833 (chunk median g - 0.15, same convention as city.gd)",
+      "note": "downtown street parking",
+      "clearance": "nudged 40 m from original spot to clear building footprints (r=1.5 m)"
+    },
+    {
+      "name": "SUVCar",
+      "glb": "suv_car.glb",
+      "position": [
+        225,
+        1.95,
+        -555
+      ],
+      "rotation_y_deg": -14,
+      "scale": 1.0,
+      "y_basis": "flat-chunk ground plane of E630_N4833 (chunk median g - 0.15, same convention as city.gd)",
+      "note": "downtown street parking",
+      "clearance": "centre+ring clear of all building footprints (r=1.5 m)"
+    },
+    {
+      "name": "TaxiCar",
+      "glb": "taxi_car.glb",
+      "position": [
+        90.0,
+        1.95,
+        -521.3
+      ],
+      "rotation_y_deg": 10,
+      "scale": 1.0,
+      "y_basis": "flat-chunk ground plane of E630_N4833 (chunk median g - 0.15, same convention as city.gd)",
+      "note": "downtown street, near Union",
+      "clearance": "nudged 10 m from original spot to clear building footprints (r=1.5 m)"
+    },
+    {
+      "name": "ChipTruck",
+      "glb": "chip_truck.glb",
+      "position": [
+        430,
+        1.95,
+        -630
+      ],
+      "rotation_y_deg": -8,
+      "scale": 2.0,
+      "y_basis": "flat-chunk ground plane of E630_N4833 (chunk median g - 0.15, same convention as city.gd)",
+      "note": "near Union / arena district",
+      "clearance": "centre+ring clear of all building footprints (r=2.2 m)"
+    },
+    {
+      "name": "BikeShare",
+      "glb": "bike_share.glb",
+      "position": [
+        -38.7,
+        20.05,
+        -1135.0
+      ],
+      "rotation_y_deg": 40,
+      "scale": 1.6,
+      "y_basis": "flat-chunk ground plane of E629_N4834 (chunk median g - 0.15, same convention as city.gd)",
+      "note": "dock by storefront row",
+      "clearance": "nudged 10 m from original spot to clear building footprints (r=0.9 m)"
+    },
+    {
+      "name": "ConstructionCrane",
+      "glb": "construction_crane.glb",
+      "position": [
+        962.7,
+        1.95,
+        -830.0
+      ],
+      "rotation_y_deg": 25,
+      "scale": 3.0,
+      "y_basis": "flat-chunk ground plane of E630_N4833 (chunk median g - 0.15, same convention as city.gd)",
+      "note": "midtown-east building site",
+      "clearance": "nudged 20 m from original spot to clear building footprints (r=5.5 m)"
+    },
+    {
+      "name": "HockeyRink",
+      "glb": "hockey_rink.glb",
+      "position": [
+        -915.0,
+        20.05,
+        -1338.7
+      ],
+      "rotation_y_deg": 0,
+      "scale": 4.0,
+      "y_basis": "flat-chunk ground plane of E629_N4834 (chunk median g - 0.15, same convention as city.gd)",
+      "note": "park green west downtown",
+      "clearance": "nudged 10 m from original spot to clear building footprints (r=5.4 m)"
+    },
+    {
+      "name": "Raccoon",
+      "glb": "raccoon.glb",
+      "position": [
+        -820.0,
+        20.05,
+        -1260.0
+      ],
+      "rotation_y_deg": -35,
+      "scale": 2.0,
+      "y_basis": "flat-chunk ground plane of E629_N4834 (chunk median g - 0.15, same convention as city.gd)",
+      "note": "park cluster",
+      "clearance": "nudged 10 m from original spot to clear building footprints (r=0.8 m)"
+    },
+    {
+      "name": "CanadaGoose",
+      "glb": "canada_goose.glb",
+      "position": [
+        -792.3,
+        20.05,
+        -1205.0
+      ],
+      "rotation_y_deg": 50,
+      "scale": 2.0,
+      "y_basis": "flat-chunk ground plane of E629_N4834 (chunk median g - 0.15, same convention as city.gd)",
+      "note": "park cluster",
+      "clearance": "nudged 20 m from original spot to clear building footprints (r=0.8 m)"
+    },
+    {
+      "name": "WhiteSquirrel",
+      "glb": "white_squirrel.glb",
+      "position": [
+        -870.0,
+        20.05,
+        -1336.3
+      ],
+      "rotation_y_deg": 0,
+      "scale": 3.0,
+      "y_basis": "flat-chunk ground plane of E629_N4834 (chunk median g - 0.15, same convention as city.gd)",
+      "note": "park cluster (Trinity Bellwoods nod)",
+      "clearance": "nudged 10 m from original spot to clear building footprints (r=0.7 m)"
+    },
+    {
+      "name": "CherryTree",
+      "glb": "cherry_blossom_tree.glb",
+      "position": [
+        -745,
+        20.05,
+        -1300
+      ],
+      "rotation_y_deg": 0,
+      "scale": 2.5,
+      "y_basis": "flat-chunk ground plane of E629_N4834 (chunk median g - 0.15, same convention as city.gd)",
+      "note": "park cluster",
+      "clearance": "centre+ring clear of all building footprints (r=1.7 m)"
+    },
+    {
+      "name": "MapleTree",
+      "glb": "maple_tree_fall.glb",
+      "position": [
+        -940.0,
+        20.05,
+        -1250.0
+      ],
+      "rotation_y_deg": 0,
+      "scale": 2.5,
+      "y_basis": "flat-chunk ground plane of E629_N4834 (chunk median g - 0.15, same convention as city.gd)",
+      "note": "park cluster",
+      "clearance": "nudged 10 m from original spot to clear building footprints (r=1.7 m)"
+    },
+    {
+      "name": "ShellGasStation",
+      "glb": "shell_gas_station.glb",
+      "position": [
+        1490.0,
+        2.05,
+        -720.0
+      ],
+      "rotation_y_deg": -12,
+      "scale": 2.5,
+      "y_basis": "flat-chunk ground plane of E631_N4833 (chunk median g - 0.15, same convention as city.gd)",
+      "note": "east downtown lot, paired with parking lot",
+      "clearance": "nudged 10 m from original spot to clear building footprints (r=7.5 m)"
+    },
+    {
+      "name": "ParkingLot",
+      "glb": "parking_lot.glb",
+      "position": [
+        1660,
+        2.05,
+        -560
+      ],
+      "rotation_y_deg": -12,
+      "scale": 2.5,
+      "y_basis": "flat-chunk ground plane of E631_N4833 (chunk median g - 0.15, same convention as city.gd)",
+      "note": "beside Shell station",
+      "clearance": "centre+ring clear of all building footprints (r=6.7 m)"
+    },
+    {
+      "name": "Ferry",
+      "glb": "islands_ferry.glb",
+      "position": [
+        260,
+        0.0,
+        330
+      ],
+      "rotation_y_deg": 15,
+      "scale": 4.0,
+      "y_basis": "lake surface (city lake plane at y=-0.25)",
+      "note": "harbour, south of downtown (lake)",
+      "clearance": "centre+ring clear of all building footprints (r=5.3 m)"
+    },
+    {
+      "name": "Sailboat",
+      "glb": "sailboat.glb",
+      "position": [
+        560,
+        0.0,
+        540
+      ],
+      "rotation_y_deg": -25,
+      "scale": 3.0,
+      "y_basis": "lake surface (city lake plane at y=-0.25)",
+      "note": "harbour",
+      "clearance": "centre+ring clear of all building footprints (r=2.5 m)"
+    },
+    {
+      "name": "Bluffs",
+      "glb": "scarborough_bluffs.glb",
+      "position": [
+        13500,
+        92.1,
+        -11150
+      ],
+      "rotation_y_deg": 180,
+      "scale": 6.0,
+      "y_basis": "Ontario DTM terrain height sampled from data/terrain grid",
+      "note": "south edge of Scarborough terrain chunks (shoreline side)"
+    },
+    {
+      "name": "PhoShop",
+      "glb": "pho_shop.glb",
+      "position": [
+        770.0,
+        -0.15,
+        -1170.0
+      ],
+      "rotation_y_deg": 0,
+      "scale": 6.0,
+      "y_basis": "flat-chunk ground plane of E630_N4834 (chunk median g - 0.15, same convention as city.gd)",
+      "note": "east extension of the downtown storefront row (Pizza/Chinatown/FruitStand line), Gerrard-style pho house",
+      "clearance": "nudged 10 m from original spot to clear building footprints (r=11.8 m)"
+    },
+    {
+      "name": "RotiShop",
+      "glb": "roti_shop.glb",
+      "position": [
+        1000.0,
+        6.15,
+        -1180.0
+      ],
+      "rotation_y_deg": 0,
+      "scale": 6.0,
+      "y_basis": "flat-chunk ground plane of E631_N4834 (chunk median g - 0.15, same convention as city.gd)",
+      "note": "east end of the storefront row, Caribbean roti shop",
+      "clearance": "nudged 40 m from original spot to clear building footprints (r=14.9 m)"
+    },
+    {
+      "name": "UPExpress",
+      "glb": "up_express.glb",
+      "position": [
+        810.0,
+        1.95,
+        -740.0
+      ],
+      "rotation_y_deg": 0,
+      "scale": 3.0,
+      "y_basis": "flat-chunk ground plane of E630_N4833 (chunk median g - 0.15, same convention as city.gd)",
+      "note": "on the rail corridor east of the GO Train placement, airport link",
+      "clearance": "nudged 10 m from original spot to clear building footprints (r=14.7 m)"
+    },
+    {
+      "name": "PrestoGate",
+      "glb": "presto_gate.glb",
+      "position": [
+        -690.0,
+        20.05,
+        -1120.0
+      ],
+      "rotation_y_deg": 0,
+      "scale": 2.0,
+      "y_basis": "flat-chunk ground plane of E629_N4834 (chunk median g - 0.15, same convention as city.gd)",
+      "note": "beside the TTC Subway Entrance placement, fare gate pair",
+      "clearance": "nudged 10 m from original spot to clear building footprints (r=6.9 m)"
+    },
+    {
+      "name": "Beaver",
+      "glb": "beaver.glb",
+      "position": [
+        -980.0,
+        20.05,
+        -1180.0
+      ],
+      "rotation_y_deg": 20,
+      "scale": 2.0,
+      "y_basis": "flat-chunk ground plane of E629_N4834 (chunk median g - 0.15, same convention as city.gd)",
+      "note": "west park cluster with raccoon, goose and maple tree placements",
+      "clearance": "centre+ring clear of all building footprints (r=7.3 m)"
+    },
+    {
+      "name": "GuildwoodGO",
+      "glb": "guildwood_go_station.glb",
+      "position": [
+        14200,
+        67.4,
+        -12900
+      ],
+      "rotation_y_deg": 0,
+      "scale": 3.0,
+      "y_basis": "Ontario DTM terrain height sampled from data/terrain grid at that point",
+      "note": "Scarborough chunk E644_N4845, inland Guildwood area (real Guildwood GO is in this part of Scarborough)",
+      "clearance": "grid-checked clear of chunk building footprints (40 m pad scan)"
+    },
+    {
+      "name": "BluffersLifeguard",
+      "glb": "bluffers_lifeguard_stand.glb",
+      "position": [
+        14900,
+        1.7,
+        -11300
+      ],
+      "rotation_y_deg": 180,
+      "scale": 2.0,
+      "y_basis": "Ontario DTM terrain height sampled from data/terrain grid at that point (beach level)",
+      "note": "Scarborough shoreline chunk E644_N4844, Bluffer's Park beach area south of the Bluffs",
+      "clearance": "grid-checked clear of chunk building footprints (40 m pad scan)"
+    },
+    {
+      "name": "HakkaShop",
+      "glb": "hakka_shop.glb",
+      "position": [
+        13300,
+        79.8,
+        -12300
+      ],
+      "rotation_y_deg": 0,
+      "scale": 6.0,
+      "y_basis": "Ontario DTM terrain height sampled from data/terrain grid at that point",
+      "note": "Scarborough chunk E643_N4845, inland Scarborough storefront (Midland Ave Hakka strip direction)",
+      "clearance": "grid-checked clear of chunk building footprints (40 m pad scan)"
+    },
+    {
+      "name": "ButterTartStand",
+      "glb": "butter_tart_stand.glb",
+      "position": [
+        1230.0,
+        6.15,
+        -1180.0
+      ],
+      "rotation_y_deg": 0,
+      "scale": 6.0,
+      "y_basis": "flat-chunk ground plane of E631_N4834 (chunk median g - 0.15, same convention as city.gd)",
+      "note": "extends the downtown storefront row east past RotiShop, Queen West butter tart stand",
+      "clearance": "footprint-checked against E631_N4834 building polygons with a 12 m radius, 0 conflicts"
+    },
+    {
+      "name": "StreetcarShelter",
+      "glb": "streetcar_shelter.glb",
+      "position": [
+        350.0,
+        -0.15,
+        -1240.0
+      ],
+      "rotation_y_deg": 0,
+      "scale": 3.0,
+      "y_basis": "flat-chunk ground plane of E630_N4834 (chunk median g - 0.15, same convention as city.gd)",
+      "note": "501 Queen streetcar shelter on the downtown storefront row",
+      "clearance": "footprint-checked against E630_N4834 building polygons with an 11 m radius, 0 conflicts"
+    },
+    {
+      "name": "TorontoSnowplow",
+      "glb": "toronto_snowplow.glb",
+      "position": [
+        1300.0,
+        2.05,
+        -640.0
+      ],
+      "rotation_y_deg": 20,
+      "scale": 2.0,
+      "y_basis": "flat-chunk ground plane of E631_N4833 (chunk median g - 0.15, same convention as city.gd)",
+      "note": "winter Toronto snowplow staged on the east downtown road corridor near the Shell station placement",
+      "clearance": "footprint-checked against E631_N4833 building polygons with a 14 m radius, 0 conflicts"
+    },
+    {
+      "name": "DosaShop",
+      "glb": "dosa_shop.glb",
+      "position": [
+        1700.0,
+        6.15,
+        -1180.0
+      ],
+      "rotation_y_deg": 0,
+      "scale": 6.0,
+      "y_basis": "flat-chunk ground plane of E631_N4834 (chunk median g - 0.15, same convention as city.gd)",
+      "note": "extends the downtown storefront row east past ButterTartStand, Queen West dosa house",
+      "clearance": "footprint-checked against E631_N4834 building polygons with a 12 m radius, 0 conflicts (nearest footprint 28.5 m)"
+    },
+    {
+      "name": "KoreanBBQShop",
+      "glb": "korean_bbq_shop.glb",
+      "position": [
+        1780.0,
+        6.15,
+        -1180.0
+      ],
+      "rotation_y_deg": 0,
+      "scale": 6.0,
+      "y_basis": "flat-chunk ground plane of E631_N4834 (chunk median g - 0.15, same convention as city.gd)",
+      "note": "extends the downtown storefront row east, Spadina/Kensington Korean BBQ house",
+      "clearance": "footprint-checked against E631_N4834 building polygons with a 12 m radius, 0 conflicts (nearest footprint 17.4 m)"
+    },
+    {
+      "name": "TorontoZamboni",
+      "glb": "toronto_zamboni.glb",
+      "position": [
+        -1000.0,
+        20.05,
+        -1200.0
+      ],
+      "rotation_y_deg": 15,
+      "scale": 3.0,
+      "y_basis": "flat-chunk ground plane of E629_N4834 (chunk median g - 0.15, same convention as neighbouring west park props)",
+      "note": "winter Toronto Zamboni in the west park cluster near the Hockey Rink and Beaver",
+      "clearance": "footprint-checked against E629_N4834 building polygons with a 10 m radius, 0 conflicts (nearest footprint 19.4 m)"
+    },
+    {
+      "name": "BluffersMarina",
+      "glb": "bluffers_marina.glb",
+      "position": [
+        15050,
+        1.5,
+        -11400
+      ],
+      "rotation_y_deg": 180,
+      "scale": 3.0,
+      "y_basis": "Ontario DTM terrain height sampled from data/terrain grid at that point (beach level)",
+      "note": "Scarborough shoreline chunk E645_N4844, Bluffer's Park marina area just east of the lifeguard stand placement",
+      "clearance": "grid-checked clear of chunk building footprints (nearest building point 185.0 m)"
+    },
+    {
+      "name": "EthiopianShop",
+      "glb": "ethiopian_shop.glb",
+      "position": [
+        1860.0,
+        6.15,
+        -1240.0
+      ],
+      "rotation_y_deg": 0,
+      "scale": 6.0,
+      "y_basis": "flat-chunk ground plane of E631_N4834 (chunk median g - 0.15, same convention as city.gd)",
+      "note": "extends the downtown storefront row, Bloor West Ethiopian coffee house on the south row",
+      "clearance": "footprint-checked against E631_N4834 building polygons with a 12 m radius, 0 conflicts (nearest footprint 22.2 m)"
+    },
+    {
+      "name": "FilipinoShop",
+      "glb": "filipino_shop.glb",
+      "position": [
+        1900.0,
+        6.15,
+        -1240.0
+      ],
+      "rotation_y_deg": 0,
+      "scale": 6.0,
+      "y_basis": "flat-chunk ground plane of E631_N4834 (chunk median g - 0.15, same convention as city.gd)",
+      "note": "extends the downtown storefront row, Bathurst Filipino sari-sari and bakery",
+      "clearance": "footprint-checked against E631_N4834 building polygons with a 12 m radius, 0 conflicts (nearest footprint 30.8 m)"
+    },
+    {
+      "name": "BagelShop",
+      "glb": "bagel_shop.glb",
+      "position": [
+        1980.0,
+        6.15,
+        -1300.0
+      ],
+      "rotation_y_deg": 0,
+      "scale": 6.0,
+      "y_basis": "flat-chunk ground plane of E631_N4834 (chunk median g - 0.15, same convention as city.gd)",
+      "note": "Kensington Baldwin St bagel shop east of the storefront row",
+      "clearance": "footprint-checked against E631_N4834 building polygons with a 12 m radius, 0 conflicts (nearest footprint 23.6 m)"
+    },
+    {
+      "name": "ScarboroughVillageShops",
+      "glb": "scarborough_village_shops.glb",
+      "position": [
+        13700,
+        53.0,
+        -12900
+      ],
+      "rotation_y_deg": 0,
+      "scale": 3.0,
+      "y_basis": "Ontario DTM terrain height sampled from data/terrain grid at that point",
+      "note": "Scarborough chunk E643_N4845, inland Scarborough storefront row (Scarborough Village direction, Eglinton Ave E strip)",
+      "clearance": "grid-checked clear of chunk building footprints (nearest building point 268.3 m)"
+    },
+    {
+      "name": "SushiShop",
+      "glb": "sushi_shop.glb",
+      "position": [
+        1640.0,
+        6.15,
+        -1140.0
+      ],
+      "rotation_y_deg": 0,
+      "scale": 6.0,
+      "y_basis": "flat-chunk ground plane convention of E631_N4834 (same 6.15 as the neighbouring downtown storefront row)",
+      "note": "downtown storefront row, west of DosaShop",
+      "clearance": "footprint-checked against E631_N4834 chunk building polygons, nearest footprint point 50.1 m"
+    },
+    {
+      "name": "VintageShop",
+      "glb": "vintage_shop.glb",
+      "position": [
+        1760.0,
+        6.15,
+        -1400.0
+      ],
+      "rotation_y_deg": 0,
+      "scale": 6.0,
+      "y_basis": "flat-chunk ground plane convention of E631_N4834 (same 6.15 as the neighbouring downtown storefront row)",
+      "note": "south downtown row, Kensington direction from the core",
+      "clearance": "footprint-checked against E631_N4834 chunk building polygons, nearest footprint point 32.1 m"
+    },
+    {
+      "name": "SubwayCar",
+      "glb": "ttc_subway_car.glb",
+      "position": [
+        1050.0,
+        1.95,
+        -740.0
+      ],
+      "rotation_y_deg": 0,
+      "scale": 3.0,
+      "y_basis": "rail corridor ground convention (same 1.95 as GOTrain and UPExpress placements)",
+      "note": "on the downtown rail corridor east of the UPExpress placement",
+      "clearance": "footprint-checked against E631_N4833 chunk building polygons, nearest footprint point 40.4 m"
+    },
+    {
+      "name": "GuildParkArch",
+      "glb": "guild_park_arch.glb",
+      "position": [
+        14250,
+        67.2,
+        -12950
+      ],
+      "rotation_y_deg": 0,
+      "scale": 3.0,
+      "y_basis": "Ontario DTM terrain height sampled from data/terrain grid at that point",
+      "note": "Scarborough chunk E644_N4845, Guildwood area near the GuildwoodGO placement (real Guild Park and Gardens is in Guildwood)",
+      "clearance": "grid-checked clear of chunk building footprints and the GuildwoodGO prop (nearest point 70.7 m)"
+    },
+    {
+      "name": "CathedralBluffsLookout",
+      "glb": "cathedral_bluffs_lookout.glb",
+      "position": [
+        14800,
+        2.8,
+        -11150
+      ],
+      "rotation_y_deg": 180,
+      "scale": 3.0,
+      "y_basis": "Ontario DTM terrain height sampled from data/terrain grid at that point (shoreline level)",
+      "note": "Scarborough shoreline chunk E644_N4844, Cathedral Bluffs Park area west of the BluffersLifeguard placement",
+      "clearance": "grid-checked clear of chunk building footprints (nearest building point 175.6 m)"
+    },
+    {
+      "name": "CheeseShop",
+      "glb": "cheese_shop.glb",
+      "position": [
+        1780.0,
+        6.15,
+        -1100.0
+      ],
+      "rotation_y_deg": 0,
+      "scale": 6.0,
+      "y_basis": "flat-chunk ground plane convention of E631_N4834 (same 6.15 as the neighbouring downtown storefront row)",
+      "note": "downtown storefront row north side, Kensington Baldwin St direction",
+      "clearance": "footprint-checked against all chunk building polygons, nearest footprint point 33.4 m"
+    },
+    {
+      "name": "SkatePavilion",
+      "glb": "skate_pavilion.glb",
+      "position": [
+        -1025.0,
+        20.05,
+        -1375.0
+      ],
+      "rotation_y_deg": 0,
+      "scale": 3.0,
+      "y_basis": "flat-chunk ground plane convention of the west park cluster (same 20.05 as Hockey Rink and TorontoZamboni placements)",
+      "note": "west park cluster near the Hockey Rink, Nathan Phillips style skate pavilion",
+      "clearance": "footprint-checked against all chunk building polygons, nearest footprint point 32 m, 116 m from the nearest placed prop"
+    },
+    {
+      "name": "FerryTerminal",
+      "glb": "ferry_terminal.glb",
+      "position": [
+        120,
+        0.0,
+        330
+      ],
+      "rotation_y_deg": 0,
+      "scale": 3.0,
+      "y_basis": "harbour ground convention (same 0.0 as the Ferry placement)",
+      "note": "harbourfront west of the Ferry placement, Jack Layton Ferry Terminal direction on Queens Quay W",
+      "clearance": "footprint-checked against all chunk building polygons, nearest footprint point 219.4 m"
+    }
+  ]
 }

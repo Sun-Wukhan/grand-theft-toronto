@@ -1167,6 +1167,57 @@ void fragment() {
 		add_mesh(_arr(stbuf), make_plain_material(Color.WHITE, 1.0), self)
 	print("stone clusters built: ", stones)
 
+	# ---------- exposed soil clusters (Queue 2, procedural aerial step 10) ----------
+	# A ninth layer: clustered exposed soil, three small dark earth quads
+	# grouped per seed point on a jittered 48 m grid, so open ground gains
+	# the bare dirt speckle Toronto aerial imagery shows on worn fields,
+	# construction edges and ravine slopes. Seated just above the stone
+	# clusters (flat: plane - 0.096 offset via ground_y; terrain: DTM +
+	# 0.085) and still below roads, sidewalks and lots. Waterfront chunks
+	# are skipped again so no soil can float on the lake.
+	var sobuf := {"v": PackedVector3Array(), "n": PackedVector3Array(), "uv": PackedVector2Array(), "c": PackedColorArray()}
+	var soils := 0
+	var socols: Array = [Color(0.36, 0.28, 0.20), Color(0.42, 0.33, 0.24), Color(0.30, 0.23, 0.17), Color(0.47, 0.38, 0.28)]
+	for sokey in flat_keys + terrain_keys:
+		if wf_keys.has(sokey):
+			continue
+		var soe := int(sokey.split("_")[0].substr(1))
+		var son := int(sokey.split("_")[1].substr(1))
+		var soorg := chunk_origin(soe, son)
+		var so_terr: bool = terrain_keys.has(sokey)
+		for soi in range(21):
+			for soj in range(21):
+				var soseed := float(soe * 911 + son * 131 + soi * 59 + soj * 61 + 173000)
+				if hash01(soseed * 1.71) > 0.20:
+					continue
+				var socx := soorg.x + 24.0 + float(soj) * 48.0 + (hash01(soseed * 2.41) - 0.5) * 18.0
+				var socz := soorg.y - 24.0 - float(soi) * 48.0 - (hash01(soseed * 3.53) - 0.5) * 18.0
+				for sok in range(3):
+					var ksoseed := soseed + float(sok * 139)
+					var kx4 := socx + (hash01(ksoseed * 4.37) - 0.5) * 8.0
+					var kz4 := socz + (hash01(ksoseed * 5.43) - 0.5) * 8.0
+					var khalf4 := 1.0 + hash01(ksoseed * 6.19) * 1.5
+					var socol: Color = socols[int(hash01(ksoseed * 7.29) * 4.0) % 4]
+					var sov := 0.92 + 0.16 * hash01(ksoseed * 8.31)
+					socol = Color(socol.r * sov, socol.g * sov, socol.b * sov)
+					if so_terr:
+						var sy00c := ground_y(kx4 - khalf4, kz4 - khalf4, chunk_med, terr)
+						var sy10c := ground_y(kx4 + khalf4, kz4 - khalf4, chunk_med, terr)
+						var sy11c := ground_y(kx4 + khalf4, kz4 + khalf4, chunk_med, terr)
+						var sy01c := ground_y(kx4 - khalf4, kz4 + khalf4, chunk_med, terr)
+						if sy00c < -9000.0 or sy10c < -9000.0 or sy11c < -9000.0 or sy01c < -9000.0:
+							continue
+						quad_n(sobuf, Vector3(kx4 - khalf4, sy00c + 0.085, kz4 - khalf4), Vector3(kx4 + khalf4, sy10c + 0.085, kz4 - khalf4), Vector3(kx4 + khalf4, sy11c + 0.085, kz4 + khalf4), Vector3(kx4 - khalf4, sy01c + 0.085, kz4 + khalf4), socol, Vector3.UP)
+					else:
+						var sogy := ground_y(kx4, kz4, chunk_med, terr)
+						if sogy < -9000.0:
+							continue
+						quad_flat(sobuf, kx4 - khalf4, kz4 - khalf4, kx4 + khalf4, kz4 + khalf4, sogy - 0.096, socol)
+					soils += 1
+	if soils > 0:
+		add_mesh(_arr(sobuf), make_plain_material(Color.WHITE, 1.0), self)
+	print("exposed soil clusters built: ", soils)
+
 	# ---------- Bluffs terrain ----------
 	for key in terrain_keys:
 		var tpath: String = "res://data/terrain/" + key + ".json"
