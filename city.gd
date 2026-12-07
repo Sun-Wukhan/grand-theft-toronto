@@ -1269,6 +1269,58 @@ void fragment() {
 		add_mesh(_arr(crbuf), make_plain_material(Color.WHITE, 1.0), self)
 	print("cracked earth clusters built: ", cracks)
 
+	# ---------- moss and damp patches (Queue 2, procedural aerial step 12) ----------
+	# An eleventh layer: clustered moss and damp ground, four small dark
+	# green-olive quads grouped per seed point on a jittered 38 m grid, so
+	# open ground gains the damp shaded patches Toronto aerial imagery
+	# shows under tree cover, along ravine edges and on north facing
+	# slopes. Seated just above the cracked earth (flat: plane - 0.090
+	# offset via ground_y; terrain: DTM + 0.095) and still below roads,
+	# sidewalks and lots. Waterfront chunks are skipped again so no patch
+	# can float on the lake.
+	var mobuf := {"v": PackedVector3Array(), "n": PackedVector3Array(), "uv": PackedVector2Array(), "c": PackedColorArray()}
+	var mosses := 0
+	var mocols: Array = [Color(0.24, 0.32, 0.16), Color(0.20, 0.28, 0.13), Color(0.29, 0.36, 0.19), Color(0.17, 0.24, 0.12)]
+	for mokey in flat_keys + terrain_keys:
+		if wf_keys.has(mokey):
+			continue
+		var moe := int(mokey.split("_")[0].substr(1))
+		var mon := int(mokey.split("_")[1].substr(1))
+		var moorg := chunk_origin(moe, mon)
+		var mo_terr: bool = terrain_keys.has(mokey)
+		for moi in range(26):
+			for moj in range(26):
+				var moseed := float(moe * 977 + mon * 149 + moi * 67 + moj * 71 + 223000)
+				if hash01(moseed * 1.83) > 0.15:
+					continue
+				var mocx := moorg.x + 19.0 + float(moj) * 38.0 + (hash01(moseed * 2.57) - 0.5) * 14.0
+				var mocz := moorg.y - 19.0 - float(moi) * 38.0 - (hash01(moseed * 3.61) - 0.5) * 14.0
+				for mok in range(4):
+					var kmoseed := moseed + float(mok * 163)
+					var kx6 := mocx + (hash01(kmoseed * 4.43) - 0.5) * 6.5
+					var kz6 := mocz + (hash01(kmoseed * 5.51) - 0.5) * 6.5
+					var khalf6 := 1.0 + hash01(kmoseed * 6.23) * 1.4
+					var mocol: Color = mocols[int(hash01(kmoseed * 7.37) * 4.0) % 4]
+					var mov := 0.92 + 0.16 * hash01(kmoseed * 8.41)
+					mocol = Color(mocol.r * mov, mocol.g * mov, mocol.b * mov)
+					if mo_terr:
+						var my00 := ground_y(kx6 - khalf6, kz6 - khalf6, chunk_med, terr)
+						var my10 := ground_y(kx6 + khalf6, kz6 - khalf6, chunk_med, terr)
+						var my11 := ground_y(kx6 + khalf6, kz6 + khalf6, chunk_med, terr)
+						var my01 := ground_y(kx6 - khalf6, kz6 + khalf6, chunk_med, terr)
+						if my00 < -9000.0 or my10 < -9000.0 or my11 < -9000.0 or my01 < -9000.0:
+							continue
+						quad_n(mobuf, Vector3(kx6 - khalf6, my00 + 0.095, kz6 - khalf6), Vector3(kx6 + khalf6, my10 + 0.095, kz6 - khalf6), Vector3(kx6 + khalf6, my11 + 0.095, kz6 + khalf6), Vector3(kx6 - khalf6, my01 + 0.095, kz6 + khalf6), mocol, Vector3.UP)
+					else:
+						var mogy := ground_y(kx6, kz6, chunk_med, terr)
+						if mogy < -9000.0:
+							continue
+						quad_flat(mobuf, kx6 - khalf6, kz6 - khalf6, kx6 + khalf6, kz6 + khalf6, mogy - 0.090, mocol)
+					mosses += 1
+	if mosses > 0:
+		add_mesh(_arr(mobuf), make_plain_material(Color.WHITE, 1.0), self)
+	print("moss patches built: ", mosses)
+
 	# ---------- Bluffs terrain ----------
 	for key in terrain_keys:
 		var tpath: String = "res://data/terrain/" + key + ".json"
