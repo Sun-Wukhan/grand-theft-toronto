@@ -1373,6 +1373,57 @@ void fragment() {
 		add_mesh(_arr(asbuf), make_plain_material(Color.WHITE, 1.0), self)
 	print("ash speckle built: ", ashes)
 
+	# ---------- bark and mulch chips (Queue 2, procedural aerial step 14) ----------
+	# A thirteenth layer: clustered bark and mulch chips, four small dark
+	# brown quads grouped per seed point on a jittered 31 m grid, so open
+	# ground gains the mulched speckle Toronto aerial imagery shows under
+	# trees, in garden beds and along fence lines. Seated just above the
+	# ash speckle (flat: plane - 0.084 offset via ground_y; terrain:
+	# DTM + 0.105) and still below roads, sidewalks and lots. Waterfront
+	# chunks are skipped again so no chip can float on the lake.
+	var bkbuf := {"v": PackedVector3Array(), "n": PackedVector3Array(), "uv": PackedVector2Array(), "c": PackedColorArray()}
+	var barks := 0
+	var bkcols: Array = [Color(0.32, 0.24, 0.16), Color(0.40, 0.30, 0.19), Color(0.26, 0.19, 0.12), Color(0.46, 0.36, 0.24)]
+	for bkkey in flat_keys + terrain_keys:
+		if wf_keys.has(bkkey):
+			continue
+		var bke := int(bkkey.split("_")[0].substr(1))
+		var bkn := int(bkkey.split("_")[1].substr(1))
+		var bkorg := chunk_origin(bke, bkn)
+		var bk_terr: bool = terrain_keys.has(bkkey)
+		for bki in range(32):
+			for bkj in range(32):
+				var bkseed := float(bke * 1031 + bkn * 167 + bki * 73 + bkj * 79 + 317000)
+				if hash01(bkseed * 1.91) > 0.13:
+					continue
+				var bkcx := bkorg.x + 15.5 + float(bkj) * 31.0 + (hash01(bkseed * 2.67) - 0.5) * 12.0
+				var bkcz := bkorg.y - 15.5 - float(bki) * 31.0 - (hash01(bkseed * 3.71) - 0.5) * 12.0
+				for bkk in range(4):
+					var kbkseed := bkseed + float(bkk * 179)
+					var kx8 := bkcx + (hash01(kbkseed * 4.53) - 0.5) * 5.5
+					var kz8 := bkcz + (hash01(kbkseed * 5.61) - 0.5) * 5.5
+					var khalf8 := 0.7 + hash01(kbkseed * 6.31) * 1.1
+					var bkcol: Color = bkcols[int(hash01(kbkseed * 7.43) * 4.0) % 4]
+					var bkv := 0.92 + 0.16 * hash01(kbkseed * 8.51)
+					bkcol = Color(bkcol.r * bkv, bkcol.g * bkv, bkcol.b * bkv)
+					if bk_terr:
+						var by00 := ground_y(kx8 - khalf8, kz8 - khalf8, chunk_med, terr)
+						var by10 := ground_y(kx8 + khalf8, kz8 - khalf8, chunk_med, terr)
+						var by11 := ground_y(kx8 + khalf8, kz8 + khalf8, chunk_med, terr)
+						var by01 := ground_y(kx8 - khalf8, kz8 + khalf8, chunk_med, terr)
+						if by00 < -9000.0 or by10 < -9000.0 or by11 < -9000.0 or by01 < -9000.0:
+							continue
+						quad_n(bkbuf, Vector3(kx8 - khalf8, by00 + 0.105, kz8 - khalf8), Vector3(kx8 + khalf8, by10 + 0.105, kz8 - khalf8), Vector3(kx8 + khalf8, by11 + 0.105, kz8 + khalf8), Vector3(kx8 - khalf8, by01 + 0.105, kz8 + khalf8), bkcol, Vector3.UP)
+					else:
+						var bkgy := ground_y(kx8, kz8, chunk_med, terr)
+						if bkgy < -9000.0:
+							continue
+						quad_flat(bkbuf, kx8 - khalf8, kz8 - khalf8, kx8 + khalf8, kz8 + khalf8, bkgy - 0.084, bkcol)
+					barks += 1
+	if barks > 0:
+		add_mesh(_arr(bkbuf), make_plain_material(Color.WHITE, 1.0), self)
+	print("bark chips built: ", barks)
+
 	# ---------- Bluffs terrain ----------
 	for key in terrain_keys:
 		var tpath: String = "res://data/terrain/" + key + ".json"
