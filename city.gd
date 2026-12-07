@@ -1321,6 +1321,58 @@ void fragment() {
 		add_mesh(_arr(mobuf), make_plain_material(Color.WHITE, 1.0), self)
 	print("moss patches built: ", mosses)
 
+	# ---------- ash and cinder speckle (Queue 2, procedural aerial step 13) ----------
+	# A twelfth layer: clustered ash and cinder speckle, four small pale
+	# grey quads grouped per seed point on a jittered 34 m grid, so open
+	# ground gains the ashy worn speckle Toronto aerial imagery shows on
+	# rail edges, laneways, parking margins and worn industrial ground.
+	# Seated just above the moss patches (flat: plane - 0.087 offset via
+	# ground_y; terrain: DTM + 0.10) and still below roads, sidewalks and
+	# lots. Waterfront chunks are skipped again so no speckle can float
+	# on the lake.
+	var asbuf := {"v": PackedVector3Array(), "n": PackedVector3Array(), "uv": PackedVector2Array(), "c": PackedColorArray()}
+	var ashes := 0
+	var ascols: Array = [Color(0.62, 0.61, 0.58), Color(0.55, 0.54, 0.51), Color(0.68, 0.66, 0.62), Color(0.49, 0.48, 0.45)]
+	for askey in flat_keys + terrain_keys:
+		if wf_keys.has(askey):
+			continue
+		var ase := int(askey.split("_")[0].substr(1))
+		var asn := int(askey.split("_")[1].substr(1))
+		var asorg := chunk_origin(ase, asn)
+		var as_terr: bool = terrain_keys.has(askey)
+		for asi in range(29):
+			for asj in range(29):
+				var asseed := float(ase * 1031 + asn * 167 + asi * 73 + asj * 79 + 241000)
+				if hash01(asseed * 1.91) > 0.14:
+					continue
+				var ascx := asorg.x + 17.0 + float(asj) * 34.0 + (hash01(asseed * 2.67) - 0.5) * 13.0
+				var ascz := asorg.y - 17.0 - float(asi) * 34.0 - (hash01(asseed * 3.71) - 0.5) * 13.0
+				for ask in range(4):
+					var kasseed := asseed + float(ask * 179)
+					var kx7 := ascx + (hash01(kasseed * 4.53) - 0.5) * 6.0
+					var kz7 := ascz + (hash01(kasseed * 5.61) - 0.5) * 6.0
+					var khalf7 := 0.8 + hash01(kasseed * 6.31) * 1.2
+					var ascol: Color = ascols[int(hash01(kasseed * 7.43) * 4.0) % 4]
+					var asv := 0.92 + 0.16 * hash01(kasseed * 8.51)
+					ascol = Color(ascol.r * asv, ascol.g * asv, ascol.b * asv)
+					if as_terr:
+						var ay00 := ground_y(kx7 - khalf7, kz7 - khalf7, chunk_med, terr)
+						var ay10 := ground_y(kx7 + khalf7, kz7 - khalf7, chunk_med, terr)
+						var ay11 := ground_y(kx7 + khalf7, kz7 + khalf7, chunk_med, terr)
+						var ay01 := ground_y(kx7 - khalf7, kz7 + khalf7, chunk_med, terr)
+						if ay00 < -9000.0 or ay10 < -9000.0 or ay11 < -9000.0 or ay01 < -9000.0:
+							continue
+						quad_n(asbuf, Vector3(kx7 - khalf7, ay00 + 0.10, kz7 - khalf7), Vector3(kx7 + khalf7, ay10 + 0.10, kz7 - khalf7), Vector3(kx7 + khalf7, ay11 + 0.10, kz7 + khalf7), Vector3(kx7 - khalf7, ay01 + 0.10, kz7 + khalf7), ascol, Vector3.UP)
+					else:
+						var asgy := ground_y(kx7, kz7, chunk_med, terr)
+						if asgy < -9000.0:
+							continue
+						quad_flat(asbuf, kx7 - khalf7, kz7 - khalf7, kx7 + khalf7, kz7 + khalf7, asgy - 0.087, ascol)
+					ashes += 1
+	if ashes > 0:
+		add_mesh(_arr(asbuf), make_plain_material(Color.WHITE, 1.0), self)
+	print("ash speckle built: ", ashes)
+
 	# ---------- Bluffs terrain ----------
 	for key in terrain_keys:
 		var tpath: String = "res://data/terrain/" + key + ".json"

@@ -991,6 +991,62 @@
       "y_basis": "harbour ground convention (same 0.0 as the Ferry placement)",
       "note": "harbourfront west of the Ferry placement, Jack Layton Ferry Terminal direction on Queens Quay W",
       "clearance": "footprint-checked against all chunk building polygons, nearest footprint point 219.4 m"
+    },
+    {
+      "name": "RamenShop",
+      "glb": "ramen_shop.glb",
+      "position": [
+        1480.0,
+        6.15,
+        -1100.0
+      ],
+      "rotation_y_deg": 0,
+      "scale": 6.0,
+      "y_basis": "downtown storefront row convention (same y as RotiShop, ButterTartStand, DosaShop)",
+      "note": "Queen St W ramen bar on the downtown storefront row north side, between ButterTartStand and CheeseShop",
+      "clearance": "footprint-checked against chunk building polygons, nearest footprint point 29.9 m clear"
+    },
+    {
+      "name": "QueenWestGallery",
+      "glb": "queen_west_gallery.glb",
+      "position": [
+        1680.0,
+        6.15,
+        -1100.0
+      ],
+      "rotation_y_deg": 0,
+      "scale": 6.0,
+      "y_basis": "downtown storefront row convention (same y as RotiShop, ButterTartStand, DosaShop)",
+      "note": "Queen West art gallery on the downtown storefront row north side, west of CheeseShop",
+      "clearance": "footprint-checked against chunk building polygons, nearest footprint point 23.1 m clear"
+    },
+    {
+      "name": "WinterMarketStall",
+      "glb": "winter_market_stall.glb",
+      "position": [
+        -1325.0,
+        20.05,
+        -1275.0
+      ],
+      "rotation_y_deg": 0,
+      "scale": 3.0,
+      "y_basis": "west park cluster convention (same y as QueensPark and SkatePavilion placements)",
+      "note": "winter market stall in the west park cluster west of the SkatePavilion, Nathan Phillips Square winter market theme",
+      "clearance": "footprint-checked against chunk building polygons, nearest footprint point 60.5 m clear"
+    },
+    {
+      "name": "HighlandCreekBridge",
+      "glb": "highland_creek_bridge.glb",
+      "position": [
+        14600,
+        60.7,
+        -12400
+      ],
+      "rotation_y_deg": 0,
+      "scale": 3.0,
+      "y_basis": "Ontario DTM terrain height sampled from data/terrain grid at that point",
+      "note": "Scarborough chunk E644_N4845, Highland Creek valley direction in the Guildwood and West Hill area (the creek runs through Morningside Park toward the lake in this part of Scarborough)",
+      "clearance": "grid-checked clear of chunk building footprints (nearest building point 65.4 m)"
     }
   ]
 }
