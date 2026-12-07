@@ -1789,6 +1789,58 @@ void fragment() {
 		add_mesh(_arr(bsbuf), make_plain_material(Color.WHITE, 1.0), self)
 	print("basalt clusters built: ", basalts)
 
+	# ---------- obsidian and chert shards (Queue 2, procedural aerial step 22) ----------
+	# A twenty-first layer: clustered obsidian and chert shards, four
+	# small dark glassy quads grouped per seed point on a jittered
+	# 13 m grid, so open ground gains the fine dark shard speckle
+	# Toronto aerial imagery shows on worked lots, trail margins and
+	# creek bank gravel bars. Seated just above the basalt rubble
+	# (flat: plane - 0.060 offset via ground_y; terrain: DTM + 0.145)
+	# and still below roads, sidewalks and lots. Waterfront chunks
+	# are skipped again so no shard can float on the lake.
+	var ocbuf := {"v": PackedVector3Array(), "n": PackedVector3Array(), "uv": PackedVector2Array(), "c": PackedColorArray()}
+	var shards := 0
+	var occols: Array = [Color(0.22, 0.22, 0.24), Color(0.27, 0.26, 0.28), Color(0.18, 0.19, 0.21), Color(0.31, 0.29, 0.27)]
+	for ockey in flat_keys + terrain_keys:
+		if wf_keys.has(ockey):
+			continue
+		var oce := int(ockey.split("_")[0].substr(1))
+		var ocn := int(ockey.split("_")[1].substr(1))
+		var ocorg := chunk_origin(oce, ocn)
+		var oc_terr: bool = terrain_keys.has(ockey)
+		for oci in range(77):
+			for ocj in range(77):
+				var ocseed := float(oce * 1031 + ocn * 167 + oci * 127 + ocj * 131 + 941000)
+				if hash01(ocseed * 2.07) > 0.065:
+					continue
+				var occx := ocorg.x + 6.5 + float(ocj) * 13.0 + (hash01(ocseed * 3.03) - 0.5) * 5.0
+				var occz := ocorg.y - 6.5 - float(oci) * 13.0 - (hash01(ocseed * 4.19) - 0.5) * 4.0
+				for ock in range(4):
+					var kockseed := ocseed + float(ock * 251)
+					var kx16 := occx + (hash01(kockseed * 4.53) - 0.5) * 2.0
+					var kz16 := occz + (hash01(kockseed * 6.17) - 0.5) * 2.0
+					var khalf16 := 0.2 + hash01(kockseed * 6.97) * 0.45
+					var occol: Color = occols[int(hash01(kockseed * 8.11) * 4.0) % 4]
+					var ocv := 0.92 + 0.16 * hash01(kockseed * 9.17)
+					occol = Color(occol.r * ocv, occol.g * ocv, occol.b * ocv)
+					if oc_terr:
+						var oy00 := ground_y(kx16 - khalf16, kz16 - khalf16, chunk_med, terr)
+						var oy10 := ground_y(kx16 + khalf16, kz16 - khalf16, chunk_med, terr)
+						var oy11 := ground_y(kx16 + khalf16, kz16 + khalf16, chunk_med, terr)
+						var oy01 := ground_y(kx16 - khalf16, kz16 + khalf16, chunk_med, terr)
+						if oy00 < -9000.0 or oy10 < -9000.0 or oy11 < -9000.0 or oy01 < -9000.0:
+							continue
+						quad_n(ocbuf, Vector3(kx16 - khalf16, oy00 + 0.145, kz16 - khalf16), Vector3(kx16 + khalf16, oy10 + 0.145, kz16 - khalf16), Vector3(kx16 + khalf16, oy11 + 0.145, kz16 + khalf16), Vector3(kx16 - khalf16, oy01 + 0.145, kz16 + khalf16), occol, Vector3.UP)
+					else:
+						var ocgy := ground_y(kx16, kz16, chunk_med, terr)
+						if ocgy < -9000.0:
+							continue
+						quad_flat(ocbuf, kx16 - khalf16, kz16 - khalf16, kx16 + khalf16, kz16 + khalf16, ocgy - 0.060, occol)
+					shards += 1
+	if shards > 0:
+		add_mesh(_arr(ocbuf), make_plain_material(Color.WHITE, 1.0), self)
+	print("shard clusters built: ", shards)
+
 	# ---------- Bluffs terrain ----------
 	for key in terrain_keys:
 		var tpath: String = "res://data/terrain/" + key + ".json"
