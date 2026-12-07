@@ -1218,6 +1218,57 @@ void fragment() {
 		add_mesh(_arr(sobuf), make_plain_material(Color.WHITE, 1.0), self)
 	print("exposed soil clusters built: ", soils)
 
+	# ---------- cracked dry earth clusters (Queue 2, procedural aerial step 11) ----------
+	# A tenth layer: clustered cracked dry earth, four small pale tan
+	# quads grouped per seed point on a jittered 42 m grid, so open ground
+	# gains the parched cracked patches Toronto aerial imagery shows on
+	# dry fields, ball diamonds and ravine flats in late summer. Seated
+	# just above the exposed soil (flat: plane - 0.093 offset via ground_y;
+	# terrain: DTM + 0.09) and still below roads, sidewalks and lots.
+	# Waterfront chunks are skipped again so no patch can float on the lake.
+	var crbuf := {"v": PackedVector3Array(), "n": PackedVector3Array(), "uv": PackedVector2Array(), "c": PackedColorArray()}
+	var cracks := 0
+	var crcols: Array = [Color(0.58, 0.50, 0.38), Color(0.52, 0.44, 0.33), Color(0.63, 0.55, 0.42), Color(0.48, 0.40, 0.30)]
+	for crkey in flat_keys + terrain_keys:
+		if wf_keys.has(crkey):
+			continue
+		var cre := int(crkey.split("_")[0].substr(1))
+		var crn := int(crkey.split("_")[1].substr(1))
+		var crorg := chunk_origin(cre, crn)
+		var cr_terr: bool = terrain_keys.has(crkey)
+		for cri in range(24):
+			for crj in range(24):
+				var crseed := float(cre * 977 + crn * 149 + cri * 67 + crj * 71 + 211000)
+				if hash01(crseed * 1.83) > 0.16:
+					continue
+				var crcx := crorg.x + 21.0 + float(crj) * 42.0 + (hash01(crseed * 2.57) - 0.5) * 16.0
+				var crcz := crorg.y - 21.0 - float(cri) * 42.0 - (hash01(crseed * 3.61) - 0.5) * 16.0
+				for crk in range(4):
+					var kcrseed := crseed + float(crk * 151)
+					var kx5 := crcx + (hash01(kcrseed * 4.43) - 0.5) * 7.0
+					var kz5 := crcz + (hash01(kcrseed * 5.51) - 0.5) * 7.0
+					var khalf5 := 0.9 + hash01(kcrseed * 6.23) * 1.3
+					var crcol: Color = crcols[int(hash01(kcrseed * 7.37) * 4.0) % 4]
+					var crv := 0.92 + 0.16 * hash01(kcrseed * 8.41)
+					crcol = Color(crcol.r * crv, crcol.g * crv, crcol.b * crv)
+					if cr_terr:
+						var cy00 := ground_y(kx5 - khalf5, kz5 - khalf5, chunk_med, terr)
+						var cy10 := ground_y(kx5 + khalf5, kz5 - khalf5, chunk_med, terr)
+						var cy11 := ground_y(kx5 + khalf5, kz5 + khalf5, chunk_med, terr)
+						var cy01 := ground_y(kx5 - khalf5, kz5 + khalf5, chunk_med, terr)
+						if cy00 < -9000.0 or cy10 < -9000.0 or cy11 < -9000.0 or cy01 < -9000.0:
+							continue
+						quad_n(crbuf, Vector3(kx5 - khalf5, cy00 + 0.09, kz5 - khalf5), Vector3(kx5 + khalf5, cy10 + 0.09, kz5 - khalf5), Vector3(kx5 + khalf5, cy11 + 0.09, kz5 + khalf5), Vector3(kx5 - khalf5, cy01 + 0.09, kz5 + khalf5), crcol, Vector3.UP)
+					else:
+						var crgy := ground_y(kx5, kz5, chunk_med, terr)
+						if crgy < -9000.0:
+							continue
+						quad_flat(crbuf, kx5 - khalf5, kz5 - khalf5, kx5 + khalf5, kz5 + khalf5, crgy - 0.093, crcol)
+					cracks += 1
+	if cracks > 0:
+		add_mesh(_arr(crbuf), make_plain_material(Color.WHITE, 1.0), self)
+	print("cracked earth clusters built: ", cracks)
+
 	# ---------- Bluffs terrain ----------
 	for key in terrain_keys:
 		var tpath: String = "res://data/terrain/" + key + ".json"
