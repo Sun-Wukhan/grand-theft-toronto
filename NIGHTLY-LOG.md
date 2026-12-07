@@ -1,5 +1,13 @@
 # Grand Theft Toronto: Nightly Log
 
+## 2026-12-07 (hourly run, 13:58 EST)
+- Theme: Priority Queue 2, aerial ground procedural equivalent step 19 (shale and slate fragments), after the quartz pebble layer in the 12:58 run.
+- Sync check: GitHub main head 59d350c2 (the 12:58 run's screenshot commit, on top of its text push a2b54834). Blob SHAs for city.gd (b0f6548d), props_placement.json (3cdaa6ab) and this log (ee4fcb17) matched the stage exactly via the connector. The stage holds 534 files. No divergence, and no stage file was missing from GitHub at sync.
+- Asset integration: no new GLBs to copy. The Blender pack and the stage both hold 197 GLBs, identical sets. props_placement.json stays at 81 placements, all 81 placed in the headless and capture runs.
+- Improvement (city.gd only, shale fragment block): an eighteenth ground layer of 14,360 clustered shale and slate fragment quads, four small dark grey-blue quads grouped per seed point on a jittered 19 m grid (0.35 to 1.0 m half size), seated just above the quartz pebbles (flat: ground plane minus 0.069 m; terrain: DTM plus 0.13 m) and still below roads, sidewalks and lots. Waterfront chunks are skipped again so no fragment can float on the lake.
+- Verification: Godot 4.5 headless, exit 0, 12,333 buildings kept, 3,219 roads drawn, 11,992 clay clusters, 11,753 pebble clusters, 14,360 shale clusters built, 81 props placed, zero script errors (only the pre-existing image warnings and dummy renderer RID leaks at exit). Captures recaptured via xvfb (all 5 shots) and the street and Brooklawn shots inspected: shale reads as small dark speckle in the open ground, streets stay smooth on the land with no trenches, houses stay seated at consistent setbacks with fences between backyards and no air underneath. Honest shortfalls: the largest open field still reads as open ground, now eighteen layers deep rather than plain; roofs still lean near black at distance. True aerial imagery drape remains blocked on a properly licensed open aerial source.
+- Push: city.gd and this log via GitHub connector push-files. The 5 recaptured screenshot PNGs go via GitHub web upload in the signed-in browser. Commit SHAs and the final audit result are recorded in the run report.
+
 ## 2026-12-07 (hourly run, 12:58 EST)
 - Theme: Priority Queue 2, aerial ground procedural equivalent step 18 (quartz pebble clusters), after the clay and silt layer in the 09:58 run.
 - Sync check: GitHub main head 7eba6d74 (the Blender job follow-up adding 3 Scarborough prop GLBs at 13:16 EST, on top of b38af2d0). Blob SHAs for city.gd (556043bc) and props_placement.json (3cdaa6ab) matched the stage exactly via the connector. The stage holds 534 files. No divergence, and no stage file was missing from GitHub at sync.

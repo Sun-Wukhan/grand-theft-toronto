@@ -1632,6 +1632,58 @@ void fragment() {
 	print("pebble clusters built: ", pebbles)
 
 
+	# ---------- shale and slate fragments (Queue 2, procedural aerial step 19) ----------
+	# An eighteenth layer: clustered shale and slate fragments, four
+	# small dark grey-blue quads grouped per seed point on a jittered
+	# 19 m grid, so open ground gains the dark fragment speckle
+	# Toronto aerial imagery shows on bluff edges, ravine slopes and
+	# exposed bedrock margins. Seated just above the quartz pebbles
+	# (flat: plane - 0.069 offset via ground_y; terrain: DTM + 0.13)
+	# and still below roads, sidewalks and lots. Waterfront chunks
+	# are skipped again so no fragment can float on the lake.
+	var shbuf := {"v": PackedVector3Array(), "n": PackedVector3Array(), "uv": PackedVector2Array(), "c": PackedColorArray()}
+	var shales := 0
+	var shcols: Array = [Color(0.36, 0.38, 0.42), Color(0.30, 0.33, 0.38), Color(0.42, 0.44, 0.46), Color(0.26, 0.29, 0.34)]
+	for shkey in flat_keys + terrain_keys:
+		if wf_keys.has(shkey):
+			continue
+		var she := int(shkey.split("_")[0].substr(1))
+		var shn := int(shkey.split("_")[1].substr(1))
+		var shorg := chunk_origin(she, shn)
+		var sh_terr: bool = terrain_keys.has(shkey)
+		for shi in range(53):
+			for shj in range(53):
+				var shseed := float(she * 1031 + shn * 167 + shi * 97 + shj * 101 + 689000)
+				if hash01(shseed * 1.97) > 0.08:
+					continue
+				var shcx := shorg.x + 9.5 + float(shj) * 19.0 + (hash01(shseed * 2.83) - 0.5) * 8.0
+				var shcz := shorg.y - 9.5 - float(shi) * 19.0 - (hash01(shseed * 3.97) - 0.5) * 7.0
+				for shk in range(4):
+					var kshseed := shseed + float(shk * 211)
+					var kx13 := shcx + (hash01(kshseed * 4.23) - 0.5) * 3.2
+					var kz13 := shcz + (hash01(kshseed * 5.89) - 0.5) * 3.2
+					var khalf13 := 0.35 + hash01(kshseed * 6.59) * 0.65
+					var shcol: Color = shcols[int(hash01(kshseed * 7.71) * 4.0) % 4]
+					var shv := 0.92 + 0.16 * hash01(kshseed * 8.79)
+					shcol = Color(shcol.r * shv, shcol.g * shv, shcol.b * shv)
+					if sh_terr:
+						var shy00 := ground_y(kx13 - khalf13, kz13 - khalf13, chunk_med, terr)
+						var shy10 := ground_y(kx13 + khalf13, kz13 - khalf13, chunk_med, terr)
+						var shy11 := ground_y(kx13 + khalf13, kz13 + khalf13, chunk_med, terr)
+						var shy01 := ground_y(kx13 - khalf13, kz13 + khalf13, chunk_med, terr)
+						if shy00 < -9000.0 or shy10 < -9000.0 or shy11 < -9000.0 or shy01 < -9000.0:
+							continue
+						quad_n(shbuf, Vector3(kx13 - khalf13, shy00 + 0.13, kz13 - khalf13), Vector3(kx13 + khalf13, shy10 + 0.13, kz13 - khalf13), Vector3(kx13 + khalf13, shy11 + 0.13, kz13 + khalf13), Vector3(kx13 - khalf13, shy01 + 0.13, kz13 + khalf13), shcol, Vector3.UP)
+					else:
+						var shgy := ground_y(kx13, kz13, chunk_med, terr)
+						if shgy < -9000.0:
+							continue
+						quad_flat(shbuf, kx13 - khalf13, kz13 - khalf13, kx13 + khalf13, kz13 + khalf13, shgy - 0.069, shcol)
+					shales += 1
+	if shales > 0:
+		add_mesh(_arr(shbuf), make_plain_material(Color.WHITE, 1.0), self)
+	print("shale clusters built: ", shales)
+
 	# ---------- Bluffs terrain ----------
 	for key in terrain_keys:
 		var tpath: String = "res://data/terrain/" + key + ".json"
