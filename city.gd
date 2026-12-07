@@ -1475,6 +1475,58 @@ void fragment() {
 		add_mesh(_arr(grbuf), make_plain_material(Color.WHITE, 1.0), self)
 	print("gravel clusters built: ", gravels)
 
+	# ---------- sand and grit clusters (Queue 2, procedural aerial step 16) ----------
+	# A fifteenth layer: clustered sand and grit, four small warm tan
+	# quads grouped per seed point on a jittered 25 m grid, so open
+	# ground gains the sandy speckle Toronto aerial imagery shows on
+	# beach edges, ball diamonds and worn lot corners. Seated just
+	# above the limestone gravel (flat: plane - 0.078 offset via
+	# ground_y; terrain: DTM + 0.115) and still below roads, sidewalks
+	# and lots. Waterfront chunks are skipped again so no sand can
+	# float on the lake.
+	var sdbuf := {"v": PackedVector3Array(), "n": PackedVector3Array(), "uv": PackedVector2Array(), "c": PackedColorArray()}
+	var sands := 0
+	var sdcols: Array = [Color(0.76, 0.68, 0.52), Color(0.68, 0.60, 0.45), Color(0.82, 0.75, 0.58), Color(0.62, 0.55, 0.41)]
+	for sdkey in flat_keys + terrain_keys:
+		if wf_keys.has(sdkey):
+			continue
+		var sde := int(sdkey.split("_")[0].substr(1))
+		var sdn := int(sdkey.split("_")[1].substr(1))
+		var sdorg := chunk_origin(sde, sdn)
+		var sd_terr: bool = terrain_keys.has(sdkey)
+		for sdi in range(40):
+			for sdj in range(40):
+				var sdseed := float(sde * 1031 + sdn * 167 + sdi * 73 + sdj * 79 + 461000)
+				if hash01(sdseed * 1.91) > 0.11:
+					continue
+				var sdcx := sdorg.x + 12.5 + float(sdj) * 25.0 + (hash01(sdseed * 2.67) - 0.5) * 10.0
+				var sdcz := sdorg.y - 12.5 - float(sdi) * 25.0 - (hash01(sdseed * 3.71) - 0.5) * 10.0
+				for sdk in range(4):
+					var ksdseed := sdseed + float(sdk * 179)
+					var kx10 := sdcx + (hash01(ksdseed * 4.53) - 0.5) * 4.5
+					var kz10 := sdcz + (hash01(ksdseed * 5.61) - 0.5) * 4.5
+					var khalf10 := 0.5 + hash01(ksdseed * 6.31) * 0.9
+					var sdcol: Color = sdcols[int(hash01(ksdseed * 7.43) * 4.0) % 4]
+					var sdv := 0.92 + 0.16 * hash01(ksdseed * 8.51)
+					sdcol = Color(sdcol.r * sdv, sdcol.g * sdv, sdcol.b * sdv)
+					if sd_terr:
+						var sy00 := ground_y(kx10 - khalf10, kz10 - khalf10, chunk_med, terr)
+						var sy10 := ground_y(kx10 + khalf10, kz10 - khalf10, chunk_med, terr)
+						var sy11 := ground_y(kx10 + khalf10, kz10 + khalf10, chunk_med, terr)
+						var sy01 := ground_y(kx10 - khalf10, kz10 + khalf10, chunk_med, terr)
+						if sy00 < -9000.0 or sy10 < -9000.0 or sy11 < -9000.0 or sy01 < -9000.0:
+							continue
+						quad_n(sdbuf, Vector3(kx10 - khalf10, sy00 + 0.115, kz10 - khalf10), Vector3(kx10 + khalf10, sy10 + 0.115, kz10 - khalf10), Vector3(kx10 + khalf10, sy11 + 0.115, kz10 + khalf10), Vector3(kx10 - khalf10, sy01 + 0.115, kz10 + khalf10), sdcol, Vector3.UP)
+					else:
+						var sdgy := ground_y(kx10, kz10, chunk_med, terr)
+						if sdgy < -9000.0:
+							continue
+						quad_flat(sdbuf, kx10 - khalf10, kz10 - khalf10, kx10 + khalf10, kz10 + khalf10, sdgy - 0.078, sdcol)
+					sands += 1
+	if sands > 0:
+		add_mesh(_arr(sdbuf), make_plain_material(Color.WHITE, 1.0), self)
+	print("sand clusters built: ", sands)
+
 	# ---------- Bluffs terrain ----------
 	for key in terrain_keys:
 		var tpath: String = "res://data/terrain/" + key + ".json"
