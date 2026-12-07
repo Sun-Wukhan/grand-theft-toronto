@@ -1579,6 +1579,58 @@ void fragment() {
 		add_mesh(_arr(clbuf), make_plain_material(Color.WHITE, 1.0), self)
 	print("clay clusters built: ", clays)
 
+	# ---------- quartz pebble clusters (Queue 2, procedural aerial step 18) ----------
+	# A seventeenth layer: clustered quartz and feldspar pebbles, four
+	# small pale quads grouped per seed point on a jittered 21 m grid,
+	# so open ground gains the pale pebble speckle Toronto aerial
+	# imagery shows on shoreline margins, path edges and worn lots.
+	# Seated just above the clay and silt (flat: plane - 0.072 offset
+	# via ground_y; terrain: DTM + 0.125) and still below roads,
+	# sidewalks and lots. Waterfront chunks are skipped again so no
+	# pebble can float on the lake.
+	var qpbuf := {"v": PackedVector3Array(), "n": PackedVector3Array(), "uv": PackedVector2Array(), "c": PackedColorArray()}
+	var pebbles := 0
+	var qpcols: Array = [Color(0.82, 0.78, 0.70), Color(0.78, 0.68, 0.60), Color(0.74, 0.74, 0.72), Color(0.85, 0.80, 0.72)]
+	for qpkey in flat_keys + terrain_keys:
+		if wf_keys.has(qpkey):
+			continue
+		var qpe := int(qpkey.split("_")[0].substr(1))
+		var qpn := int(qpkey.split("_")[1].substr(1))
+		var qporg := chunk_origin(qpe, qpn)
+		var qp_terr: bool = terrain_keys.has(qpkey)
+		for qpi in range(48):
+			for qpj in range(48):
+				var qpseed := float(qpe * 1031 + qpn * 167 + qpi * 83 + qpj * 89 + 611000)
+				if hash01(qpseed * 1.93) > 0.085:
+					continue
+				var qpcx := qporg.x + 10.5 + float(qpj) * 21.0 + (hash01(qpseed * 2.71) - 0.5) * 9.0
+				var qpcz := qporg.y - 10.5 - float(qpi) * 21.0 - (hash01(qpseed * 3.83) - 0.5) * 8.0
+				for qpk in range(4):
+					var kqpseed := qpseed + float(qpk * 191)
+					var kx12 := qpcx + (hash01(kqpseed * 4.11) - 0.5) * 3.6
+					var kz12 := qpcz + (hash01(kqpseed * 5.73) - 0.5) * 3.6
+					var khalf12 := 0.4 + hash01(kqpseed * 6.43) * 0.7
+					var qpcol: Color = qpcols[int(hash01(kqpseed * 7.57) * 4.0) % 4]
+					var qpv := 0.92 + 0.16 * hash01(kqpseed * 8.63)
+					qpcol = Color(qpcol.r * qpv, qpcol.g * qpv, qpcol.b * qpv)
+					if qp_terr:
+						var qy00 := ground_y(kx12 - khalf12, kz12 - khalf12, chunk_med, terr)
+						var qy10 := ground_y(kx12 + khalf12, kz12 - khalf12, chunk_med, terr)
+						var qy11 := ground_y(kx12 + khalf12, kz12 + khalf12, chunk_med, terr)
+						var qy01 := ground_y(kx12 - khalf12, kz12 + khalf12, chunk_med, terr)
+						if qy00 < -9000.0 or qy10 < -9000.0 or qy11 < -9000.0 or qy01 < -9000.0:
+							continue
+						quad_n(qpbuf, Vector3(kx12 - khalf12, qy00 + 0.125, kz12 - khalf12), Vector3(kx12 + khalf12, qy10 + 0.125, kz12 - khalf12), Vector3(kx12 + khalf12, qy11 + 0.125, kz12 + khalf12), Vector3(kx12 - khalf12, qy01 + 0.125, kz12 + khalf12), qpcol, Vector3.UP)
+					else:
+						var qpgy := ground_y(kx12, kz12, chunk_med, terr)
+						if qpgy < -9000.0:
+							continue
+						quad_flat(qpbuf, kx12 - khalf12, kz12 - khalf12, kx12 + khalf12, kz12 + khalf12, qpgy - 0.072, qpcol)
+					pebbles += 1
+	if pebbles > 0:
+		add_mesh(_arr(qpbuf), make_plain_material(Color.WHITE, 1.0), self)
+	print("pebble clusters built: ", pebbles)
+
 
 	# ---------- Bluffs terrain ----------
 	for key in terrain_keys:
