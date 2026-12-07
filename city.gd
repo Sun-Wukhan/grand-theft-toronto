@@ -1736,6 +1736,59 @@ void fragment() {
 		add_mesh(_arr(gnbuf), make_plain_material(Color.WHITE, 1.0), self)
 	print("granite clusters built: ", granites)
 
+	# ---------- basalt and dolostone rubble (Queue 2, procedural aerial step 21) ----------
+	# A twentieth layer: clustered basalt and dolostone rubble, four
+	# small dark warm grey quads grouped per seed point on a jittered
+	# 15 m grid, so open ground gains the coarse rubble speckle
+	# Toronto aerial imagery shows on escarpment foot slopes, rail
+	# corridor margins and rough undeveloped parcels. Seated just
+	# above the granite chips (flat: plane - 0.063 offset via
+	# ground_y; terrain: DTM + 0.14) and still below roads,
+	# sidewalks and lots. Waterfront chunks are skipped again so
+	# no rubble can float on the lake.
+	var bsbuf := {"v": PackedVector3Array(), "n": PackedVector3Array(), "uv": PackedVector2Array(), "c": PackedColorArray()}
+	var basalts := 0
+	var bscols: Array = [Color(0.34, 0.32, 0.30), Color(0.40, 0.37, 0.33), Color(0.29, 0.28, 0.27), Color(0.45, 0.41, 0.37)]
+	for bskey in flat_keys + terrain_keys:
+		if wf_keys.has(bskey):
+			continue
+		var bse := int(bskey.split("_")[0].substr(1))
+		var bsn := int(bskey.split("_")[1].substr(1))
+		var bsorg := chunk_origin(bse, bsn)
+		var bs_terr: bool = terrain_keys.has(bskey)
+		for bsi in range(67):
+			for bsj in range(67):
+				var bsseed := float(bse * 1031 + bsn * 167 + bsi * 109 + bsj * 113 + 853000)
+				if hash01(bsseed * 2.03) > 0.07:
+					continue
+				var bscx := bsorg.x + 7.5 + float(bsj) * 15.0 + (hash01(bsseed * 2.97) - 0.5) * 6.0
+				var bscz := bsorg.y - 7.5 - float(bsi) * 15.0 - (hash01(bsseed * 4.13) - 0.5) * 5.0
+				for bsk in range(4):
+					var kbsseed := bsseed + float(bsk * 239)
+					var kx15 := bscx + (hash01(kbsseed * 4.43) - 0.5) * 2.4
+					var kz15 := bscz + (hash01(kbsseed * 6.07) - 0.5) * 2.4
+					var khalf15 := 0.25 + hash01(kbsseed * 6.83) * 0.55
+					var bscol: Color = bscols[int(hash01(kbsseed * 7.97) * 4.0) % 4]
+					var bsv := 0.92 + 0.16 * hash01(kbsseed * 9.03)
+					bscol = Color(bscol.r * bsv, bscol.g * bsv, bscol.b * bsv)
+					if bs_terr:
+						var by00 := ground_y(kx15 - khalf15, kz15 - khalf15, chunk_med, terr)
+						var by10 := ground_y(kx15 + khalf15, kz15 - khalf15, chunk_med, terr)
+						var by11 := ground_y(kx15 + khalf15, kz15 + khalf15, chunk_med, terr)
+						var by01 := ground_y(kx15 - khalf15, kz15 + khalf15, chunk_med, terr)
+						if by00 < -9000.0 or by10 < -9000.0 or by11 < -9000.0 or by01 < -9000.0:
+							continue
+						quad_n(bsbuf, Vector3(kx15 - khalf15, by00 + 0.14, kz15 - khalf15), Vector3(kx15 + khalf15, by10 + 0.14, kz15 - khalf15), Vector3(kx15 + khalf15, by11 + 0.14, kz15 + khalf15), Vector3(kx15 - khalf15, by01 + 0.14, kz15 + khalf15), bscol, Vector3.UP)
+					else:
+						var bsgy := ground_y(kx15, kz15, chunk_med, terr)
+						if bsgy < -9000.0:
+							continue
+						quad_flat(bsbuf, kx15 - khalf15, kz15 - khalf15, kx15 + khalf15, kz15 + khalf15, bsgy - 0.063, bscol)
+					basalts += 1
+	if basalts > 0:
+		add_mesh(_arr(bsbuf), make_plain_material(Color.WHITE, 1.0), self)
+	print("basalt clusters built: ", basalts)
+
 	# ---------- Bluffs terrain ----------
 	for key in terrain_keys:
 		var tpath: String = "res://data/terrain/" + key + ".json"
