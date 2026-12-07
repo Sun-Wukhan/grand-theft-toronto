@@ -1152,13 +1152,13 @@
    "position": [
     -1154.0,
     27.05,
-    -1642.0
+    -1632.0
    ],
    "rotation_y_deg": 0,
    "scale": 3.5,
    "y_basis": "flat-chunk ground plane of E628_N4834 (chunk median g 27.2 - 0.15, same convention as city.gd)",
-   "note": "Kensington Market core (Augusta Ave / Baldwin St) diorama: placed on the Augusta corridor in E628_N4834, 145 m south of the real Augusta/Baldwin corner, the nearest footprint-clear spot at landmark scale",
-   "clearance": "footprint-checked exactly (rectangle vs polygons) against E627-E630 / N4833-N4835 chunk building polygons: 45.5 x 38.5 m footprint at scale 3.5 plus 2 m margin clears every footprint; real Augusta/Baldwin corner itself is fully built over in the chunk data"
+   "note": "Kensington Market core (Augusta Ave / Baldwin St) diorama, v2 enlarged 18.0 x 15.0 m (user feedback: v1 looked cramped; streets widened, shop rows, stalls and trees spaced out): placed on the Augusta corridor in E628_N4834, 135 m south of the real Augusta/Baldwin corner, the nearest footprint-clear spot at landmark scale",
+   "clearance": "footprint-checked exactly (rectangle vs polygons) against E627-E630 / N4833-N4835 chunk building polygons: v2 footprint 63.0 x 52.5 m at scale 3.5 plus 2 m margin; the v1 centre (-1154, -1642) clipped 4 footprints at the larger size, so the prop was nudged 10 m north to (-1154, -1632) on the same Augusta corridor line, where it clears every footprint; real Augusta/Baldwin corner itself is fully built over in the chunk data"
   }
  ]
 }
