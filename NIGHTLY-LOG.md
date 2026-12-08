@@ -1,5 +1,13 @@
 # Grand Theft Toronto: Nightly Log
 
+## 2026-12-08 (hourly run, 09:58 EST)
+- Theme: Priority Queue 2, aerial ground procedural equivalent step 29 (copper carbonate and verdigris patina), after the iron oxide and manganese staining layer in the 07:58 run.
+- Sync check: GitHub main head 2f74545c (the 07:58 run follow-up GLB commit). Full tree audit via the GitHub REST git trees API: 662 stage files, 662 remote blobs, zero missing, zero extra, zero blob SHA differences. No divergence.
+- Asset integration: no new GLBs to copy. The Blender pack and the stage both hold 261 GLBs, identical sets. props_placement.json stays at 82 placements, all 82 placed in the headless and capture runs.
+- Improvement (city.gd only, patina block): a twenty-eighth ground layer of 167,668 clustered copper carbonate and verdigris patina quads, four tiny teal quads grouped per seed point on a jittered 3 m grid (0.04 to 0.16 m half size), seated just above the iron oxide stains (flat: ground plane minus 0.039 m; terrain: DTM plus 0.18 m) and still below roads, sidewalks and lots. Waterfront chunks are skipped again so no patina can float on the lake.
+- Verification: Godot 4.5 headless, exit 0, 12,333 buildings kept, 8,345 lots and foundation skirts, 5,889 backyard fences built, 8,229 house archetypes detailed, 82 props placed, 3,219 roads drawn, 70,310 crystal clusters, 81,824 bloom clusters, 112,752 stain clusters, 167,668 patina clusters built, zero script errors (only the pre-existing image warnings and dummy renderer RID leaks at exit). Captures recaptured via xvfb (all 5 shots) and the street and Brooklawn shots inspected: patina reads as fine teal speckle in the open ground, streets stay smooth on the land with no trenches, houses stay seated at consistent setbacks with fences between backyards and no air underneath. Honest shortfalls: the largest open field still reads as open ground, now twenty-eight layers deep rather than plain; roofs still lean near black at distance. True aerial imagery drape remains blocked on a properly licensed open aerial source.
+- Push: city.gd and this log via GitHub connector push-files. The 5 recaptured screenshot PNGs go via GitHub web upload in the signed-in browser. Commit SHAs and the final audit result are recorded in the run report.
+
 ## 2026-12-08 (hourly run, 07:58 EST)
 - Theme: Priority Queue 2, aerial ground procedural equivalent step 28 (iron oxide and manganese staining), after the gypsum and halite efflorescence layer in the 03:58 run.
 - Sync check: GitHub main head 4f7a0eeb (the 03:58 run follow-up GLB commit). Full tree audit via the GitHub REST git trees API: 650 stage files, 650 remote blobs, zero missing, zero extra, zero blob SHA differences. No divergence.

@@ -2156,6 +2156,59 @@ void fragment() {
 		add_mesh(_arr(iobuf), make_plain_material(Color.WHITE, 1.0), self)
 	print("stain clusters built: ", stains)
 
+	# ---------- copper carbonate and verdigris patina (Queue 2, procedural aerial step 29) ----------
+	# A twenty-eighth layer: clustered copper carbonate and verdigris
+	# patina, four tiny teal quads grouped per seed point on a jittered
+	# 3 m grid, so open ground gains the fine green speckle Toronto
+	# aerial imagery shows on weathered copper runoff, mineral seep
+	# edges and exposed carbonate till. Seated just above the iron
+	# oxide stains (flat: plane - 0.039 offset via ground_y; terrain:
+	# DTM + 0.18) and still below roads, sidewalks and lots.
+	# Waterfront chunks are skipped again so no patina can float on
+	# the lake.
+	var vcbuf := {"v": PackedVector3Array(), "n": PackedVector3Array(), "uv": PackedVector2Array(), "c": PackedColorArray()}
+	var patinas := 0
+	var vccols: Array = [Color(0.24, 0.48, 0.42), Color(0.19, 0.40, 0.35), Color(0.30, 0.55, 0.47), Color(0.28, 0.38, 0.30)]
+	for vckey in flat_keys + terrain_keys:
+		if wf_keys.has(vckey):
+			continue
+		var vce := int(vckey.split("_")[0].substr(1))
+		var vcn := int(vckey.split("_")[1].substr(1))
+		var vcorg := chunk_origin(vce, vcn)
+		var vc_terr: bool = terrain_keys.has(vckey)
+		for vci in range(334):
+			for vcj in range(334):
+				var vcseed := float(vce * 1103 + vcn * 199 + vci * 193 + vcj * 197 + 1840000)
+				if hash01(vcseed * 2.31) > 0.024:
+					continue
+				var vccx := vcorg.x + 1.5 + float(vcj) * 3.0 + (hash01(vcseed * 3.29) - 0.5) * 1.3
+				var vccz := vcorg.y - 1.5 - float(vci) * 3.0 - (hash01(vcseed * 4.67) - 0.5) * 1.1
+				for vck in range(4):
+					var kvcseed := vcseed + float(vck * 311)
+					var kx23 := vccx + (hash01(kvcseed * 5.09) - 0.5) * 0.6
+					var kz23 := vccz + (hash01(kvcseed * 6.91) - 0.5) * 0.6
+					var khalf23 := 0.04 + hash01(kvcseed * 7.69) * 0.12
+					var vccol: Color = vccols[int(hash01(kvcseed * 8.83) * 4.0) % 4]
+					var vcv := 0.92 + 0.16 * hash01(kvcseed * 9.89)
+					vccol = Color(vccol.r * vcv, vccol.g * vcv, vccol.b * vcv)
+					if vc_terr:
+						var vy00 := ground_y(kx23 - khalf23, kz23 - khalf23, chunk_med, terr)
+						var vy10 := ground_y(kx23 + khalf23, kz23 - khalf23, chunk_med, terr)
+						var vy11 := ground_y(kx23 + khalf23, kz23 + khalf23, chunk_med, terr)
+						var vy01 := ground_y(kx23 - khalf23, kz23 + khalf23, chunk_med, terr)
+						if vy00 < -9000.0 or vy10 < -9000.0 or vy11 < -9000.0 or vy01 < -9000.0:
+							continue
+						quad_n(vcbuf, Vector3(kx23 - khalf23, vy00 + 0.18, kz23 - khalf23), Vector3(kx23 + khalf23, vy10 + 0.18, kz23 - khalf23), Vector3(kx23 + khalf23, vy11 + 0.18, kz23 + khalf23), Vector3(kx23 - khalf23, vy01 + 0.18, kz23 + khalf23), vccol, Vector3.UP)
+					else:
+						var vcgy := ground_y(kx23, kz23, chunk_med, terr)
+						if vcgy < -9000.0:
+							continue
+						quad_flat(vcbuf, kx23 - khalf23, kz23 - khalf23, kx23 + khalf23, kz23 + khalf23, vcgy - 0.039, vccol)
+					patinas += 1
+	if patinas > 0:
+		add_mesh(_arr(vcbuf), make_plain_material(Color.WHITE, 1.0), self)
+	print("patina clusters built: ", patinas)
+
 	# ---------- Bluffs terrain ----------
 	for key in terrain_keys:
 		var tpath: String = "res://data/terrain/" + key + ".json"
