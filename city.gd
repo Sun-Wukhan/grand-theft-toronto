@@ -1947,6 +1947,58 @@ void fragment() {
 		add_mesh(_arr(mfbuf), make_plain_material(Color.WHITE, 1.0), self)
 	print("fleck clusters built: ", flecks)
 
+	# ---------- silica and quartz grains (Queue 2, procedural aerial step 25) ----------
+	# A twenty-fourth layer: clustered silica and quartz grains, four
+	# tiny pale quads grouped per seed point on a jittered
+	# 7 m grid, so open ground gains the finest granular sparkle
+	# Toronto aerial imagery shows on beach backshore, trail tread
+	# and exposed till. Seated just above the mica flecks (flat:
+	# plane - 0.051 offset via ground_y; terrain: DTM + 0.16) and
+	# still below roads, sidewalks and lots. Waterfront chunks are
+	# skipped again so no grain can float on the lake.
+	var sgbuf := {"v": PackedVector3Array(), "n": PackedVector3Array(), "uv": PackedVector2Array(), "c": PackedColorArray()}
+	var grains := 0
+	var sgcols: Array = [Color(0.66, 0.63, 0.57), Color(0.56, 0.54, 0.50), Color(0.71, 0.68, 0.61), Color(0.49, 0.48, 0.45)]
+	for sgkey in flat_keys + terrain_keys:
+		if wf_keys.has(sgkey):
+			continue
+		var sge := int(sgkey.split("_")[0].substr(1))
+		var sgn := int(sgkey.split("_")[1].substr(1))
+		var sgorg := chunk_origin(sge, sgn)
+		var sg_terr: bool = terrain_keys.has(sgkey)
+		for sgi in range(143):
+			for sgj in range(143):
+				var sgseed := float(sge * 1051 + sgn * 173 + sgi * 151 + sgj * 157 + 1280000)
+				if hash01(sgseed * 2.13) > 0.05:
+					continue
+				var sgcx := sgorg.x + 3.5 + float(sgj) * 7.0 + (hash01(sgseed * 3.11) - 0.5) * 2.6
+				var sgcz := sgorg.y - 3.5 - float(sgi) * 7.0 - (hash01(sgseed * 4.37) - 0.5) * 2.3
+				for sgk in range(4):
+					var ksgseed := sgseed + float(sgk * 271)
+					var kx19 := sgcx + (hash01(ksgseed * 4.71) - 0.5) * 1.1
+					var kz19 := sgcz + (hash01(ksgseed * 6.37) - 0.5) * 1.1
+					var khalf19 := 0.10 + hash01(ksgseed * 7.19) * 0.25
+					var sgcol: Color = sgcols[int(hash01(ksgseed * 8.31) * 4.0) % 4]
+					var sgv := 0.92 + 0.16 * hash01(ksgseed * 9.37)
+					sgcol = Color(sgcol.r * sgv, sgcol.g * sgv, sgcol.b * sgv)
+					if sg_terr:
+						var sy00 := ground_y(kx19 - khalf19, kz19 - khalf19, chunk_med, terr)
+						var sy10 := ground_y(kx19 + khalf19, kz19 - khalf19, chunk_med, terr)
+						var sy11 := ground_y(kx19 + khalf19, kz19 + khalf19, chunk_med, terr)
+						var sy01 := ground_y(kx19 - khalf19, kz19 + khalf19, chunk_med, terr)
+						if sy00 < -9000.0 or sy10 < -9000.0 or sy11 < -9000.0 or sy01 < -9000.0:
+							continue
+						quad_n(sgbuf, Vector3(kx19 - khalf19, sy00 + 0.16, kz19 - khalf19), Vector3(kx19 + khalf19, sy10 + 0.16, kz19 - khalf19), Vector3(kx19 + khalf19, sy11 + 0.16, kz19 + khalf19), Vector3(kx19 - khalf19, sy01 + 0.16, kz19 + khalf19), sgcol, Vector3.UP)
+					else:
+						var sggy := ground_y(kx19, kz19, chunk_med, terr)
+						if sggy < -9000.0:
+							continue
+						quad_flat(sgbuf, kx19 - khalf19, kz19 - khalf19, kx19 + khalf19, kz19 + khalf19, sggy - 0.051, sgcol)
+					grains += 1
+	if grains > 0:
+		add_mesh(_arr(sgbuf), make_plain_material(Color.WHITE, 1.0), self)
+	print("grain clusters built: ", grains)
+
 	# ---------- Bluffs terrain ----------
 	for key in terrain_keys:
 		var tpath: String = "res://data/terrain/" + key + ".json"
