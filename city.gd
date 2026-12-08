@@ -2368,6 +2368,59 @@ void fragment() {
 		add_mesh(_arr(albuf), make_plain_material(Color.WHITE, 1.0), self)
 	print("aluminium clusters built: ", als)
 
+	# ---------- lead and bismuth wash flecks (Queue 2, procedural aerial step 33) ----------
+	# A thirty-second layer: clustered lead and bismuth wash flecks,
+	# four tiny dull quads grouped per seed point on a jittered
+	# 3 m grid, so open ground gains the fine dull metallic wash
+	# Toronto aerial imagery shows below lead flashing, soldered
+	# joints and weathered bismuth tinted runoff lines. Seated just
+	# above the aluminium flecks (flat: plane - 0.027 offset via
+	# ground_y; terrain: DTM + 0.20) and still below roads,
+	# sidewalks and lots. Waterfront chunks are skipped again so no
+	# fleck can float on the lake.
+	var ldbuf := {"v": PackedVector3Array(), "n": PackedVector3Array(), "uv": PackedVector2Array(), "c": PackedColorArray()}
+	var lds := 0
+	var ldcols: Array = [Color(0.42, 0.44, 0.48), Color(0.36, 0.38, 0.43), Color(0.50, 0.51, 0.54), Color(0.31, 0.34, 0.39)]
+	for ldkey in flat_keys + terrain_keys:
+		if wf_keys.has(ldkey):
+			continue
+		var lde := int(ldkey.split("_")[0].substr(1))
+		var ldn := int(ldkey.split("_")[1].substr(1))
+		var ldorg := chunk_origin(lde, ldn)
+		var ld_terr: bool = terrain_keys.has(ldkey)
+		for ldi in range(334):
+			for ldj in range(334):
+				var ldseed := float(lde * 1103 + ldn * 199 + ldi * 193 + ldj * 197 + 2080000)
+				if hash01(ldseed * 2.31) > 0.016:
+					continue
+				var ldcx := ldorg.x + 1.5 + float(ldj) * 3.0 + (hash01(ldseed * 3.29) - 0.5) * 1.3
+				var ldcz := ldorg.y - 1.5 - float(ldi) * 3.0 - (hash01(ldseed * 4.67) - 0.5) * 1.1
+				for ldk in range(4):
+					var kldseed := ldseed + float(ldk * 311)
+					var kx27 := ldcx + (hash01(kldseed * 5.09) - 0.5) * 0.6
+					var kz27 := ldcz + (hash01(kldseed * 6.91) - 0.5) * 0.6
+					var khalf27 := 0.018 + hash01(kldseed * 7.69) * 0.072
+					var ldcol: Color = ldcols[int(hash01(kldseed * 8.83) * 4.0) % 4]
+					var ldv := 0.92 + 0.16 * hash01(kldseed * 9.89)
+					ldcol = Color(ldcol.r * ldv, ldcol.g * ldv, ldcol.b * ldv)
+					if ld_terr:
+						var ly00 := ground_y(kx27 - khalf27, kz27 - khalf27, chunk_med, terr)
+						var ly10 := ground_y(kx27 + khalf27, kz27 - khalf27, chunk_med, terr)
+						var ly11 := ground_y(kx27 + khalf27, kz27 + khalf27, chunk_med, terr)
+						var ly01 := ground_y(kx27 - khalf27, kz27 + khalf27, chunk_med, terr)
+						if ly00 < -9000.0 or ly10 < -9000.0 or ly11 < -9000.0 or ly01 < -9000.0:
+							continue
+						quad_n(ldbuf, Vector3(kx27 - khalf27, ly00 + 0.20, kz27 - khalf27), Vector3(kx27 + khalf27, ly10 + 0.20, kz27 - khalf27), Vector3(kx27 + khalf27, ly11 + 0.20, kz27 + khalf27), Vector3(kx27 - khalf27, ly01 + 0.20, kz27 + khalf27), ldcol, Vector3.UP)
+					else:
+						var ldgy := ground_y(kx27, kz27, chunk_med, terr)
+						if ldgy < -9000.0:
+							continue
+						quad_flat(ldbuf, kx27 - khalf27, kz27 - khalf27, kx27 + khalf27, kz27 + khalf27, ldgy - 0.027, ldcol)
+					lds += 1
+	if lds > 0:
+		add_mesh(_arr(ldbuf), make_plain_material(Color.WHITE, 1.0), self)
+	print("lead clusters built: ", lds)
+
 	# ---------- Bluffs terrain ----------
 	for key in terrain_keys:
 		var tpath: String = "res://data/terrain/" + key + ".json"
