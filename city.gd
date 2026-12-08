@@ -1999,6 +1999,58 @@ void fragment() {
 		add_mesh(_arr(sgbuf), make_plain_material(Color.WHITE, 1.0), self)
 	print("grain clusters built: ", grains)
 
+	# ---------- calcite and dolomite crystals (Queue 2, procedural aerial step 26) ----------
+	# A twenty-fifth layer: clustered calcite and dolomite crystals, four
+	# tiny warm white quads grouped per seed point on a jittered
+	# 6 m grid, so open ground gains the finest crystalline sparkle
+	# Toronto aerial imagery shows on limestone shore, quarry floor
+	# and exposed carbonate till. Seated just above the silica grains
+	# (flat: plane - 0.048 offset via ground_y; terrain: DTM + 0.165) and
+	# still below roads, sidewalks and lots. Waterfront chunks are
+	# skipped again so no crystal can float on the lake.
+	var cdbuf := {"v": PackedVector3Array(), "n": PackedVector3Array(), "uv": PackedVector2Array(), "c": PackedColorArray()}
+	var crystals := 0
+	var cdcols: Array = [Color(0.72, 0.69, 0.62), Color(0.62, 0.60, 0.55), Color(0.77, 0.74, 0.67), Color(0.55, 0.54, 0.50)]
+	for cdkey in flat_keys + terrain_keys:
+		if wf_keys.has(cdkey):
+			continue
+		var cde := int(cdkey.split("_")[0].substr(1))
+		var cdn := int(cdkey.split("_")[1].substr(1))
+		var cdorg := chunk_origin(cde, cdn)
+		var cd_terr: bool = terrain_keys.has(cdkey)
+		for cdi in range(167):
+			for cdj in range(167):
+				var cdseed := float(cde * 1063 + cdn * 181 + cdi * 163 + cdj * 167 + 1420000)
+				if hash01(cdseed * 2.17) > 0.04:
+					continue
+				var cdcx := cdorg.x + 3.0 + float(cdj) * 6.0 + (hash01(cdseed * 3.13) - 0.5) * 2.2
+				var cdcz := cdorg.y - 3.0 - float(cdi) * 6.0 - (hash01(cdseed * 4.41) - 0.5) * 2.0
+				for cdk in range(4):
+					var kcdseed := cdseed + float(cdk * 283)
+					var kx20 := cdcx + (hash01(kcdseed * 4.83) - 0.5) * 0.9
+					var kz20 := cdcz + (hash01(kcdseed * 6.53) - 0.5) * 0.9
+					var khalf20 := 0.08 + hash01(kcdseed * 7.31) * 0.20
+					var cdcol: Color = cdcols[int(hash01(kcdseed * 8.43) * 4.0) % 4]
+					var cdv := 0.92 + 0.16 * hash01(kcdseed * 9.51)
+					cdcol = Color(cdcol.r * cdv, cdcol.g * cdv, cdcol.b * cdv)
+					if cd_terr:
+						var cy00 := ground_y(kx20 - khalf20, kz20 - khalf20, chunk_med, terr)
+						var cy10 := ground_y(kx20 + khalf20, kz20 - khalf20, chunk_med, terr)
+						var cy11 := ground_y(kx20 + khalf20, kz20 + khalf20, chunk_med, terr)
+						var cy01 := ground_y(kx20 - khalf20, kz20 + khalf20, chunk_med, terr)
+						if cy00 < -9000.0 or cy10 < -9000.0 or cy11 < -9000.0 or cy01 < -9000.0:
+							continue
+						quad_n(cdbuf, Vector3(kx20 - khalf20, cy00 + 0.165, kz20 - khalf20), Vector3(kx20 + khalf20, cy10 + 0.165, kz20 - khalf20), Vector3(kx20 + khalf20, cy11 + 0.165, kz20 + khalf20), Vector3(kx20 - khalf20, cy01 + 0.165, kz20 + khalf20), cdcol, Vector3.UP)
+					else:
+						var cdgy := ground_y(kx20, kz20, chunk_med, terr)
+						if cdgy < -9000.0:
+							continue
+						quad_flat(cdbuf, kx20 - khalf20, kz20 - khalf20, kx20 + khalf20, kz20 + khalf20, cdgy - 0.048, cdcol)
+					crystals += 1
+	if crystals > 0:
+		add_mesh(_arr(cdbuf), make_plain_material(Color.WHITE, 1.0), self)
+	print("crystal clusters built: ", crystals)
+
 	# ---------- Bluffs terrain ----------
 	for key in terrain_keys:
 		var tpath: String = "res://data/terrain/" + key + ".json"
