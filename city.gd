@@ -2262,6 +2262,59 @@ void fragment() {
 		add_mesh(_arr(zpbuf), make_plain_material(Color.WHITE, 1.0), self)
 	print("dust clusters built: ", dusts)
 
+	# ---------- zinc and galvanized runoff flecks (Queue 2, procedural aerial step 31) ----------
+	# A thirtieth layer: clustered zinc and galvanized runoff flecks,
+	# four tiny silvery quads grouped per seed point on a jittered
+	# 3 m grid, so open ground gains the fine pale metallic flecking
+	# Toronto aerial imagery shows below galvanized fencing, roof
+	# runoff lines and exposed galvanized culvert edges. Seated just
+	# above the sulphur dusting (flat: plane - 0.033 offset via
+	# ground_y; terrain: DTM + 0.19) and still below roads,
+	# sidewalks and lots. Waterfront chunks are skipped again so no
+	# fleck can float on the lake.
+	var zxbuf := {"v": PackedVector3Array(), "n": PackedVector3Array(), "uv": PackedVector2Array(), "c": PackedColorArray()}
+	var zincs := 0
+	var zxcols: Array = [Color(0.62, 0.66, 0.68), Color(0.54, 0.58, 0.62), Color(0.70, 0.73, 0.74), Color(0.48, 0.54, 0.58)]
+	for zxkey in flat_keys + terrain_keys:
+		if wf_keys.has(zxkey):
+			continue
+		var zxe := int(zxkey.split("_")[0].substr(1))
+		var zxn := int(zxkey.split("_")[1].substr(1))
+		var zxorg := chunk_origin(zxe, zxn)
+		var zx_terr: bool = terrain_keys.has(zxkey)
+		for zxi in range(334):
+			for zxj in range(334):
+				var zxseed := float(zxe * 1103 + zxn * 199 + zxi * 193 + zxj * 197 + 2060000)
+				if hash01(zxseed * 2.31) > 0.020:
+					continue
+				var zxcx := zxorg.x + 1.5 + float(zxj) * 3.0 + (hash01(zxseed * 3.29) - 0.5) * 1.3
+				var zxcz := zxorg.y - 1.5 - float(zxi) * 3.0 - (hash01(zxseed * 4.67) - 0.5) * 1.1
+				for zxk in range(4):
+					var kzxseed := zxseed + float(zxk * 311)
+					var kx25 := zxcx + (hash01(kzxseed * 5.09) - 0.5) * 0.6
+					var kz25 := zxcz + (hash01(kzxseed * 6.91) - 0.5) * 0.6
+					var khalf25 := 0.025 + hash01(kzxseed * 7.69) * 0.09
+					var zxcol: Color = zxcols[int(hash01(kzxseed * 8.83) * 4.0) % 4]
+					var zxv := 0.92 + 0.16 * hash01(kzxseed * 9.89)
+					zxcol = Color(zxcol.r * zxv, zxcol.g * zxv, zxcol.b * zxv)
+					if zx_terr:
+						var zy00 := ground_y(kx25 - khalf25, kz25 - khalf25, chunk_med, terr)
+						var zy10 := ground_y(kx25 + khalf25, kz25 - khalf25, chunk_med, terr)
+						var zy11 := ground_y(kx25 + khalf25, kz25 + khalf25, chunk_med, terr)
+						var zy01 := ground_y(kx25 - khalf25, kz25 + khalf25, chunk_med, terr)
+						if zy00 < -9000.0 or zy10 < -9000.0 or zy11 < -9000.0 or zy01 < -9000.0:
+							continue
+						quad_n(zxbuf, Vector3(kx25 - khalf25, zy00 + 0.19, kz25 - khalf25), Vector3(kx25 + khalf25, zy10 + 0.19, kz25 - khalf25), Vector3(kx25 + khalf25, zy11 + 0.19, kz25 + khalf25), Vector3(kx25 - khalf25, zy01 + 0.19, kz25 + khalf25), zxcol, Vector3.UP)
+					else:
+						var zxgy := ground_y(kx25, kz25, chunk_med, terr)
+						if zxgy < -9000.0:
+							continue
+						quad_flat(zxbuf, kx25 - khalf25, kz25 - khalf25, kx25 + khalf25, kz25 + khalf25, zxgy - 0.033, zxcol)
+					zincs += 1
+	if zincs > 0:
+		add_mesh(_arr(zxbuf), make_plain_material(Color.WHITE, 1.0), self)
+	print("zinc clusters built: ", zincs)
+
 	# ---------- Bluffs terrain ----------
 	for key in terrain_keys:
 		var tpath: String = "res://data/terrain/" + key + ".json"
