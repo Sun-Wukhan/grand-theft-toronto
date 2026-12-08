@@ -2051,6 +2051,59 @@ void fragment() {
 		add_mesh(_arr(cdbuf), make_plain_material(Color.WHITE, 1.0), self)
 	print("crystal clusters built: ", crystals)
 
+	# ---------- gypsum and halite efflorescence (Queue 2, procedural aerial step 27) ----------
+	# A twenty-sixth layer: clustered gypsum and halite efflorescence, four
+	# tiny bright white quads grouped per seed point on a jittered
+	# 5 m grid, so open ground gains the finest salt bloom speckle
+	# Toronto aerial imagery shows on salted trail tread, limestone
+	# shore and exposed evaporite till. Seated just above the calcite
+	# crystals (flat: plane - 0.045 offset via ground_y; terrain:
+	# DTM + 0.17) and still below roads, sidewalks and lots.
+	# Waterfront chunks are skipped again so no bloom can float on
+	# the lake.
+	var ghbuf := {"v": PackedVector3Array(), "n": PackedVector3Array(), "uv": PackedVector2Array(), "c": PackedColorArray()}
+	var blooms := 0
+	var ghcols: Array = [Color(0.78, 0.76, 0.70), Color(0.68, 0.67, 0.62), Color(0.83, 0.81, 0.75), Color(0.60, 0.60, 0.56)]
+	for ghkey in flat_keys + terrain_keys:
+		if wf_keys.has(ghkey):
+			continue
+		var ghe := int(ghkey.split("_")[0].substr(1))
+		var ghn := int(ghkey.split("_")[1].substr(1))
+		var ghorg := chunk_origin(ghe, ghn)
+		var gh_terr: bool = terrain_keys.has(ghkey)
+		for ghi in range(200):
+			for ghj in range(200):
+				var ghseed := float(ghe * 1079 + ghn * 191 + ghi * 173 + ghj * 179 + 1560000)
+				if hash01(ghseed * 2.23) > 0.032:
+					continue
+				var ghcx := ghorg.x + 2.5 + float(ghj) * 5.0 + (hash01(ghseed * 3.19) - 0.5) * 1.9
+				var ghcz := ghorg.y - 2.5 - float(ghi) * 5.0 - (hash01(ghseed * 4.53) - 0.5) * 1.7
+				for ghk in range(4):
+					var kghseed := ghseed + float(ghk * 293)
+					var kx21 := ghcx + (hash01(kghseed * 4.97) - 0.5) * 0.8
+					var kz21 := ghcz + (hash01(kghseed * 6.71) - 0.5) * 0.8
+					var khalf21 := 0.06 + hash01(kghseed * 7.43) * 0.16
+					var ghcol: Color = ghcols[int(hash01(kghseed * 8.57) * 4.0) % 4]
+					var ghv := 0.92 + 0.16 * hash01(kghseed * 9.63)
+					ghcol = Color(ghcol.r * ghv, ghcol.g * ghv, ghcol.b * ghv)
+					if gh_terr:
+						var gy00 := ground_y(kx21 - khalf21, kz21 - khalf21, chunk_med, terr)
+						var gy10 := ground_y(kx21 + khalf21, kz21 - khalf21, chunk_med, terr)
+						var gy11 := ground_y(kx21 + khalf21, kz21 + khalf21, chunk_med, terr)
+						var gy01 := ground_y(kx21 - khalf21, kz21 + khalf21, chunk_med, terr)
+						if gy00 < -9000.0 or gy10 < -9000.0 or gy11 < -9000.0 or gy01 < -9000.0:
+							continue
+						quad_n(ghbuf, Vector3(kx21 - khalf21, gy00 + 0.17, kz21 - khalf21), Vector3(kx21 + khalf21, gy10 + 0.17, kz21 - khalf21), Vector3(kx21 + khalf21, gy11 + 0.17, kz21 + khalf21), Vector3(kx21 - khalf21, gy01 + 0.17, kz21 + khalf21), ghcol, Vector3.UP)
+					else:
+						var ghgy := ground_y(kx21, kz21, chunk_med, terr)
+						if ghgy < -9000.0:
+							continue
+						quad_flat(ghbuf, kx21 - khalf21, kz21 - khalf21, kx21 + khalf21, kz21 + khalf21, ghgy - 0.045, ghcol)
+					blooms += 1
+	if blooms > 0:
+		add_mesh(_arr(ghbuf), make_plain_material(Color.WHITE, 1.0), self)
+	print("bloom clusters built: ", blooms)
+
 	# ---------- Bluffs terrain ----------
 	for key in terrain_keys:
 		var tpath: String = "res://data/terrain/" + key + ".json"
