@@ -2209,6 +2209,59 @@ void fragment() {
 		add_mesh(_arr(vcbuf), make_plain_material(Color.WHITE, 1.0), self)
 	print("patina clusters built: ", patinas)
 
+	# ---------- sulphur and pollen dusting (Queue 2, procedural aerial step 30) ----------
+	# A twenty-ninth layer: clustered sulphur and pollen dusting,
+	# four tiny pale yellow quads grouped per seed point on a
+	# jittered 3 m grid, so open ground gains the fine warm dusting
+	# Toronto aerial imagery shows in late spring on exposed till,
+	# quarry edges and unpaved shoulders. Seated just above the
+	# copper patina (flat: plane - 0.036 offset via ground_y;
+	# terrain: DTM + 0.185) and still below roads, sidewalks and
+	# lots. Waterfront chunks are skipped again so no dusting can
+	# float on the lake.
+	var zpbuf := {"v": PackedVector3Array(), "n": PackedVector3Array(), "uv": PackedVector2Array(), "c": PackedColorArray()}
+	var dusts := 0
+	var zpcols: Array = [Color(0.72, 0.62, 0.28), Color(0.64, 0.55, 0.24), Color(0.78, 0.68, 0.34), Color(0.58, 0.52, 0.26)]
+	for zpkey in flat_keys + terrain_keys:
+		if wf_keys.has(zpkey):
+			continue
+		var zpe := int(zpkey.split("_")[0].substr(1))
+		var zpn := int(zpkey.split("_")[1].substr(1))
+		var zporg := chunk_origin(zpe, zpn)
+		var zp_terr: bool = terrain_keys.has(zpkey)
+		for zpi in range(334):
+			for zpj in range(334):
+				var zpseed := float(zpe * 1103 + zpn * 199 + zpi * 193 + zpj * 197 + 1950000)
+				if hash01(zpseed * 2.31) > 0.022:
+					continue
+				var zpcx := zporg.x + 1.5 + float(zpj) * 3.0 + (hash01(zpseed * 3.29) - 0.5) * 1.3
+				var zpcz := zporg.y - 1.5 - float(zpi) * 3.0 - (hash01(zpseed * 4.67) - 0.5) * 1.1
+				for zpk in range(4):
+					var kzpseed := zpseed + float(zpk * 311)
+					var kx24 := zpcx + (hash01(kzpseed * 5.09) - 0.5) * 0.6
+					var kz24 := zpcz + (hash01(kzpseed * 6.91) - 0.5) * 0.6
+					var khalf24 := 0.03 + hash01(kzpseed * 7.69) * 0.10
+					var zpcol: Color = zpcols[int(hash01(kzpseed * 8.83) * 4.0) % 4]
+					var zpv := 0.92 + 0.16 * hash01(kzpseed * 9.89)
+					zpcol = Color(zpcol.r * zpv, zpcol.g * zpv, zpcol.b * zpv)
+					if zp_terr:
+						var zy00 := ground_y(kx24 - khalf24, kz24 - khalf24, chunk_med, terr)
+						var zy10 := ground_y(kx24 + khalf24, kz24 - khalf24, chunk_med, terr)
+						var zy11 := ground_y(kx24 + khalf24, kz24 + khalf24, chunk_med, terr)
+						var zy01 := ground_y(kx24 - khalf24, kz24 + khalf24, chunk_med, terr)
+						if zy00 < -9000.0 or zy10 < -9000.0 or zy11 < -9000.0 or zy01 < -9000.0:
+							continue
+						quad_n(zpbuf, Vector3(kx24 - khalf24, zy00 + 0.185, kz24 - khalf24), Vector3(kx24 + khalf24, zy10 + 0.185, kz24 - khalf24), Vector3(kx24 + khalf24, zy11 + 0.185, kz24 + khalf24), Vector3(kx24 - khalf24, zy01 + 0.185, kz24 + khalf24), zpcol, Vector3.UP)
+					else:
+						var zpgy := ground_y(kx24, kz24, chunk_med, terr)
+						if zpgy < -9000.0:
+							continue
+						quad_flat(zpbuf, kx24 - khalf24, kz24 - khalf24, kx24 + khalf24, kz24 + khalf24, zpgy - 0.036, zpcol)
+					dusts += 1
+	if dusts > 0:
+		add_mesh(_arr(zpbuf), make_plain_material(Color.WHITE, 1.0), self)
+	print("dust clusters built: ", dusts)
+
 	# ---------- Bluffs terrain ----------
 	for key in terrain_keys:
 		var tpath: String = "res://data/terrain/" + key + ".json"
