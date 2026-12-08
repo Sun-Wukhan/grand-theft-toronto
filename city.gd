@@ -1841,6 +1841,59 @@ void fragment() {
 		add_mesh(_arr(ocbuf), make_plain_material(Color.WHITE, 1.0), self)
 	print("shard clusters built: ", shards)
 
+	# ---------- flint and quartzite slivers (Queue 2, procedural aerial step 23) ----------
+	# A twenty-second layer: clustered flint and quartzite slivers, four
+	# small pale grey quads grouped per seed point on a jittered
+	# 11 m grid, so open ground gains the finest stone speckle
+	# Toronto aerial imagery shows on glacial till exposures, Don Valley
+	# trail cuts and rough shoreline backshore. Seated just above the
+	# obsidian shards (flat: plane - 0.057 offset via ground_y;
+	# terrain: DTM + 0.15) and still below roads, sidewalks and lots.
+	# Waterfront chunks are skipped again so no sliver can float on
+	# the lake.
+	var flbuf := {"v": PackedVector3Array(), "n": PackedVector3Array(), "uv": PackedVector2Array(), "c": PackedColorArray()}
+	var slivers := 0
+	var flcols: Array = [Color(0.48, 0.47, 0.44), Color(0.38, 0.39, 0.42), Color(0.55, 0.53, 0.49), Color(0.33, 0.34, 0.37)]
+	for flkey in flat_keys + terrain_keys:
+		if wf_keys.has(flkey):
+			continue
+		var fle := int(flkey.split("_")[0].substr(1))
+		var fln := int(flkey.split("_")[1].substr(1))
+		var florg := chunk_origin(fle, fln)
+		var fl_terr: bool = terrain_keys.has(flkey)
+		for fli in range(91):
+			for flj in range(91):
+				var flseed := float(fle * 1031 + fln * 167 + fli * 139 + flj * 149 + 1029000)
+				if hash01(flseed * 2.11) > 0.06:
+					continue
+				var flcx := florg.x + 5.5 + float(flj) * 11.0 + (hash01(flseed * 3.09) - 0.5) * 4.0
+				var flcz := florg.y - 5.5 - float(fli) * 11.0 - (hash01(flseed * 4.31) - 0.5) * 3.5
+				for flk in range(4):
+					var kflseed := flseed + float(flk * 263)
+					var kx17 := flcx + (hash01(kflseed * 4.63) - 0.5) * 1.7
+					var kz17 := flcz + (hash01(kflseed * 6.29) - 0.5) * 1.7
+					var khalf17 := 0.15 + hash01(kflseed * 7.13) * 0.40
+					var flcol: Color = flcols[int(hash01(kflseed * 8.27) * 4.0) % 4]
+					var flv := 0.92 + 0.16 * hash01(kflseed * 9.31)
+					flcol = Color(flcol.r * flv, flcol.g * flv, flcol.b * flv)
+					if fl_terr:
+						var fy00 := ground_y(kx17 - khalf17, kz17 - khalf17, chunk_med, terr)
+						var fy10 := ground_y(kx17 + khalf17, kz17 - khalf17, chunk_med, terr)
+						var fy11 := ground_y(kx17 + khalf17, kz17 + khalf17, chunk_med, terr)
+						var fy01 := ground_y(kx17 - khalf17, kz17 + khalf17, chunk_med, terr)
+						if fy00 < -9000.0 or fy10 < -9000.0 or fy11 < -9000.0 or fy01 < -9000.0:
+							continue
+						quad_n(flbuf, Vector3(kx17 - khalf17, fy00 + 0.15, kz17 - khalf17), Vector3(kx17 + khalf17, fy10 + 0.15, kz17 - khalf17), Vector3(kx17 + khalf17, fy11 + 0.15, kz17 + khalf17), Vector3(kx17 - khalf17, fy01 + 0.15, kz17 + khalf17), flcol, Vector3.UP)
+					else:
+						var flgy := ground_y(kx17, kz17, chunk_med, terr)
+						if flgy < -9000.0:
+							continue
+						quad_flat(flbuf, kx17 - khalf17, kz17 - khalf17, kx17 + khalf17, kz17 + khalf17, flgy - 0.057, flcol)
+					slivers += 1
+	if slivers > 0:
+		add_mesh(_arr(flbuf), make_plain_material(Color.WHITE, 1.0), self)
+	print("sliver clusters built: ", slivers)
+
 	# ---------- Bluffs terrain ----------
 	for key in terrain_keys:
 		var tpath: String = "res://data/terrain/" + key + ".json"
