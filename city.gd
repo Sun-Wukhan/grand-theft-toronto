@@ -2104,6 +2104,58 @@ void fragment() {
 		add_mesh(_arr(ghbuf), make_plain_material(Color.WHITE, 1.0), self)
 	print("bloom clusters built: ", blooms)
 
+	# ---------- iron oxide and manganese staining (Queue 2, procedural aerial step 28) ----------
+	# A twenty-seventh layer: clustered iron oxide and manganese stains,
+	# four tiny rusty quads grouped per seed point on a jittered
+	# 4 m grid, so open ground gains the fine rust speckle Toronto
+	# aerial imagery shows on exposed clay till, rail ballast edges
+	# and weathered outcrop. Seated just above the gypsum bloom
+	# (flat: plane - 0.042 offset via ground_y; terrain: DTM + 0.175)
+	# and still below roads, sidewalks and lots. Waterfront chunks
+	# are skipped again so no stain can float on the lake.
+	var iobuf := {"v": PackedVector3Array(), "n": PackedVector3Array(), "uv": PackedVector2Array(), "c": PackedColorArray()}
+	var stains := 0
+	var iocols: Array = [Color(0.45, 0.26, 0.16), Color(0.36, 0.20, 0.13), Color(0.52, 0.32, 0.19), Color(0.22, 0.19, 0.17)]
+	for iokey in flat_keys + terrain_keys:
+		if wf_keys.has(iokey):
+			continue
+		var ioe := int(iokey.split("_")[0].substr(1))
+		var ion := int(iokey.split("_")[1].substr(1))
+		var ioorg := chunk_origin(ioe, ion)
+		var io_terr: bool = terrain_keys.has(iokey)
+		for ioi in range(250):
+			for ioj in range(250):
+				var ioseed := float(ioe * 1091 + ion * 197 + ioi * 181 + ioj * 191 + 1700000)
+				if hash01(ioseed * 2.29) > 0.028:
+					continue
+				var iocx := ioorg.x + 2.0 + float(ioj) * 4.0 + (hash01(ioseed * 3.23) - 0.5) * 1.6
+				var iocz := ioorg.y - 2.0 - float(ioi) * 4.0 - (hash01(ioseed * 4.61) - 0.5) * 1.4
+				for iok in range(4):
+					var kioseed := ioseed + float(iok * 307)
+					var kx22 := iocx + (hash01(kioseed * 5.03) - 0.5) * 0.7
+					var kz22 := iocz + (hash01(kioseed * 6.83) - 0.5) * 0.7
+					var khalf22 := 0.05 + hash01(kioseed * 7.57) * 0.15
+					var iocol: Color = iocols[int(hash01(kioseed * 8.71) * 4.0) % 4]
+					var iov := 0.92 + 0.16 * hash01(kioseed * 9.77)
+					iocol = Color(iocol.r * iov, iocol.g * iov, iocol.b * iov)
+					if io_terr:
+						var iy00 := ground_y(kx22 - khalf22, kz22 - khalf22, chunk_med, terr)
+						var iy10 := ground_y(kx22 + khalf22, kz22 - khalf22, chunk_med, terr)
+						var iy11 := ground_y(kx22 + khalf22, kz22 + khalf22, chunk_med, terr)
+						var iy01 := ground_y(kx22 - khalf22, kz22 + khalf22, chunk_med, terr)
+						if iy00 < -9000.0 or iy10 < -9000.0 or iy11 < -9000.0 or iy01 < -9000.0:
+							continue
+						quad_n(iobuf, Vector3(kx22 - khalf22, iy00 + 0.175, kz22 - khalf22), Vector3(kx22 + khalf22, iy10 + 0.175, kz22 - khalf22), Vector3(kx22 + khalf22, iy11 + 0.175, kz22 + khalf22), Vector3(kx22 - khalf22, iy01 + 0.175, kz22 + khalf22), iocol, Vector3.UP)
+					else:
+						var iogy := ground_y(kx22, kz22, chunk_med, terr)
+						if iogy < -9000.0:
+							continue
+						quad_flat(iobuf, kx22 - khalf22, kz22 - khalf22, kx22 + khalf22, kz22 + khalf22, iogy - 0.042, iocol)
+					stains += 1
+	if stains > 0:
+		add_mesh(_arr(iobuf), make_plain_material(Color.WHITE, 1.0), self)
+	print("stain clusters built: ", stains)
+
 	# ---------- Bluffs terrain ----------
 	for key in terrain_keys:
 		var tpath: String = "res://data/terrain/" + key + ".json"
