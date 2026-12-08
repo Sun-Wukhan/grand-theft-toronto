@@ -2315,6 +2315,59 @@ void fragment() {
 		add_mesh(_arr(zxbuf), make_plain_material(Color.WHITE, 1.0), self)
 	print("zinc clusters built: ", zincs)
 
+	# ---------- aluminium and tin wash flecks (Queue 2, procedural aerial step 32) ----------
+	# A thirty-first layer: clustered aluminium and tin wash flecks,
+	# four tiny bright quads grouped per seed point on a jittered
+	# 3 m grid, so open ground gains the fine bright metallic wash
+	# Toronto aerial imagery shows below aluminium siding,
+	# eavestrough runoff lines and tin shed roofs. Seated just
+	# above the zinc flecks (flat: plane - 0.030 offset via
+	# ground_y; terrain: DTM + 0.195) and still below roads,
+	# sidewalks and lots. Waterfront chunks are skipped again so no
+	# fleck can float on the lake.
+	var albuf := {"v": PackedVector3Array(), "n": PackedVector3Array(), "uv": PackedVector2Array(), "c": PackedColorArray()}
+	var als := 0
+	var alcols: Array = [Color(0.78, 0.80, 0.81), Color(0.68, 0.71, 0.73), Color(0.84, 0.85, 0.86), Color(0.60, 0.64, 0.67)]
+	for alkey in flat_keys + terrain_keys:
+		if wf_keys.has(alkey):
+			continue
+		var ale := int(alkey.split("_")[0].substr(1))
+		var aln := int(alkey.split("_")[1].substr(1))
+		var alorg := chunk_origin(ale, aln)
+		var al_terr: bool = terrain_keys.has(alkey)
+		for ali in range(334):
+			for alj in range(334):
+				var alseed := float(ale * 1103 + aln * 199 + ali * 193 + alj * 197 + 2070000)
+				if hash01(alseed * 2.31) > 0.018:
+					continue
+				var alcx := alorg.x + 1.5 + float(alj) * 3.0 + (hash01(alseed * 3.29) - 0.5) * 1.3
+				var alcz := alorg.y - 1.5 - float(ali) * 3.0 - (hash01(alseed * 4.67) - 0.5) * 1.1
+				for alk in range(4):
+					var kalseed := alseed + float(alk * 311)
+					var kx26 := alcx + (hash01(kalseed * 5.09) - 0.5) * 0.6
+					var kz26 := alcz + (hash01(kalseed * 6.91) - 0.5) * 0.6
+					var khalf26 := 0.02 + hash01(kalseed * 7.69) * 0.08
+					var alcol: Color = alcols[int(hash01(kalseed * 8.83) * 4.0) % 4]
+					var alv := 0.92 + 0.16 * hash01(kalseed * 9.89)
+					alcol = Color(alcol.r * alv, alcol.g * alv, alcol.b * alv)
+					if al_terr:
+						var ay00 := ground_y(kx26 - khalf26, kz26 - khalf26, chunk_med, terr)
+						var ay10 := ground_y(kx26 + khalf26, kz26 - khalf26, chunk_med, terr)
+						var ay11 := ground_y(kx26 + khalf26, kz26 + khalf26, chunk_med, terr)
+						var ay01 := ground_y(kx26 - khalf26, kz26 + khalf26, chunk_med, terr)
+						if ay00 < -9000.0 or ay10 < -9000.0 or ay11 < -9000.0 or ay01 < -9000.0:
+							continue
+						quad_n(albuf, Vector3(kx26 - khalf26, ay00 + 0.195, kz26 - khalf26), Vector3(kx26 + khalf26, ay10 + 0.195, kz26 - khalf26), Vector3(kx26 + khalf26, ay11 + 0.195, kz26 + khalf26), Vector3(kx26 - khalf26, ay01 + 0.195, kz26 + khalf26), alcol, Vector3.UP)
+					else:
+						var algy := ground_y(kx26, kz26, chunk_med, terr)
+						if algy < -9000.0:
+							continue
+						quad_flat(albuf, kx26 - khalf26, kz26 - khalf26, kx26 + khalf26, kz26 + khalf26, algy - 0.030, alcol)
+					als += 1
+	if als > 0:
+		add_mesh(_arr(albuf), make_plain_material(Color.WHITE, 1.0), self)
+	print("aluminium clusters built: ", als)
+
 	# ---------- Bluffs terrain ----------
 	for key in terrain_keys:
 		var tpath: String = "res://data/terrain/" + key + ".json"
