@@ -2951,6 +2951,59 @@ void fragment() {
 		add_mesh(_arr(hfbuf), make_plain_material(Color.WHITE, 1.0), self)
 	print("hafnium clusters built: ", hfs)
 
+	# ---------- lutetium and scandium wash flecks (Queue 2, procedural aerial step 44) ----------
+	# A forty-third layer: clustered lutetium and scandium wash flecks,
+	# four tiny silvery quads grouped per seed point on a
+	# jittered 3 m grid, so open ground gains the fine cool wash
+	# Toronto aerial imagery shows below lutetium dust,
+	# scandium trim and dense pale metal lines. Seated just
+	# above the hafnium flecks (flat: plane + 0.006 offset via
+	# ground_y; terrain: DTM + 0.255) and still below roads,
+	# sidewalks and lots. Waterfront chunks are skipped again so no
+	# fleck can float on the lake.
+	var lubuf := {"v": PackedVector3Array(), "n": PackedVector3Array(), "uv": PackedVector2Array(), "c": PackedColorArray()}
+	var lus := 0
+	var lucols: Array = [Color(0.52, 0.53, 0.55), Color(0.44, 0.45, 0.48), Color(0.58, 0.58, 0.59), Color(0.37, 0.38, 0.41)]
+	for lukey in flat_keys + terrain_keys:
+		if wf_keys.has(lukey):
+			continue
+		var lue := int(lukey.split("_")[0].substr(1))
+		var lun := int(lukey.split("_")[1].substr(1))
+		var luorg := chunk_origin(lue, lun)
+		var lu_terr: bool = terrain_keys.has(lukey)
+		for lui in range(334):
+			for luj in range(334):
+				var luseed := float(lue * 1103 + lun * 199 + lui * 193 + luj * 197 + 3000000)
+				if hash01(luseed * 2.43) > 0.0035:
+					continue
+				var lucx := luorg.x + 1.5 + float(luj) * 3.0 + (hash01(luseed * 3.53) - 0.5) * 1.3
+				var lucz := luorg.y - 1.5 - float(lui) * 3.0 - (hash01(luseed * 4.79) - 0.5) * 1.1
+				for luk in range(4):
+					var kluseed := luseed + float(luk * 351)
+					var kx38 := lucx + (hash01(kluseed * 5.17) - 0.5) * 0.6
+					var kz38 := lucz + (hash01(kluseed * 7.03) - 0.5) * 0.6
+					var khalf38 := 0.001 + hash01(kluseed * 7.77) * 0.013
+					var lucol: Color = lucols[int(hash01(kluseed * 8.99) * 4.0) % 4]
+					var luv := 0.92 + 0.16 * hash01(kluseed * 10.05)
+					lucol = Color(lucol.r * luv, lucol.g * luv, lucol.b * luv)
+					if lu_terr:
+						var ly00 := ground_y(kx38 - khalf38, kz38 - khalf38, chunk_med, terr)
+						var ly10 := ground_y(kx38 + khalf38, kz38 - khalf38, chunk_med, terr)
+						var ly11 := ground_y(kx38 + khalf38, kz38 + khalf38, chunk_med, terr)
+						var ly01 := ground_y(kx38 - khalf38, kz38 + khalf38, chunk_med, terr)
+						if ly00 < -9000.0 or ly10 < -9000.0 or ly11 < -9000.0 or ly01 < -9000.0:
+							continue
+						quad_n(lubuf, Vector3(kx38 - khalf38, ly00 + 0.255, kz38 - khalf38), Vector3(kx38 + khalf38, ly10 + 0.255, kz38 - khalf38), Vector3(kx38 + khalf38, ly11 + 0.255, kz38 + khalf38), Vector3(kx38 - khalf38, ly01 + 0.255, kz38 + khalf38), lucol, Vector3.UP)
+					else:
+						var lugy := ground_y(kx38, kz38, chunk_med, terr)
+						if lugy < -9000.0:
+							continue
+						quad_flat(lubuf, kx38 - khalf38, kz38 - khalf38, kx38 + khalf38, kz38 + khalf38, lugy + 0.006, lucol)
+					lus += 1
+	if lus > 0:
+		add_mesh(_arr(lubuf), make_plain_material(Color.WHITE, 1.0), self)
+	print("lutetium clusters built: ", lus)
+
 	# ---------- Bluffs terrain ----------
 	for key in terrain_keys:
 		var tpath: String = "res://data/terrain/" + key + ".json"
