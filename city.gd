@@ -2580,6 +2580,59 @@ void fragment() {
 		add_mesh(_arr(tubuf), make_plain_material(Color.WHITE, 1.0), self)
 	print("tungsten clusters built: ", tbs)
 
+	# ---------- rhenium and osmium wash flecks (Queue 2, procedural aerial step 37) ----------
+	# A thirty-sixth layer: clustered rhenium and osmium wash flecks,
+	# four tiny silvery blue grey quads grouped per seed point on a
+	# jittered 3 m grid, so open ground gains the fine silvery wash
+	# Toronto aerial imagery shows below rhenium filament dust,
+	# osmium alloy fixtures and dense metal trim lines. Seated just
+	# above the tungsten flecks (flat: plane - 0.015 offset via
+	# ground_y; terrain: DTM + 0.22) and still below roads,
+	# sidewalks and lots. Waterfront chunks are skipped again so no
+	# fleck can float on the lake.
+	var rhbuf := {"v": PackedVector3Array(), "n": PackedVector3Array(), "uv": PackedVector2Array(), "c": PackedColorArray()}
+	var rhs := 0
+	var rhcols: Array = [Color(0.40, 0.42, 0.46), Color(0.33, 0.36, 0.42), Color(0.47, 0.48, 0.52), Color(0.29, 0.32, 0.38)]
+	for rhkey in flat_keys + terrain_keys:
+		if wf_keys.has(rhkey):
+			continue
+		var rhe := int(rhkey.split("_")[0].substr(1))
+		var rhn := int(rhkey.split("_")[1].substr(1))
+		var rhorg := chunk_origin(rhe, rhn)
+		var rh_terr: bool = terrain_keys.has(rhkey)
+		for rhi in range(334):
+			for rhj in range(334):
+				var rhseed := float(rhe * 1103 + rhn * 199 + rhi * 193 + rhj * 197 + 2300000)
+				if hash01(rhseed * 2.31) > 0.0092:
+					continue
+				var rhcx := rhorg.x + 1.5 + float(rhj) * 3.0 + (hash01(rhseed * 3.29) - 0.5) * 1.3
+				var rhcz := rhorg.y - 1.5 - float(rhi) * 3.0 - (hash01(rhseed * 4.67) - 0.5) * 1.1
+				for rhk in range(4):
+					var krhseed := rhseed + float(rhk * 311)
+					var kx31 := rhcx + (hash01(krhseed * 5.09) - 0.5) * 0.6
+					var kz31 := rhcz + (hash01(krhseed * 6.91) - 0.5) * 0.6
+					var khalf31 := 0.010 + hash01(krhseed * 7.69) * 0.048
+					var rhcol: Color = rhcols[int(hash01(krhseed * 8.83) * 4.0) % 4]
+					var rhv := 0.92 + 0.16 * hash01(krhseed * 9.89)
+					rhcol = Color(rhcol.r * rhv, rhcol.g * rhv, rhcol.b * rhv)
+					if rh_terr:
+						var ry00 := ground_y(kx31 - khalf31, kz31 - khalf31, chunk_med, terr)
+						var ry10 := ground_y(kx31 + khalf31, kz31 - khalf31, chunk_med, terr)
+						var ry11 := ground_y(kx31 + khalf31, kz31 + khalf31, chunk_med, terr)
+						var ry01 := ground_y(kx31 - khalf31, kz31 + khalf31, chunk_med, terr)
+						if ry00 < -9000.0 or ry10 < -9000.0 or ry11 < -9000.0 or ry01 < -9000.0:
+							continue
+						quad_n(rhbuf, Vector3(kx31 - khalf31, ry00 + 0.22, kz31 - khalf31), Vector3(kx31 + khalf31, ry10 + 0.22, kz31 - khalf31), Vector3(kx31 + khalf31, ry11 + 0.22, kz31 + khalf31), Vector3(kx31 - khalf31, ry01 + 0.22, kz31 + khalf31), rhcol, Vector3.UP)
+					else:
+						var rhgy := ground_y(kx31, kz31, chunk_med, terr)
+						if rhgy < -9000.0:
+							continue
+						quad_flat(rhbuf, kx31 - khalf31, kz31 - khalf31, kx31 + khalf31, kz31 + khalf31, rhgy - 0.015, rhcol)
+					rhs += 1
+	if rhs > 0:
+		add_mesh(_arr(rhbuf), make_plain_material(Color.WHITE, 1.0), self)
+	print("rhenium clusters built: ", rhs)
+
 	# ---------- Bluffs terrain ----------
 	for key in terrain_keys:
 		var tpath: String = "res://data/terrain/" + key + ".json"
