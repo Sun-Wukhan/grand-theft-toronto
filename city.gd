@@ -2421,6 +2421,59 @@ void fragment() {
 		add_mesh(_arr(ldbuf), make_plain_material(Color.WHITE, 1.0), self)
 	print("lead clusters built: ", lds)
 
+	# ---------- nickel and chromium wash flecks (Queue 2, procedural aerial step 34) ----------
+	# A thirty-third layer: clustered nickel and chromium wash flecks,
+	# four tiny bright quads grouped per seed point on a jittered
+	# 3 m grid, so open ground gains the fine bright metallic wash
+	# Toronto aerial imagery shows below nickel plated fixtures,
+	# chrome trim and stainless runoff lines. Seated just
+	# above the lead flecks (flat: plane - 0.024 offset via
+	# ground_y; terrain: DTM + 0.205) and still below roads,
+	# sidewalks and lots. Waterfront chunks are skipped again so no
+	# fleck can float on the lake.
+	var nibuf := {"v": PackedVector3Array(), "n": PackedVector3Array(), "uv": PackedVector2Array(), "c": PackedColorArray()}
+	var nis := 0
+	var nicols: Array = [Color(0.72, 0.73, 0.74), Color(0.62, 0.64, 0.66), Color(0.80, 0.81, 0.82), Color(0.55, 0.58, 0.60)]
+	for nikey in flat_keys + terrain_keys:
+		if wf_keys.has(nikey):
+			continue
+		var nie := int(nikey.split("_")[0].substr(1))
+		var nin := int(nikey.split("_")[1].substr(1))
+		var niorg := chunk_origin(nie, nin)
+		var ni_terr: bool = terrain_keys.has(nikey)
+		for nii in range(334):
+			for nij in range(334):
+				var niseed := float(nie * 1103 + nin * 199 + nii * 193 + nij * 197 + 2090000)
+				if hash01(niseed * 2.31) > 0.014:
+					continue
+				var nicx := niorg.x + 1.5 + float(nij) * 3.0 + (hash01(niseed * 3.29) - 0.5) * 1.3
+				var nicz := niorg.y - 1.5 - float(nii) * 3.0 - (hash01(niseed * 4.67) - 0.5) * 1.1
+				for nik in range(4):
+					var kniseed := niseed + float(nik * 311)
+					var kx28 := nicx + (hash01(kniseed * 5.09) - 0.5) * 0.6
+					var kz28 := nicz + (hash01(kniseed * 6.91) - 0.5) * 0.6
+					var khalf28 := 0.016 + hash01(kniseed * 7.69) * 0.066
+					var nicol: Color = nicols[int(hash01(kniseed * 8.83) * 4.0) % 4]
+					var niv := 0.92 + 0.16 * hash01(kniseed * 9.89)
+					nicol = Color(nicol.r * niv, nicol.g * niv, nicol.b * niv)
+					if ni_terr:
+						var ny00 := ground_y(kx28 - khalf28, kz28 - khalf28, chunk_med, terr)
+						var ny10 := ground_y(kx28 + khalf28, kz28 - khalf28, chunk_med, terr)
+						var ny11 := ground_y(kx28 + khalf28, kz28 + khalf28, chunk_med, terr)
+						var ny01 := ground_y(kx28 - khalf28, kz28 + khalf28, chunk_med, terr)
+						if ny00 < -9000.0 or ny10 < -9000.0 or ny11 < -9000.0 or ny01 < -9000.0:
+							continue
+						quad_n(nibuf, Vector3(kx28 - khalf28, ny00 + 0.205, kz28 - khalf28), Vector3(kx28 + khalf28, ny10 + 0.205, kz28 - khalf28), Vector3(kx28 + khalf28, ny11 + 0.205, kz28 + khalf28), Vector3(kx28 - khalf28, ny01 + 0.205, kz28 + khalf28), nicol, Vector3.UP)
+					else:
+						var nigy := ground_y(kx28, kz28, chunk_med, terr)
+						if nigy < -9000.0:
+							continue
+						quad_flat(nibuf, kx28 - khalf28, kz28 - khalf28, kx28 + khalf28, kz28 + khalf28, nigy - 0.024, nicol)
+					nis += 1
+	if nis > 0:
+		add_mesh(_arr(nibuf), make_plain_material(Color.WHITE, 1.0), self)
+	print("nickel clusters built: ", nis)
+
 	# ---------- Bluffs terrain ----------
 	for key in terrain_keys:
 		var tpath: String = "res://data/terrain/" + key + ".json"
