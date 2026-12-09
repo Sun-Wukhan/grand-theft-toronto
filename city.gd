@@ -3217,6 +3217,59 @@ void fragment() {
 		add_mesh(_arr(gdbuf), make_plain_material(Color.WHITE, 1.0), self)
 	print("gadolinium clusters built: ", gds)
 
+	# ---------- samarium and neodymium wash flecks (Queue 2, procedural aerial step 49) ----------
+	# A forty-eighth layer: clustered samarium and neodymium wash flecks,
+	# four tiny silvery quads grouped per seed point on a
+	# jittered 3 m grid, so open ground gains the fine cool wash
+	# Toronto aerial imagery shows below samarium dust,
+	# neodymium trim and dense pale metal lines. Seated just
+	# above the gadolinium flecks (flat: plane + 0.021 offset via
+	# ground_y; terrain: DTM + 0.28) and still below roads,
+	# sidewalks and lots. Waterfront chunks are skipped again so no
+	# fleck can float on the lake.
+	var smbuf := {"v": PackedVector3Array(), "n": PackedVector3Array(), "uv": PackedVector2Array(), "c": PackedColorArray()}
+	var sms := 0
+	var smcols: Array = [Color(0.55, 0.56, 0.58), Color(0.47, 0.48, 0.51), Color(0.61, 0.61, 0.62), Color(0.40, 0.41, 0.44)]
+	for smkey in flat_keys + terrain_keys:
+		if wf_keys.has(smkey):
+			continue
+		var sme := int(smkey.split("_")[0].substr(1))
+		var smn := int(smkey.split("_")[1].substr(1))
+		var smorg := chunk_origin(sme, smn)
+		var sm_terr: bool = terrain_keys.has(smkey)
+		for smi in range(334):
+			for smj in range(334):
+				var smseed := float(sme * 1103 + smn * 199 + smi * 193 + smj * 197 + 3500000)
+				if hash01(smseed * 2.43) > 0.0016:
+					continue
+				var smcx := smorg.x + 1.5 + float(smj) * 3.0 + (hash01(smseed * 3.53) - 0.5) * 1.3
+				var smcz := smorg.y - 1.5 - float(smi) * 3.0 - (hash01(smseed * 4.79) - 0.5) * 1.1
+				for smk in range(4):
+					var ksmseed := smseed + float(smk * 351)
+					var kx43 := smcx + (hash01(ksmseed * 5.17) - 0.5) * 0.6
+					var kz43 := smcz + (hash01(ksmseed * 7.03) - 0.5) * 0.6
+					var khalf43 := 0.0002 + hash01(ksmseed * 7.77) * 0.005
+					var smcol: Color = smcols[int(hash01(ksmseed * 8.99) * 4.0) % 4]
+					var smv := 0.92 + 0.16 * hash01(ksmseed * 10.05)
+					smcol = Color(smcol.r * smv, smcol.g * smv, smcol.b * smv)
+					if sm_terr:
+						var sm00 := ground_y(kx43 - khalf43, kz43 - khalf43, chunk_med, terr)
+						var sm10 := ground_y(kx43 + khalf43, kz43 - khalf43, chunk_med, terr)
+						var sm11 := ground_y(kx43 + khalf43, kz43 + khalf43, chunk_med, terr)
+						var sm01 := ground_y(kx43 - khalf43, kz43 + khalf43, chunk_med, terr)
+						if sm00 < -9000.0 or sm10 < -9000.0 or sm11 < -9000.0 or sm01 < -9000.0:
+							continue
+						quad_n(smbuf, Vector3(kx43 - khalf43, sm00 + 0.28, kz43 - khalf43), Vector3(kx43 + khalf43, sm10 + 0.28, kz43 - khalf43), Vector3(kx43 + khalf43, sm11 + 0.28, kz43 + khalf43), Vector3(kx43 - khalf43, sm01 + 0.28, kz43 + khalf43), smcol, Vector3.UP)
+					else:
+						var smgy := ground_y(kx43, kz43, chunk_med, terr)
+						if smgy < -9000.0:
+							continue
+						quad_flat(smbuf, kx43 - khalf43, kz43 - khalf43, kx43 + khalf43, kz43 + khalf43, smgy + 0.021, smcol)
+					sms += 1
+	if sms > 0:
+		add_mesh(_arr(smbuf), make_plain_material(Color.WHITE, 1.0), self)
+	print("samarium clusters built: ", sms)
+
 	# ---------- Bluffs terrain ----------
 	for key in terrain_keys:
 		var tpath: String = "res://data/terrain/" + key + ".json"
