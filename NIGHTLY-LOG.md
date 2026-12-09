@@ -1,5 +1,13 @@
 # Grand Theft Toronto: Nightly Log
 
+## 2026-12-09 (hourly run, 13:58 EST)
+- Theme: Priority Queue 2, aerial ground procedural equivalent step 46 (erbium and holmium wash flecks), after the thulium and ytterbium wash layer in the 12:58 run.
+- Sync check: GitHub main head 8e892ead verified via the connector: blob SHAs for city.gd (f3ed0b2d) and this log (9f590245) matched the stage exactly, and the commit list shows the 12:58 run text commit 547c7f9b and screenshot commit 8e892ead on top. The stage holds 710 files. No divergence. The full trees API read returned 403 rate limit exceeded on the unauthenticated REST call this run; the audit rests on the connector blob checks, the commit list and the file walk instead, and that gap is noted honestly.
+- Asset integration: no new GLBs to copy. The Blender pack and the stage both hold 285 GLBs, identical sets. props_placement.json stays at 82 placements.
+- Improvement (city.gd only, erbium block): a forty-fifth ground layer of 18,549 clustered erbium and holmium wash fleck quads, four tiny silvery quads grouped per seed point on a jittered 3 m grid (0.0006 to 0.0096 m half size), seated just above the thulium flecks (flat: ground plane plus 0.012 m; terrain: DTM plus 0.265 m) and still below roads, sidewalks and lots. Waterfront chunks are skipped again so no fleck can float on the lake.
+- Verification: Godot 4.5 headless, exit 0, 12,333 buildings kept, 3,219 roads drawn, 22,623 thulium clusters, 18,549 erbium clusters built, zero script errors (only the pre-existing image warnings and dummy renderer RID leaks at exit). Captures recaptured via xvfb (all 5 shots) and the street and Brooklawn shots inspected: flecks read as fine cool speckle in the open ground, streets stay smooth on the land with no trenches, houses stay seated at consistent setbacks with fences between backyards and no air underneath. Honest shortfalls: the largest open field still reads as open ground, now forty-five layers deep rather than plain; roofs still lean near black at distance. True aerial imagery drape remains blocked on a properly licensed open aerial source.
+- Push: city.gd and this log via GitHub connector push-files. The 5 recaptured screenshot PNGs go via GitHub web upload in the signed-in browser. Commit SHAs and the final audit result are recorded in the run report.
+
 ## 2026-12-09 (hourly run, 12:58 EST)
 - Theme: Priority Queue 2, aerial ground procedural equivalent step 45 (thulium and ytterbium wash flecks), after the lutetium and scandium wash layer in the 11:58 run.
 - Sync check: GitHub main head 065f569e verified via the full GitHub REST git trees API: 710 stage files, 710 remote blobs, zero missing, zero extra, zero blob SHA differences. No divergence.

@@ -3057,6 +3057,60 @@ void fragment() {
 		add_mesh(_arr(tmbuf), make_plain_material(Color.WHITE, 1.0), self)
 	print("thulium clusters built: ", tms)
 
+
+	# ---------- erbium and holmium wash flecks (Queue 2, procedural aerial step 46) ----------
+	# A forty-fifth layer: clustered erbium and holmium wash flecks,
+	# four tiny silvery quads grouped per seed point on a
+	# jittered 3 m grid, so open ground gains the fine cool wash
+	# Toronto aerial imagery shows below erbium dust,
+	# holmium trim and dense pale metal lines. Seated just
+	# above the thulium flecks (flat: plane + 0.012 offset via
+	# ground_y; terrain: DTM + 0.265) and still below roads,
+	# sidewalks and lots. Waterfront chunks are skipped again so no
+	# fleck can float on the lake.
+	var erbuf := {"v": PackedVector3Array(), "n": PackedVector3Array(), "uv": PackedVector2Array(), "c": PackedColorArray()}
+	var ers := 0
+	var ercols: Array = [Color(0.54, 0.55, 0.57), Color(0.46, 0.47, 0.50), Color(0.60, 0.60, 0.61), Color(0.39, 0.40, 0.43)]
+	for erkey in flat_keys + terrain_keys:
+		if wf_keys.has(erkey):
+			continue
+		var ere := int(erkey.split("_")[0].substr(1))
+		var ern := int(erkey.split("_")[1].substr(1))
+		var erorg := chunk_origin(ere, ern)
+		var er_terr: bool = terrain_keys.has(erkey)
+		for eri in range(334):
+			for erj in range(334):
+				var erseed := float(ere * 1103 + ern * 199 + eri * 193 + erj * 197 + 3200000)
+				if hash01(erseed * 2.43) > 0.0026:
+					continue
+				var ercx := erorg.x + 1.5 + float(erj) * 3.0 + (hash01(erseed * 3.53) - 0.5) * 1.3
+				var ercz := erorg.y - 1.5 - float(eri) * 3.0 - (hash01(erseed * 4.79) - 0.5) * 1.1
+				for erk in range(4):
+					var kerseed := erseed + float(erk * 351)
+					var kx40 := ercx + (hash01(kerseed * 5.17) - 0.5) * 0.6
+					var kz40 := ercz + (hash01(kerseed * 7.03) - 0.5) * 0.6
+					var khalf40 := 0.0006 + hash01(kerseed * 7.77) * 0.009
+					var ercol: Color = ercols[int(hash01(kerseed * 8.99) * 4.0) % 4]
+					var erv := 0.92 + 0.16 * hash01(kerseed * 10.05)
+					ercol = Color(ercol.r * erv, ercol.g * erv, ercol.b * erv)
+					if er_terr:
+						var ey00 := ground_y(kx40 - khalf40, kz40 - khalf40, chunk_med, terr)
+						var ey10 := ground_y(kx40 + khalf40, kz40 - khalf40, chunk_med, terr)
+						var ey11 := ground_y(kx40 + khalf40, kz40 + khalf40, chunk_med, terr)
+						var ey01 := ground_y(kx40 - khalf40, kz40 + khalf40, chunk_med, terr)
+						if ey00 < -9000.0 or ey10 < -9000.0 or ey11 < -9000.0 or ey01 < -9000.0:
+							continue
+						quad_n(erbuf, Vector3(kx40 - khalf40, ey00 + 0.265, kz40 - khalf40), Vector3(kx40 + khalf40, ey10 + 0.265, kz40 - khalf40), Vector3(kx40 + khalf40, ey11 + 0.265, kz40 + khalf40), Vector3(kx40 - khalf40, ey01 + 0.265, kz40 + khalf40), ercol, Vector3.UP)
+					else:
+						var ergy := ground_y(kx40, kz40, chunk_med, terr)
+						if ergy < -9000.0:
+							continue
+						quad_flat(erbuf, kx40 - khalf40, kz40 - khalf40, kx40 + khalf40, kz40 + khalf40, ergy + 0.012, ercol)
+					ers += 1
+	if ers > 0:
+		add_mesh(_arr(erbuf), make_plain_material(Color.WHITE, 1.0), self)
+	print("erbium clusters built: ", ers)
+
 	# ---------- Bluffs terrain ----------
 	for key in terrain_keys:
 		var tpath: String = "res://data/terrain/" + key + ".json"
