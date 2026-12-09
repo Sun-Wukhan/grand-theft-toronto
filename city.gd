@@ -3004,6 +3004,59 @@ void fragment() {
 		add_mesh(_arr(lubuf), make_plain_material(Color.WHITE, 1.0), self)
 	print("lutetium clusters built: ", lus)
 
+	# ---------- thulium and ytterbium wash flecks (Queue 2, procedural aerial step 45) ----------
+	# A forty-fourth layer: clustered thulium and ytterbium wash flecks,
+	# four tiny silvery quads grouped per seed point on a
+	# jittered 3 m grid, so open ground gains the fine cool wash
+	# Toronto aerial imagery shows below thulium dust,
+	# ytterbium trim and dense pale metal lines. Seated just
+	# above the lutetium flecks (flat: plane + 0.009 offset via
+	# ground_y; terrain: DTM + 0.26) and still below roads,
+	# sidewalks and lots. Waterfront chunks are skipped again so no
+	# fleck can float on the lake.
+	var tmbuf := {"v": PackedVector3Array(), "n": PackedVector3Array(), "uv": PackedVector2Array(), "c": PackedColorArray()}
+	var tms := 0
+	var tmcols: Array = [Color(0.53, 0.54, 0.56), Color(0.45, 0.46, 0.49), Color(0.59, 0.59, 0.60), Color(0.38, 0.39, 0.42)]
+	for tmkey in flat_keys + terrain_keys:
+		if wf_keys.has(tmkey):
+			continue
+		var tme := int(tmkey.split("_")[0].substr(1))
+		var tmn := int(tmkey.split("_")[1].substr(1))
+		var tmorg := chunk_origin(tme, tmn)
+		var tm_terr: bool = terrain_keys.has(tmkey)
+		for tmi in range(334):
+			for tmj in range(334):
+				var tmseed := float(tme * 1103 + tmn * 199 + tmi * 193 + tmj * 197 + 3100000)
+				if hash01(tmseed * 2.43) > 0.0030:
+					continue
+				var tmcx := tmorg.x + 1.5 + float(tmj) * 3.0 + (hash01(tmseed * 3.53) - 0.5) * 1.3
+				var tmcz := tmorg.y - 1.5 - float(tmi) * 3.0 - (hash01(tmseed * 4.79) - 0.5) * 1.1
+				for tmk in range(4):
+					var ktmseed := tmseed + float(tmk * 351)
+					var kx39 := tmcx + (hash01(ktmseed * 5.17) - 0.5) * 0.6
+					var kz39 := tmcz + (hash01(ktmseed * 7.03) - 0.5) * 0.6
+					var khalf39 := 0.0008 + hash01(ktmseed * 7.77) * 0.011
+					var tmcol: Color = tmcols[int(hash01(ktmseed * 8.99) * 4.0) % 4]
+					var tmv := 0.92 + 0.16 * hash01(ktmseed * 10.05)
+					tmcol = Color(tmcol.r * tmv, tmcol.g * tmv, tmcol.b * tmv)
+					if tm_terr:
+						var ty00 := ground_y(kx39 - khalf39, kz39 - khalf39, chunk_med, terr)
+						var ty10 := ground_y(kx39 + khalf39, kz39 - khalf39, chunk_med, terr)
+						var ty11 := ground_y(kx39 + khalf39, kz39 + khalf39, chunk_med, terr)
+						var ty01 := ground_y(kx39 - khalf39, kz39 + khalf39, chunk_med, terr)
+						if ty00 < -9000.0 or ty10 < -9000.0 or ty11 < -9000.0 or ty01 < -9000.0:
+							continue
+						quad_n(tmbuf, Vector3(kx39 - khalf39, ty00 + 0.26, kz39 - khalf39), Vector3(kx39 + khalf39, ty10 + 0.26, kz39 - khalf39), Vector3(kx39 + khalf39, ty11 + 0.26, kz39 + khalf39), Vector3(kx39 - khalf39, ty01 + 0.26, kz39 + khalf39), tmcol, Vector3.UP)
+					else:
+						var tmgy := ground_y(kx39, kz39, chunk_med, terr)
+						if tmgy < -9000.0:
+							continue
+						quad_flat(tmbuf, kx39 - khalf39, kz39 - khalf39, kx39 + khalf39, kz39 + khalf39, tmgy + 0.009, tmcol)
+					tms += 1
+	if tms > 0:
+		add_mesh(_arr(tmbuf), make_plain_material(Color.WHITE, 1.0), self)
+	print("thulium clusters built: ", tms)
+
 	# ---------- Bluffs terrain ----------
 	for key in terrain_keys:
 		var tpath: String = "res://data/terrain/" + key + ".json"
