@@ -1,5 +1,13 @@
 # Grand Theft Toronto: Nightly Log
 
+## 2026-12-08 (hourly run, 18:58 EST)
+- Theme: Priority Queue 2, aerial ground procedural equivalent step 35 (cobalt and molybdenum wash flecks), after the nickel and chromium wash layer in the 17:58 run.
+- Sync check: GitHub main head 7ad206fe (the 17:58 run push). Full tree audit via the GitHub REST git trees API: 710 stage files, 710 remote blobs, zero missing, zero extra, zero blob SHA differences. No divergence.
+- Asset integration: no new GLBs to copy. The Blender pack and the stage both hold 285 GLBs, identical sets. props_placement.json stays at 82 placements, all 82 placed in the headless and capture runs.
+- Improvement (city.gd only, cobalt block): a thirty-fourth ground layer of 84,424 clustered cobalt and molybdenum wash fleck quads, four tiny blue grey quads grouped per seed point on a jittered 3 m grid (0.014 to 0.074 m half size), seated just above the nickel flecks (flat: ground plane minus 0.021 m; terrain: DTM plus 0.21 m) and still below roads, sidewalks and lots. Waterfront chunks are skipped again so no fleck can float on the lake.
+- Verification: Godot 4.5 headless, exit 0, 12,333 buildings kept, 82 props placed, 3,219 roads drawn, 112,963 lead clusters, 97,001 nickel clusters, 84,424 cobalt clusters built, zero script errors (only the pre-existing image warnings and dummy renderer RID leaks at exit). Captures recaptured via xvfb (all 5 shots) and the street and Brooklawn shots inspected: flecks read as fine blue grey speckle in the open ground, streets stay smooth on the land with no trenches, houses stay seated at consistent setbacks with fences between backyards and no air underneath. Honest shortfalls: the largest open field still reads as open ground, now thirty-four layers deep rather than plain; roofs still lean near black at distance. True aerial imagery drape remains blocked on a properly licensed open aerial source.
+- Push: city.gd and this log via GitHub connector push-files. The 5 recaptured screenshot PNGs go via GitHub web upload in the signed-in browser. Commit SHAs and the final audit result are recorded in the run report.
+
 ## 2026-12-08 (hourly run, 17:58 EST)
 - Theme: Priority Queue 2, aerial ground procedural equivalent step 34 (nickel and chromium wash flecks), after the lead and bismuth wash layer in the 16:58 run.
 - Sync check: GitHub main head 60ad6b8f (the 16:58 run log correction commit). Full tree audit via the GitHub REST git trees API: 710 stage files, 710 remote blobs, zero missing, zero extra, zero blob SHA differences. No divergence.

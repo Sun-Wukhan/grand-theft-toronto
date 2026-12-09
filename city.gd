@@ -2474,6 +2474,59 @@ void fragment() {
 		add_mesh(_arr(nibuf), make_plain_material(Color.WHITE, 1.0), self)
 	print("nickel clusters built: ", nis)
 
+	# ---------- cobalt and molybdenum wash flecks (Queue 2, procedural aerial step 35) ----------
+	# A thirty-fourth layer: clustered cobalt and molybdenum wash flecks,
+	# four tiny blue grey quads grouped per seed point on a jittered
+	# 3 m grid, so open ground gains the fine blue grey metallic wash
+	# Toronto aerial imagery shows below cobalt glass runoff,
+	# blue enamel fixtures and alloy trim lines. Seated just
+	# above the nickel flecks (flat: plane - 0.021 offset via
+	# ground_y; terrain: DTM + 0.21) and still below roads,
+	# sidewalks and lots. Waterfront chunks are skipped again so no
+	# fleck can float on the lake.
+	var cobuf := {"v": PackedVector3Array(), "n": PackedVector3Array(), "uv": PackedVector2Array(), "c": PackedColorArray()}
+	var cbs := 0
+	var cocols: Array = [Color(0.32, 0.42, 0.62), Color(0.26, 0.36, 0.55), Color(0.40, 0.50, 0.70), Color(0.22, 0.30, 0.48)]
+	for cokey in flat_keys + terrain_keys:
+		if wf_keys.has(cokey):
+			continue
+		var coe := int(cokey.split("_")[0].substr(1))
+		var con := int(cokey.split("_")[1].substr(1))
+		var coorg := chunk_origin(coe, con)
+		var co_terr: bool = terrain_keys.has(cokey)
+		for coi in range(334):
+			for coj in range(334):
+				var coseed := float(coe * 1103 + con * 199 + coi * 193 + coj * 197 + 2100000)
+				if hash01(coseed * 2.31) > 0.012:
+					continue
+				var cocx := coorg.x + 1.5 + float(coj) * 3.0 + (hash01(coseed * 3.29) - 0.5) * 1.3
+				var cocz := coorg.y - 1.5 - float(coi) * 3.0 - (hash01(coseed * 4.67) - 0.5) * 1.1
+				for cok in range(4):
+					var kcoseed := coseed + float(cok * 311)
+					var kx29 := cocx + (hash01(kcoseed * 5.09) - 0.5) * 0.6
+					var kz29 := cocz + (hash01(kcoseed * 6.91) - 0.5) * 0.6
+					var khalf29 := 0.014 + hash01(kcoseed * 7.69) * 0.060
+					var cocol: Color = cocols[int(hash01(kcoseed * 8.83) * 4.0) % 4]
+					var cov := 0.92 + 0.16 * hash01(kcoseed * 9.89)
+					cocol = Color(cocol.r * cov, cocol.g * cov, cocol.b * cov)
+					if co_terr:
+						var cy00 := ground_y(kx29 - khalf29, kz29 - khalf29, chunk_med, terr)
+						var cy10 := ground_y(kx29 + khalf29, kz29 - khalf29, chunk_med, terr)
+						var cy11 := ground_y(kx29 + khalf29, kz29 + khalf29, chunk_med, terr)
+						var cy01 := ground_y(kx29 - khalf29, kz29 + khalf29, chunk_med, terr)
+						if cy00 < -9000.0 or cy10 < -9000.0 or cy11 < -9000.0 or cy01 < -9000.0:
+							continue
+						quad_n(cobuf, Vector3(kx29 - khalf29, cy00 + 0.21, kz29 - khalf29), Vector3(kx29 + khalf29, cy10 + 0.21, kz29 - khalf29), Vector3(kx29 + khalf29, cy11 + 0.21, kz29 + khalf29), Vector3(kx29 - khalf29, cy01 + 0.21, kz29 + khalf29), cocol, Vector3.UP)
+					else:
+						var cogy := ground_y(kx29, kz29, chunk_med, terr)
+						if cogy < -9000.0:
+							continue
+						quad_flat(cobuf, kx29 - khalf29, kz29 - khalf29, kx29 + khalf29, kz29 + khalf29, cogy - 0.021, cocol)
+					cbs += 1
+	if cbs > 0:
+		add_mesh(_arr(cobuf), make_plain_material(Color.WHITE, 1.0), self)
+	print("cobalt clusters built: ", cbs)
+
 	# ---------- Bluffs terrain ----------
 	for key in terrain_keys:
 		var tpath: String = "res://data/terrain/" + key + ".json"
