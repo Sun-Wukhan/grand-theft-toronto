@@ -2739,6 +2739,59 @@ void fragment() {
 		add_mesh(_arr(aubuf), make_plain_material(Color.WHITE, 1.0), self)
 	print("gold clusters built: ", aus)
 
+	# ---------- palladium and rhodium wash flecks (Queue 2, procedural aerial step 40) ----------
+	# A thirty-ninth layer: clustered palladium and rhodium wash flecks,
+	# four tiny silvery white quads grouped per seed point on a
+	# jittered 3 m grid, so open ground gains the fine bright wash
+	# Toronto aerial imagery shows below palladium dust,
+	# rhodium trim and dense pale metal lines. Seated just
+	# above the gold flecks (flat: plane - 0.006 offset via
+	# ground_y; terrain: DTM + 0.235) and still below roads,
+	# sidewalks and lots. Waterfront chunks are skipped again so no
+	# fleck can float on the lake.
+	var pdbuf := {"v": PackedVector3Array(), "n": PackedVector3Array(), "uv": PackedVector2Array(), "c": PackedColorArray()}
+	var pds := 0
+	var pdcols: Array = [Color(0.56, 0.57, 0.58), Color(0.48, 0.49, 0.51), Color(0.62, 0.62, 0.63), Color(0.40, 0.41, 0.43)]
+	for pdkey in flat_keys + terrain_keys:
+		if wf_keys.has(pdkey):
+			continue
+		var pde := int(pdkey.split("_")[0].substr(1))
+		var pdn := int(pdkey.split("_")[1].substr(1))
+		var pdorg := chunk_origin(pde, pdn)
+		var pd_terr: bool = terrain_keys.has(pdkey)
+		for pdi in range(334):
+			for pdj in range(334):
+				var pdseed := float(pde * 1103 + pdn * 199 + pdi * 193 + pdj * 197 + 2600000)
+				if hash01(pdseed * 2.43) > 0.0072:
+					continue
+				var pdcx := pdorg.x + 1.5 + float(pdj) * 3.0 + (hash01(pdseed * 3.53) - 0.5) * 1.3
+				var pdcz := pdorg.y - 1.5 - float(pdi) * 3.0 - (hash01(pdseed * 4.79) - 0.5) * 1.1
+				for pdk in range(4):
+					var kpdseed := pdseed + float(pdk * 351)
+					var kx34 := pdcx + (hash01(kpdseed * 5.17) - 0.5) * 0.6
+					var kz34 := pdcz + (hash01(kpdseed * 7.03) - 0.5) * 0.6
+					var khalf34 := 0.004 + hash01(kpdseed * 7.77) * 0.030
+					var pdcol: Color = pdcols[int(hash01(kpdseed * 8.99) * 4.0) % 4]
+					var pdv := 0.92 + 0.16 * hash01(kpdseed * 10.05)
+					pdcol = Color(pdcol.r * pdv, pdcol.g * pdv, pdcol.b * pdv)
+					if pd_terr:
+						var py00 := ground_y(kx34 - khalf34, kz34 - khalf34, chunk_med, terr)
+						var py10 := ground_y(kx34 + khalf34, kz34 - khalf34, chunk_med, terr)
+						var py11 := ground_y(kx34 + khalf34, kz34 + khalf34, chunk_med, terr)
+						var py01 := ground_y(kx34 - khalf34, kz34 + khalf34, chunk_med, terr)
+						if py00 < -9000.0 or py10 < -9000.0 or py11 < -9000.0 or py01 < -9000.0:
+							continue
+						quad_n(pdbuf, Vector3(kx34 - khalf34, py00 + 0.235, kz34 - khalf34), Vector3(kx34 + khalf34, py10 + 0.235, kz34 - khalf34), Vector3(kx34 + khalf34, py11 + 0.235, kz34 + khalf34), Vector3(kx34 - khalf34, py01 + 0.235, kz34 + khalf34), pdcol, Vector3.UP)
+					else:
+						var pdgy := ground_y(kx34, kz34, chunk_med, terr)
+						if pdgy < -9000.0:
+							continue
+						quad_flat(pdbuf, kx34 - khalf34, kz34 - khalf34, kx34 + khalf34, kz34 + khalf34, pdgy - 0.006, pdcol)
+					pds += 1
+	if pds > 0:
+		add_mesh(_arr(pdbuf), make_plain_material(Color.WHITE, 1.0), self)
+	print("palladium clusters built: ", pds)
+
 	# ---------- Bluffs terrain ----------
 	for key in terrain_keys:
 		var tpath: String = "res://data/terrain/" + key + ".json"

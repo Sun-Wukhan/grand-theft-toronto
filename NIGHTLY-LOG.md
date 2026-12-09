@@ -1,5 +1,13 @@
 # Grand Theft Toronto: Nightly Log
 
+## 2026-12-09 (hourly run, 02:58 EST)
+- Theme: Priority Queue 2, aerial ground procedural equivalent step 40 (palladium and rhodium wash flecks), after the gold and mercury wash layer in the 00:58 run.
+- Sync check: GitHub main head c0e0f8c4. Full tree audit via the GitHub REST git trees API: 710 stage files, 710 remote blobs, zero missing, zero extra, zero blob SHA differences. No divergence.
+- Asset integration: no new GLBs to copy. The Blender pack and the stage both hold 285 GLBs, identical sets. props_placement.json stays at 82 placements, all 82 placed in the headless and capture runs.
+- Improvement (city.gd only, palladium block): a thirty-ninth ground layer of 49,428 clustered palladium and rhodium wash fleck quads, four tiny silvery white quads grouped per seed point on a jittered 3 m grid (0.004 to 0.034 m half size), seated just above the gold flecks (flat: ground plane minus 0.006 m; terrain: DTM plus 0.235 m) and still below roads, sidewalks and lots. Waterfront chunks are skipped again so no fleck can float on the lake.
+- Verification: Godot 4.5 headless, exit 0, 12,333 buildings kept, 82 props placed, 3,219 roads drawn, 57,157 gold clusters, 49,428 palladium clusters built, zero script errors (only the pre-existing image warnings and dummy renderer RID leaks at exit). Captures recaptured via xvfb (all 5 shots) and the street and Brooklawn shots inspected: flecks read as fine silvery speckle in the open ground, streets stay smooth on the land with no trenches, houses stay seated at consistent setbacks with fences between backyards and no air underneath. Honest shortfalls: the largest open field still reads as open ground, now thirty-nine layers deep rather than plain; roofs still lean near black at distance. True aerial imagery drape remains blocked on a properly licensed open aerial source.
+- Push: city.gd and this log via GitHub connector push-files. The 5 recaptured screenshot PNGs go via GitHub web upload in the signed-in browser. Commit SHAs and the final audit result are recorded in the run report.
+
 ## 2026-12-09 (hourly run, 00:58 EST)
 - Theme: Priority Queue 2, aerial ground procedural equivalent step 39 (gold and mercury wash flecks), after the iridium and platinum wash layer in the 23:58 run.
 - Sync check: GitHub main head c38d87b8. Full tree audit via the GitHub REST git trees API: 710 stage files, 710 remote blobs, zero missing, zero extra, zero blob SHA differences. No divergence.
