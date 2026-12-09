@@ -2686,6 +2686,59 @@ void fragment() {
 		add_mesh(_arr(irbuf), make_plain_material(Color.WHITE, 1.0), self)
 	print("iridium clusters built: ", irs)
 
+	# ---------- gold and mercury wash flecks (Queue 2, procedural aerial step 39) ----------
+	# A thirty-eighth layer: clustered gold and mercury wash flecks,
+	# four tiny warm pale quads grouped per seed point on a
+	# jittered 3 m grid, so open ground gains the fine warm wash
+	# Toronto aerial imagery shows below gold leaf dust,
+	# mercury trim and dense pale metal lines. Seated just
+	# above the iridium flecks (flat: plane - 0.009 offset via
+	# ground_y; terrain: DTM + 0.23) and still below roads,
+	# sidewalks and lots. Waterfront chunks are skipped again so no
+	# fleck can float on the lake.
+	var aubuf := {"v": PackedVector3Array(), "n": PackedVector3Array(), "uv": PackedVector2Array(), "c": PackedColorArray()}
+	var aus := 0
+	var aucols: Array = [Color(0.60, 0.52, 0.34), Color(0.50, 0.48, 0.46), Color(0.64, 0.58, 0.40), Color(0.42, 0.42, 0.44)]
+	for aukey in flat_keys + terrain_keys:
+		if wf_keys.has(aukey):
+			continue
+		var aue := int(aukey.split("_")[0].substr(1))
+		var aun := int(aukey.split("_")[1].substr(1))
+		var auorg := chunk_origin(aue, aun)
+		var au_terr: bool = terrain_keys.has(aukey)
+		for aui in range(334):
+			for auj in range(334):
+				var auseed := float(aue * 1103 + aun * 199 + aui * 193 + auj * 197 + 2500000)
+				if hash01(auseed * 2.37) > 0.0078:
+					continue
+				var aucx := auorg.x + 1.5 + float(auj) * 3.0 + (hash01(auseed * 3.41) - 0.5) * 1.3
+				var aucz := auorg.y - 1.5 - float(aui) * 3.0 - (hash01(auseed * 4.73) - 0.5) * 1.1
+				for auk in range(4):
+					var kauseed := auseed + float(auk * 331)
+					var kx33 := aucx + (hash01(kauseed * 5.13) - 0.5) * 0.6
+					var kz33 := aucz + (hash01(kauseed * 6.97) - 0.5) * 0.6
+					var khalf33 := 0.006 + hash01(kauseed * 7.73) * 0.036
+					var aucol: Color = aucols[int(hash01(kauseed * 8.91) * 4.0) % 4]
+					var auv := 0.92 + 0.16 * hash01(kauseed * 9.97)
+					aucol = Color(aucol.r * auv, aucol.g * auv, aucol.b * auv)
+					if au_terr:
+						var ay00 := ground_y(kx33 - khalf33, kz33 - khalf33, chunk_med, terr)
+						var ay10 := ground_y(kx33 + khalf33, kz33 - khalf33, chunk_med, terr)
+						var ay11 := ground_y(kx33 + khalf33, kz33 + khalf33, chunk_med, terr)
+						var ay01 := ground_y(kx33 - khalf33, kz33 + khalf33, chunk_med, terr)
+						if ay00 < -9000.0 or ay10 < -9000.0 or ay11 < -9000.0 or ay01 < -9000.0:
+							continue
+						quad_n(aubuf, Vector3(kx33 - khalf33, ay00 + 0.23, kz33 - khalf33), Vector3(kx33 + khalf33, ay10 + 0.23, kz33 - khalf33), Vector3(kx33 + khalf33, ay11 + 0.23, kz33 + khalf33), Vector3(kx33 - khalf33, ay01 + 0.23, kz33 + khalf33), aucol, Vector3.UP)
+					else:
+						var augy := ground_y(kx33, kz33, chunk_med, terr)
+						if augy < -9000.0:
+							continue
+						quad_flat(aubuf, kx33 - khalf33, kz33 - khalf33, kx33 + khalf33, kz33 + khalf33, augy - 0.009, aucol)
+					aus += 1
+	if aus > 0:
+		add_mesh(_arr(aubuf), make_plain_material(Color.WHITE, 1.0), self)
+	print("gold clusters built: ", aus)
+
 	# ---------- Bluffs terrain ----------
 	for key in terrain_keys:
 		var tpath: String = "res://data/terrain/" + key + ".json"
