@@ -2633,6 +2633,59 @@ void fragment() {
 		add_mesh(_arr(rhbuf), make_plain_material(Color.WHITE, 1.0), self)
 	print("rhenium clusters built: ", rhs)
 
+	# ---------- iridium and platinum wash flecks (Queue 2, procedural aerial step 38) ----------
+	# A thirty-seventh layer: clustered iridium and platinum wash flecks,
+	# four tiny pale silvery quads grouped per seed point on a
+	# jittered 3 m grid, so open ground gains the fine bright wash
+	# Toronto aerial imagery shows below iridium spark dust,
+	# platinum trim and dense pale metal lines. Seated just
+	# above the rhenium flecks (flat: plane - 0.012 offset via
+	# ground_y; terrain: DTM + 0.225) and still below roads,
+	# sidewalks and lots. Waterfront chunks are skipped again so no
+	# fleck can float on the lake.
+	var irbuf := {"v": PackedVector3Array(), "n": PackedVector3Array(), "uv": PackedVector2Array(), "c": PackedColorArray()}
+	var irs := 0
+	var ircols: Array = [Color(0.52, 0.53, 0.55), Color(0.44, 0.46, 0.50), Color(0.58, 0.58, 0.60), Color(0.38, 0.40, 0.45)]
+	for irkey in flat_keys + terrain_keys:
+		if wf_keys.has(irkey):
+			continue
+		var ire := int(irkey.split("_")[0].substr(1))
+		var irn := int(irkey.split("_")[1].substr(1))
+		var irorg := chunk_origin(ire, irn)
+		var ir_terr: bool = terrain_keys.has(irkey)
+		for iri in range(334):
+			for irj in range(334):
+				var irseed := float(ire * 1103 + irn * 199 + iri * 193 + irj * 197 + 2400000)
+				if hash01(irseed * 2.31) > 0.0084:
+					continue
+				var ircx := irorg.x + 1.5 + float(irj) * 3.0 + (hash01(irseed * 3.29) - 0.5) * 1.3
+				var ircz := irorg.y - 1.5 - float(iri) * 3.0 - (hash01(irseed * 4.67) - 0.5) * 1.1
+				for irk in range(4):
+					var kirseed := irseed + float(irk * 311)
+					var kx32 := ircx + (hash01(kirseed * 5.09) - 0.5) * 0.6
+					var kz32 := ircz + (hash01(kirseed * 6.91) - 0.5) * 0.6
+					var khalf32 := 0.008 + hash01(kirseed * 7.69) * 0.042
+					var ircol: Color = ircols[int(hash01(kirseed * 8.83) * 4.0) % 4]
+					var irv := 0.92 + 0.16 * hash01(kirseed * 9.89)
+					ircol = Color(ircol.r * irv, ircol.g * irv, ircol.b * irv)
+					if ir_terr:
+						var iy00 := ground_y(kx32 - khalf32, kz32 - khalf32, chunk_med, terr)
+						var iy10 := ground_y(kx32 + khalf32, kz32 - khalf32, chunk_med, terr)
+						var iy11 := ground_y(kx32 + khalf32, kz32 + khalf32, chunk_med, terr)
+						var iy01 := ground_y(kx32 - khalf32, kz32 + khalf32, chunk_med, terr)
+						if iy00 < -9000.0 or iy10 < -9000.0 or iy11 < -9000.0 or iy01 < -9000.0:
+							continue
+						quad_n(irbuf, Vector3(kx32 - khalf32, iy00 + 0.225, kz32 - khalf32), Vector3(kx32 + khalf32, iy10 + 0.225, kz32 - khalf32), Vector3(kx32 + khalf32, iy11 + 0.225, kz32 + khalf32), Vector3(kx32 - khalf32, iy01 + 0.225, kz32 + khalf32), ircol, Vector3.UP)
+					else:
+						var irgy := ground_y(kx32, kz32, chunk_med, terr)
+						if irgy < -9000.0:
+							continue
+						quad_flat(irbuf, kx32 - khalf32, kz32 - khalf32, kx32 + khalf32, kz32 + khalf32, irgy - 0.012, ircol)
+					irs += 1
+	if irs > 0:
+		add_mesh(_arr(irbuf), make_plain_material(Color.WHITE, 1.0), self)
+	print("iridium clusters built: ", irs)
+
 	# ---------- Bluffs terrain ----------
 	for key in terrain_keys:
 		var tpath: String = "res://data/terrain/" + key + ".json"
