@@ -3111,6 +3111,59 @@ void fragment() {
 		add_mesh(_arr(erbuf), make_plain_material(Color.WHITE, 1.0), self)
 	print("erbium clusters built: ", ers)
 
+	# ---------- dysprosium and terbium wash flecks (Queue 2, procedural aerial step 47) ----------
+	# A forty-sixth layer: clustered dysprosium and terbium wash flecks,
+	# four tiny silvery quads grouped per seed point on a
+	# jittered 3 m grid, so open ground gains the fine cool wash
+	# Toronto aerial imagery shows below dysprosium dust,
+	# terbium trim and dense pale metal lines. Seated just
+	# above the erbium flecks (flat: plane + 0.015 offset via
+	# ground_y; terrain: DTM + 0.27) and still below roads,
+	# sidewalks and lots. Waterfront chunks are skipped again so no
+	# fleck can float on the lake.
+	var dybuf := {"v": PackedVector3Array(), "n": PackedVector3Array(), "uv": PackedVector2Array(), "c": PackedColorArray()}
+	var dys := 0
+	var dycols: Array = [Color(0.55, 0.56, 0.58), Color(0.47, 0.48, 0.51), Color(0.61, 0.61, 0.62), Color(0.40, 0.41, 0.44)]
+	for dykey in flat_keys + terrain_keys:
+		if wf_keys.has(dykey):
+			continue
+		var dye := int(dykey.split("_")[0].substr(1))
+		var dyn := int(dykey.split("_")[1].substr(1))
+		var dyorg := chunk_origin(dye, dyn)
+		var dy_terr: bool = terrain_keys.has(dykey)
+		for dyi in range(334):
+			for dyj in range(334):
+				var dyseed := float(dye * 1103 + dyn * 199 + dyi * 193 + dyj * 197 + 3300000)
+				if hash01(dyseed * 2.43) > 0.0022:
+					continue
+				var dycx := dyorg.x + 1.5 + float(dyj) * 3.0 + (hash01(dyseed * 3.53) - 0.5) * 1.3
+				var dycz := dyorg.y - 1.5 - float(dyi) * 3.0 - (hash01(dyseed * 4.79) - 0.5) * 1.1
+				for dyk in range(4):
+					var kdyseed := dyseed + float(dyk * 351)
+					var kx41 := dycx + (hash01(kdyseed * 5.17) - 0.5) * 0.6
+					var kz41 := dycz + (hash01(kdyseed * 7.03) - 0.5) * 0.6
+					var khalf41 := 0.0004 + hash01(kdyseed * 7.77) * 0.007
+					var dycol: Color = dycols[int(hash01(kdyseed * 8.99) * 4.0) % 4]
+					var dyv := 0.92 + 0.16 * hash01(kdyseed * 10.05)
+					dycol = Color(dycol.r * dyv, dycol.g * dyv, dycol.b * dyv)
+					if dy_terr:
+						var dy00 := ground_y(kx41 - khalf41, kz41 - khalf41, chunk_med, terr)
+						var dy10 := ground_y(kx41 + khalf41, kz41 - khalf41, chunk_med, terr)
+						var dy11 := ground_y(kx41 + khalf41, kz41 + khalf41, chunk_med, terr)
+						var dy01 := ground_y(kx41 - khalf41, kz41 + khalf41, chunk_med, terr)
+						if dy00 < -9000.0 or dy10 < -9000.0 or dy11 < -9000.0 or dy01 < -9000.0:
+							continue
+						quad_n(dybuf, Vector3(kx41 - khalf41, dy00 + 0.27, kz41 - khalf41), Vector3(kx41 + khalf41, dy10 + 0.27, kz41 - khalf41), Vector3(kx41 + khalf41, dy11 + 0.27, kz41 + khalf41), Vector3(kx41 - khalf41, dy01 + 0.27, kz41 + khalf41), dycol, Vector3.UP)
+					else:
+						var dygy := ground_y(kx41, kz41, chunk_med, terr)
+						if dygy < -9000.0:
+							continue
+						quad_flat(dybuf, kx41 - khalf41, kz41 - khalf41, kx41 + khalf41, kz41 + khalf41, dygy + 0.015, dycol)
+					dys += 1
+	if dys > 0:
+		add_mesh(_arr(dybuf), make_plain_material(Color.WHITE, 1.0), self)
+	print("dysprosium clusters built: ", dys)
+
 	# ---------- Bluffs terrain ----------
 	for key in terrain_keys:
 		var tpath: String = "res://data/terrain/" + key + ".json"
