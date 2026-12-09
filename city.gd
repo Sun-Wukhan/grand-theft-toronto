@@ -2792,6 +2792,59 @@ void fragment() {
 		add_mesh(_arr(pdbuf), make_plain_material(Color.WHITE, 1.0), self)
 	print("palladium clusters built: ", pds)
 
+	# ---------- ruthenium and tantalum wash flecks (Queue 2, procedural aerial step 41) ----------
+	# A fortieth layer: clustered ruthenium and tantalum wash flecks,
+	# four tiny silvery grey quads grouped per seed point on a
+	# jittered 3 m grid, so open ground gains the fine cool wash
+	# Toronto aerial imagery shows below ruthenium dust,
+	# tantalum trim and dense pale metal lines. Seated just
+	# above the palladium flecks (flat: plane - 0.003 offset via
+	# ground_y; terrain: DTM + 0.24) and still below roads,
+	# sidewalks and lots. Waterfront chunks are skipped again so no
+	# fleck can float on the lake.
+	var rubuf := {"v": PackedVector3Array(), "n": PackedVector3Array(), "uv": PackedVector2Array(), "c": PackedColorArray()}
+	var rus := 0
+	var rucols: Array = [Color(0.52, 0.54, 0.56), Color(0.44, 0.46, 0.49), Color(0.58, 0.59, 0.60), Color(0.37, 0.39, 0.42)]
+	for rukey in flat_keys + terrain_keys:
+		if wf_keys.has(rukey):
+			continue
+		var rue := int(rukey.split("_")[0].substr(1))
+		var run := int(rukey.split("_")[1].substr(1))
+		var ruorg := chunk_origin(rue, run)
+		var ru_terr: bool = terrain_keys.has(rukey)
+		for rui in range(334):
+			for ruj in range(334):
+				var ruseed := float(rue * 1103 + run * 199 + rui * 193 + ruj * 197 + 2700000)
+				if hash01(ruseed * 2.43) > 0.0060:
+					continue
+				var rucx := ruorg.x + 1.5 + float(ruj) * 3.0 + (hash01(ruseed * 3.53) - 0.5) * 1.3
+				var rucz := ruorg.y - 1.5 - float(rui) * 3.0 - (hash01(ruseed * 4.79) - 0.5) * 1.1
+				for ruk in range(4):
+					var kruseed := ruseed + float(ruk * 351)
+					var kx35 := rucx + (hash01(kruseed * 5.17) - 0.5) * 0.6
+					var kz35 := rucz + (hash01(kruseed * 7.03) - 0.5) * 0.6
+					var khalf35 := 0.003 + hash01(kruseed * 7.77) * 0.025
+					var rucol: Color = rucols[int(hash01(kruseed * 8.99) * 4.0) % 4]
+					var ruv := 0.92 + 0.16 * hash01(kruseed * 10.05)
+					rucol = Color(rucol.r * ruv, rucol.g * ruv, rucol.b * ruv)
+					if ru_terr:
+						var ry00 := ground_y(kx35 - khalf35, kz35 - khalf35, chunk_med, terr)
+						var ry10 := ground_y(kx35 + khalf35, kz35 - khalf35, chunk_med, terr)
+						var ry11 := ground_y(kx35 + khalf35, kz35 + khalf35, chunk_med, terr)
+						var ry01 := ground_y(kx35 - khalf35, kz35 + khalf35, chunk_med, terr)
+						if ry00 < -9000.0 or ry10 < -9000.0 or ry11 < -9000.0 or ry01 < -9000.0:
+							continue
+						quad_n(rubuf, Vector3(kx35 - khalf35, ry00 + 0.24, kz35 - khalf35), Vector3(kx35 + khalf35, ry10 + 0.24, kz35 - khalf35), Vector3(kx35 + khalf35, ry11 + 0.24, kz35 + khalf35), Vector3(kx35 - khalf35, ry01 + 0.24, kz35 + khalf35), rucol, Vector3.UP)
+					else:
+						var rugy := ground_y(kx35, kz35, chunk_med, terr)
+						if rugy < -9000.0:
+							continue
+						quad_flat(rubuf, kx35 - khalf35, kz35 - khalf35, kx35 + khalf35, kz35 + khalf35, rugy - 0.003, rucol)
+					rus += 1
+	if rus > 0:
+		add_mesh(_arr(rubuf), make_plain_material(Color.WHITE, 1.0), self)
+	print("ruthenium clusters built: ", rus)
+
 	# ---------- Bluffs terrain ----------
 	for key in terrain_keys:
 		var tpath: String = "res://data/terrain/" + key + ".json"
