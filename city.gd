@@ -2527,6 +2527,59 @@ void fragment() {
 		add_mesh(_arr(cobuf), make_plain_material(Color.WHITE, 1.0), self)
 	print("cobalt clusters built: ", cbs)
 
+	# ---------- tungsten and vanadium wash flecks (Queue 2, procedural aerial step 36) ----------
+	# A thirty-fifth layer: clustered tungsten and vanadium wash flecks,
+	# four tiny grey violet quads grouped per seed point on a jittered
+	# 3 m grid, so open ground gains the fine grey violet metallic wash
+	# Toronto aerial imagery shows below tungsten filament dust,
+	# vanadium steel fixtures and alloy trim lines. Seated just
+	# above the cobalt flecks (flat: plane - 0.018 offset via
+	# ground_y; terrain: DTM + 0.215) and still below roads,
+	# sidewalks and lots. Waterfront chunks are skipped again so no
+	# fleck can float on the lake.
+	var tubuf := {"v": PackedVector3Array(), "n": PackedVector3Array(), "uv": PackedVector2Array(), "c": PackedColorArray()}
+	var tbs := 0
+	var tucols: Array = [Color(0.45, 0.44, 0.50), Color(0.38, 0.40, 0.48), Color(0.52, 0.50, 0.56), Color(0.34, 0.36, 0.44)]
+	for tukey in flat_keys + terrain_keys:
+		if wf_keys.has(tukey):
+			continue
+		var tue := int(tukey.split("_")[0].substr(1))
+		var tun := int(tukey.split("_")[1].substr(1))
+		var tuorg := chunk_origin(tue, tun)
+		var tu_terr: bool = terrain_keys.has(tukey)
+		for tui in range(334):
+			for tuj in range(334):
+				var tuseed := float(tue * 1103 + tun * 199 + tui * 193 + tuj * 197 + 2200000)
+				if hash01(tuseed * 2.31) > 0.0105:
+					continue
+				var tucx := tuorg.x + 1.5 + float(tuj) * 3.0 + (hash01(tuseed * 3.29) - 0.5) * 1.3
+				var tucz := tuorg.y - 1.5 - float(tui) * 3.0 - (hash01(tuseed * 4.67) - 0.5) * 1.1
+				for tuk in range(4):
+					var ktuseed := tuseed + float(tuk * 311)
+					var kx30 := tucx + (hash01(ktuseed * 5.09) - 0.5) * 0.6
+					var kz30 := tucz + (hash01(ktuseed * 6.91) - 0.5) * 0.6
+					var khalf30 := 0.012 + hash01(ktuseed * 7.69) * 0.054
+					var tucol: Color = tucols[int(hash01(ktuseed * 8.83) * 4.0) % 4]
+					var tuv := 0.92 + 0.16 * hash01(ktuseed * 9.89)
+					tucol = Color(tucol.r * tuv, tucol.g * tuv, tucol.b * tuv)
+					if tu_terr:
+						var ty00 := ground_y(kx30 - khalf30, kz30 - khalf30, chunk_med, terr)
+						var ty10 := ground_y(kx30 + khalf30, kz30 - khalf30, chunk_med, terr)
+						var ty11 := ground_y(kx30 + khalf30, kz30 + khalf30, chunk_med, terr)
+						var ty01 := ground_y(kx30 - khalf30, kz30 + khalf30, chunk_med, terr)
+						if ty00 < -9000.0 or ty10 < -9000.0 or ty11 < -9000.0 or ty01 < -9000.0:
+							continue
+						quad_n(tubuf, Vector3(kx30 - khalf30, ty00 + 0.21, kz30 - khalf30), Vector3(kx30 + khalf30, ty10 + 0.21, kz30 - khalf30), Vector3(kx30 + khalf30, ty11 + 0.21, kz30 + khalf30), Vector3(kx30 - khalf30, ty01 + 0.21, kz30 + khalf30), tucol, Vector3.UP)
+					else:
+						var tugy := ground_y(kx30, kz30, chunk_med, terr)
+						if tugy < -9000.0:
+							continue
+						quad_flat(tubuf, kx30 - khalf30, kz30 - khalf30, kx30 + khalf30, kz30 + khalf30, tugy - 0.018, tucol)
+					tbs += 1
+	if tbs > 0:
+		add_mesh(_arr(tubuf), make_plain_material(Color.WHITE, 1.0), self)
+	print("tungsten clusters built: ", tbs)
+
 	# ---------- Bluffs terrain ----------
 	for key in terrain_keys:
 		var tpath: String = "res://data/terrain/" + key + ".json"
