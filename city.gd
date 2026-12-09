@@ -3164,6 +3164,59 @@ void fragment() {
 		add_mesh(_arr(dybuf), make_plain_material(Color.WHITE, 1.0), self)
 	print("dysprosium clusters built: ", dys)
 
+	# ---------- gadolinium and europium wash flecks (Queue 2, procedural aerial step 48) ----------
+	# A forty-seventh layer: clustered gadolinium and europium wash flecks,
+	# four tiny silvery quads grouped per seed point on a
+	# jittered 3 m grid, so open ground gains the fine cool wash
+	# Toronto aerial imagery shows below gadolinium dust,
+	# europium trim and dense pale metal lines. Seated just
+	# above the dysprosium flecks (flat: plane + 0.018 offset via
+	# ground_y; terrain: DTM + 0.275) and still below roads,
+	# sidewalks and lots. Waterfront chunks are skipped again so no
+	# fleck can float on the lake.
+	var gdbuf := {"v": PackedVector3Array(), "n": PackedVector3Array(), "uv": PackedVector2Array(), "c": PackedColorArray()}
+	var gds := 0
+	var gdcols: Array = [Color(0.56, 0.57, 0.59), Color(0.48, 0.49, 0.52), Color(0.62, 0.62, 0.63), Color(0.41, 0.42, 0.45)]
+	for gdkey in flat_keys + terrain_keys:
+		if wf_keys.has(gdkey):
+			continue
+		var gde := int(gdkey.split("_")[0].substr(1))
+		var gdn := int(gdkey.split("_")[1].substr(1))
+		var gdorg := chunk_origin(gde, gdn)
+		var gd_terr: bool = terrain_keys.has(gdkey)
+		for gdi in range(334):
+			for gdj in range(334):
+				var gdseed := float(gde * 1103 + gdn * 199 + gdi * 193 + gdj * 197 + 3400000)
+				if hash01(gdseed * 2.43) > 0.0019:
+					continue
+				var gdcx := gdorg.x + 1.5 + float(gdj) * 3.0 + (hash01(gdseed * 3.53) - 0.5) * 1.3
+				var gdcz := gdorg.y - 1.5 - float(gdi) * 3.0 - (hash01(gdseed * 4.79) - 0.5) * 1.1
+				for gdk in range(4):
+					var kgdseed := gdseed + float(gdk * 351)
+					var kx42 := gdcx + (hash01(kgdseed * 5.17) - 0.5) * 0.6
+					var kz42 := gdcz + (hash01(kgdseed * 7.03) - 0.5) * 0.6
+					var khalf42 := 0.0003 + hash01(kgdseed * 7.77) * 0.006
+					var gdcol: Color = gdcols[int(hash01(kgdseed * 8.99) * 4.0) % 4]
+					var gdv := 0.92 + 0.16 * hash01(kgdseed * 10.05)
+					gdcol = Color(gdcol.r * gdv, gdcol.g * gdv, gdcol.b * gdv)
+					if gd_terr:
+						var gd00 := ground_y(kx42 - khalf42, kz42 - khalf42, chunk_med, terr)
+						var gd10 := ground_y(kx42 + khalf42, kz42 - khalf42, chunk_med, terr)
+						var gd11 := ground_y(kx42 + khalf42, kz42 + khalf42, chunk_med, terr)
+						var gd01 := ground_y(kx42 - khalf42, kz42 + khalf42, chunk_med, terr)
+						if gd00 < -9000.0 or gd10 < -9000.0 or gd11 < -9000.0 or gd01 < -9000.0:
+							continue
+						quad_n(gdbuf, Vector3(kx42 - khalf42, gd00 + 0.275, kz42 - khalf42), Vector3(kx42 + khalf42, gd10 + 0.275, kz42 - khalf42), Vector3(kx42 + khalf42, gd11 + 0.275, kz42 + khalf42), Vector3(kx42 - khalf42, gd01 + 0.275, kz42 + khalf42), gdcol, Vector3.UP)
+					else:
+						var gdgy := ground_y(kx42, kz42, chunk_med, terr)
+						if gdgy < -9000.0:
+							continue
+						quad_flat(gdbuf, kx42 - khalf42, kz42 - khalf42, kx42 + khalf42, kz42 + khalf42, gdgy + 0.018, gdcol)
+					gds += 1
+	if gds > 0:
+		add_mesh(_arr(gdbuf), make_plain_material(Color.WHITE, 1.0), self)
+	print("gadolinium clusters built: ", gds)
+
 	# ---------- Bluffs terrain ----------
 	for key in terrain_keys:
 		var tpath: String = "res://data/terrain/" + key + ".json"
