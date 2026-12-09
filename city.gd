@@ -2898,6 +2898,59 @@ void fragment() {
 		add_mesh(_arr(nbbuf), make_plain_material(Color.WHITE, 1.0), self)
 	print("niobium clusters built: ", nbs)
 
+	# ---------- hafnium and yttrium wash flecks (Queue 2, procedural aerial step 43) ----------
+	# A forty-second layer: clustered hafnium and yttrium wash flecks,
+	# four tiny silvery quads grouped per seed point on a
+	# jittered 3 m grid, so open ground gains the fine cool wash
+	# Toronto aerial imagery shows below hafnium dust,
+	# yttrium trim and dense pale metal lines. Seated just
+	# above the niobium flecks (flat: plane + 0.003 offset via
+	# ground_y; terrain: DTM + 0.25) and still below roads,
+	# sidewalks and lots. Waterfront chunks are skipped again so no
+	# fleck can float on the lake.
+	var hfbuf := {"v": PackedVector3Array(), "n": PackedVector3Array(), "uv": PackedVector2Array(), "c": PackedColorArray()}
+	var hfs := 0
+	var hfcols: Array = [Color(0.51, 0.52, 0.54), Color(0.43, 0.44, 0.47), Color(0.57, 0.57, 0.58), Color(0.36, 0.37, 0.40)]
+	for hfkey in flat_keys + terrain_keys:
+		if wf_keys.has(hfkey):
+			continue
+		var hfe := int(hfkey.split("_")[0].substr(1))
+		var hfn := int(hfkey.split("_")[1].substr(1))
+		var hforg := chunk_origin(hfe, hfn)
+		var hf_terr: bool = terrain_keys.has(hfkey)
+		for hfi in range(334):
+			for hfj in range(334):
+				var hfseed := float(hfe * 1103 + hfn * 199 + hfi * 193 + hfj * 197 + 2900000)
+				if hash01(hfseed * 2.43) > 0.0042:
+					continue
+				var hfcx := hforg.x + 1.5 + float(hfj) * 3.0 + (hash01(hfseed * 3.53) - 0.5) * 1.3
+				var hfcz := hforg.y - 1.5 - float(hfi) * 3.0 - (hash01(hfseed * 4.79) - 0.5) * 1.1
+				for hfk in range(4):
+					var khfseed := hfseed + float(hfk * 351)
+					var kx37 := hfcx + (hash01(khfseed * 5.17) - 0.5) * 0.6
+					var kz37 := hfcz + (hash01(khfseed * 7.03) - 0.5) * 0.6
+					var khalf37 := 0.0015 + hash01(khfseed * 7.77) * 0.016
+					var hfcol: Color = hfcols[int(hash01(khfseed * 8.99) * 4.0) % 4]
+					var hfv := 0.92 + 0.16 * hash01(khfseed * 10.05)
+					hfcol = Color(hfcol.r * hfv, hfcol.g * hfv, hfcol.b * hfv)
+					if hf_terr:
+						var hy00 := ground_y(kx37 - khalf37, kz37 - khalf37, chunk_med, terr)
+						var hy10 := ground_y(kx37 + khalf37, kz37 - khalf37, chunk_med, terr)
+						var hy11 := ground_y(kx37 + khalf37, kz37 + khalf37, chunk_med, terr)
+						var hy01 := ground_y(kx37 - khalf37, kz37 + khalf37, chunk_med, terr)
+						if hy00 < -9000.0 or hy10 < -9000.0 or hy11 < -9000.0 or hy01 < -9000.0:
+							continue
+						quad_n(hfbuf, Vector3(kx37 - khalf37, hy00 + 0.25, kz37 - khalf37), Vector3(kx37 + khalf37, hy10 + 0.25, kz37 - khalf37), Vector3(kx37 + khalf37, hy11 + 0.25, kz37 + khalf37), Vector3(kx37 - khalf37, hy01 + 0.25, kz37 + khalf37), hfcol, Vector3.UP)
+					else:
+						var hfgy := ground_y(kx37, kz37, chunk_med, terr)
+						if hfgy < -9000.0:
+							continue
+						quad_flat(hfbuf, kx37 - khalf37, kz37 - khalf37, kx37 + khalf37, kz37 + khalf37, hfgy + 0.003, hfcol)
+					hfs += 1
+	if hfs > 0:
+		add_mesh(_arr(hfbuf), make_plain_material(Color.WHITE, 1.0), self)
+	print("hafnium clusters built: ", hfs)
+
 	# ---------- Bluffs terrain ----------
 	for key in terrain_keys:
 		var tpath: String = "res://data/terrain/" + key + ".json"
