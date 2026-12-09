@@ -2845,6 +2845,59 @@ void fragment() {
 		add_mesh(_arr(rubuf), make_plain_material(Color.WHITE, 1.0), self)
 	print("ruthenium clusters built: ", rus)
 
+	# ---------- niobium and zirconium wash flecks (Queue 2, procedural aerial step 42) ----------
+	# A forty-first layer: clustered niobium and zirconium wash flecks,
+	# four tiny silvery blue quads grouped per seed point on a
+	# jittered 3 m grid, so open ground gains the fine cool wash
+	# Toronto aerial imagery shows below niobium dust,
+	# zirconium trim and dense pale metal lines. Seated just
+	# above the ruthenium flecks (flat: plane + 0.000 offset via
+	# ground_y; terrain: DTM + 0.245) and still below roads,
+	# sidewalks and lots. Waterfront chunks are skipped again so no
+	# fleck can float on the lake.
+	var nbbuf := {"v": PackedVector3Array(), "n": PackedVector3Array(), "uv": PackedVector2Array(), "c": PackedColorArray()}
+	var nbs := 0
+	var nbcols: Array = [Color(0.50, 0.53, 0.57), Color(0.42, 0.45, 0.50), Color(0.56, 0.58, 0.61), Color(0.35, 0.38, 0.43)]
+	for nbkey in flat_keys + terrain_keys:
+		if wf_keys.has(nbkey):
+			continue
+		var nbe := int(nbkey.split("_")[0].substr(1))
+		var nbn := int(nbkey.split("_")[1].substr(1))
+		var nborg := chunk_origin(nbe, nbn)
+		var nb_terr: bool = terrain_keys.has(nbkey)
+		for nbi in range(334):
+			for nbj in range(334):
+				var nbseed := float(nbe * 1103 + nbn * 199 + nbi * 193 + nbj * 197 + 2800000)
+				if hash01(nbseed * 2.43) > 0.0050:
+					continue
+				var nbcx := nborg.x + 1.5 + float(nbj) * 3.0 + (hash01(nbseed * 3.53) - 0.5) * 1.3
+				var nbcz := nborg.y - 1.5 - float(nbi) * 3.0 - (hash01(nbseed * 4.79) - 0.5) * 1.1
+				for nbk in range(4):
+					var knbseed := nbseed + float(nbk * 351)
+					var kx36 := nbcx + (hash01(knbseed * 5.17) - 0.5) * 0.6
+					var kz36 := nbcz + (hash01(knbseed * 7.03) - 0.5) * 0.6
+					var khalf36 := 0.002 + hash01(knbseed * 7.77) * 0.020
+					var nbcol: Color = nbcols[int(hash01(knbseed * 8.99) * 4.0) % 4]
+					var nbv := 0.92 + 0.16 * hash01(knbseed * 10.05)
+					nbcol = Color(nbcol.r * nbv, nbcol.g * nbv, nbcol.b * nbv)
+					if nb_terr:
+						var ny00 := ground_y(kx36 - khalf36, kz36 - khalf36, chunk_med, terr)
+						var ny10 := ground_y(kx36 + khalf36, kz36 - khalf36, chunk_med, terr)
+						var ny11 := ground_y(kx36 + khalf36, kz36 + khalf36, chunk_med, terr)
+						var ny01 := ground_y(kx36 - khalf36, kz36 + khalf36, chunk_med, terr)
+						if ny00 < -9000.0 or ny10 < -9000.0 or ny11 < -9000.0 or ny01 < -9000.0:
+							continue
+						quad_n(nbbuf, Vector3(kx36 - khalf36, ny00 + 0.245, kz36 - khalf36), Vector3(kx36 + khalf36, ny10 + 0.245, kz36 - khalf36), Vector3(kx36 + khalf36, ny11 + 0.245, kz36 + khalf36), Vector3(kx36 - khalf36, ny01 + 0.245, kz36 + khalf36), nbcol, Vector3.UP)
+					else:
+						var nbgy := ground_y(kx36, kz36, chunk_med, terr)
+						if nbgy < -9000.0:
+							continue
+						quad_flat(nbbuf, kx36 - khalf36, kz36 - khalf36, kx36 + khalf36, kz36 + khalf36, nbgy + 0.0, nbcol)
+					nbs += 1
+	if nbs > 0:
+		add_mesh(_arr(nbbuf), make_plain_material(Color.WHITE, 1.0), self)
+	print("niobium clusters built: ", nbs)
+
 	# ---------- Bluffs terrain ----------
 	for key in terrain_keys:
 		var tpath: String = "res://data/terrain/" + key + ".json"
