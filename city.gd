@@ -451,8 +451,12 @@ void fragment() {
 			# Queue 0c: muted shingle palette only (dark grey, charcoal,
 			# weathered brown, muted brick red, slate). The old tints ran
 			# above 1.0 and rendered as bright orange and red hats.
-			var roof_cols: Array[Color] = [Color(0.50, 0.50, 0.53), Color(0.36, 0.36, 0.39), Color(0.54, 0.43, 0.35), Color(0.56, 0.35, 0.29), Color(0.43, 0.49, 0.55)]
-			var roof_tint: Color = roof_cols[mini(4, int(hash01(wcen.x * 4.31 + (-wcen.y) * 6.17) * 5.0))] if arch != 8 else Color(0.30, 0.30, 0.33)
+			# Queue 4 (Dec 10): palette lifted about 0.10 per channel and
+			# the modern infill flat roof lifted with it, because captures
+			# kept showing roofs reading near black at distance. Still
+			# muted, still below the old bright hat range.
+			var roof_cols: Array[Color] = [Color(0.60, 0.60, 0.63), Color(0.48, 0.48, 0.51), Color(0.63, 0.52, 0.44), Color(0.65, 0.45, 0.38), Color(0.53, 0.59, 0.64)]
+			var roof_tint: Color = roof_cols[mini(4, int(hash01(wcen.x * 4.31 + (-wcen.y) * 6.17) * 5.0))] if arch != 8 else Color(0.44, 0.44, 0.47)
 			if gable:
 				# Queue 0c: roof seated INTO the wall box. Eaves drop 0.12 m
 				# below the wall top with a thin 0.35 m overhang, and ridge
@@ -612,7 +616,7 @@ void fragment() {
 		var rm := StandardMaterial3D.new()
 		var rc: Color = MATS[k]["roof"]
 		rm.albedo_texture = load_tex("res://textures/roof.png")
-		rm.albedo_color = Color(rc.r * 1.9, rc.g * 1.9, rc.b * 1.9)
+		rm.albedo_color = Color(rc.r * 2.3, rc.g * 2.3, rc.b * 2.3)
 		rm.roughness = 0.95
 		rm.vertex_color_use_as_albedo = true
 		rm.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
