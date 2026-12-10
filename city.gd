@@ -637,6 +637,17 @@ void fragment() {
 							var wz := wcen.y - bd * 0.5 + bd * (float(wci) + 0.5) / float(ecols)
 							push_box(wins, Vector3(wcen.x - bw * 0.5 - 0.03, base + 1.6 + float(wfi) * 3.2, wz), Vector3(0.08, 1.1, 0.9), wwcol)
 							total_wins += 1
+				# North face grid (Queue 4, Dec 10, step 5): the last
+				# dark tower face. Same floors, columns stepped along
+				# the width like the south grid, the lowest lit share
+				# (0.18) and fresh seeds so all four faces differ.
+				for nfi in tfloors:
+					for nci in tcols:
+						if hash01(wcen.x * (14.23 + nci * 1.41) + (-wcen.y) * (8.91 + nfi * 1.37) + nfi * 17.0 + nci * 7.0) < 0.18:
+							var nwcol := Color(1.0, 0.80, 0.48) if hash01(wcen.x * 5.5 + (-wcen.y) * 6.1 + nfi + nci) < 0.7 else Color(0.85, 0.90, 1.0)
+							var nx := wcen.x - bw * 0.5 + bw * (float(nci) + 0.5) / float(tcols)
+							push_box(wins, Vector3(nx, base + 1.6 + float(nfi) * 3.2, wcen.y - bd * 0.5 - 0.03), Vector3(0.9, 1.1, 0.08), nwcol)
+							total_wins += 1
 			if h >= 22.0:
 				var nb := 1 + int(hash01(wcen.x * 7.31 + (-wcen.y) * 3.17) * 2.4)
 				for bi in nb:
