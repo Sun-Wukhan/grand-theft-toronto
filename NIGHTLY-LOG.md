@@ -1,5 +1,13 @@
 # Grand Theft Toronto: Nightly Log
 
+## 2026-12-09 (hourly run, 18:58 EST)
+- Theme: Priority Queue 2, aerial ground procedural equivalent step 51 (praseodymium and cerium wash flecks), after the promethium and europium wash layer in the 17:58 run.
+- Sync check: GitHub main verified via the full GitHub REST git trees API: 710 stage files, 710 remote blobs, zero missing, zero extra, zero blob SHA differences. No divergence.
+- Asset integration: no new GLBs to copy. The Blender pack and the stage both hold 285 GLBs, identical sets. props_placement.json stays at 82 placements.
+- Improvement (city.gd only, praseodymium block): a fiftieth ground layer of 8,081 clustered praseodymium and cerium wash fleck quads, four tiny silvery quads grouped per seed point on a jittered 3 m grid (0.0001 to 0.0036 m half size), seated just above the promethium flecks (flat: ground plane plus 0.027 m; terrain: DTM plus 0.29 m) and still below roads, sidewalks and lots. Waterfront chunks are skipped again so no fleck can float on the lake.
+- Verification: Godot 4.5 headless, exit 0, 12,333 buildings kept, 3,219 roads drawn, 8,499 promethium clusters, 8,081 praseodymium clusters built, zero script errors (only the pre-existing image warnings and dummy renderer RID leaks at exit). Captures recaptured via xvfb (all 5 shots) and the street and Brooklawn shots inspected: flecks read as fine cool speckle in the open ground, streets stay smooth on the land with no trenches, houses stay seated at consistent setbacks with fences between backyards and no air underneath. Honest shortfalls: the largest open field still reads as open ground, now fifty layers deep rather than plain; roofs still lean near black at distance. True aerial imagery drape remains blocked on a properly licensed open aerial source.
+- Push: city.gd and this log via GitHub connector push-files. The 5 recaptured screenshot PNGs go via GitHub web upload in the signed-in browser. Commit SHAs and the final audit result are recorded in the run report.
+
 ## 2026-12-09 (hourly run, 17:58 EST)
 - Theme: Priority Queue 2, aerial ground procedural equivalent step 50 (promethium and europium wash flecks), after the samarium and neodymium wash layer in the 16:58 run.
 - Sync check: GitHub main head verified via the full GitHub REST git trees API: 710 stage files, 710 remote blobs, zero missing, zero extra, zero blob SHA differences. No divergence.

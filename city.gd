@@ -3323,6 +3323,59 @@ void fragment() {
 		add_mesh(_arr(pmbuf), make_plain_material(Color.WHITE, 1.0), self)
 	print("promethium clusters built: ", pms)
 
+	# ---------- praseodymium and cerium wash flecks (Queue 2, procedural aerial step 51) ----------
+	# A fiftieth layer: clustered praseodymium and cerium wash flecks,
+	# four tiny silvery quads grouped per seed point on a
+	# jittered 3 m grid, so open ground gains the fine cool wash
+	# Toronto aerial imagery shows below praseodymium dust,
+	# cerium trim and dense pale metal lines. Seated just
+	# above the promethium flecks (flat: plane + 0.027 offset via
+	# ground_y; terrain: DTM + 0.29) and still below roads,
+	# sidewalks and lots. Waterfront chunks are skipped again so no
+	# fleck can float on the lake.
+	var prbuf := {"v": PackedVector3Array(), "n": PackedVector3Array(), "uv": PackedVector2Array(), "c": PackedColorArray()}
+	var prs := 0
+	var prcols: Array = [Color(0.54, 0.56, 0.58), Color(0.46, 0.48, 0.51), Color(0.60, 0.61, 0.62), Color(0.39, 0.41, 0.44)]
+	for prkey in flat_keys + terrain_keys:
+		if wf_keys.has(prkey):
+			continue
+		var pre := int(prkey.split("_")[0].substr(1))
+		var prn := int(prkey.split("_")[1].substr(1))
+		var prorg := chunk_origin(pre, prn)
+		var pr_terr: bool = terrain_keys.has(prkey)
+		for pri in range(334):
+			for prj in range(334):
+				var prseed := float(pre * 1103 + prn * 199 + pri * 193 + prj * 197 + 3700000)
+				if hash01(prseed * 2.43) > 0.0010:
+					continue
+				var prcx := prorg.x + 1.5 + float(prj) * 3.0 + (hash01(prseed * 3.53) - 0.5) * 1.3
+				var prcz := prorg.y - 1.5 - float(pri) * 3.0 - (hash01(prseed * 4.79) - 0.5) * 1.1
+				for prk in range(4):
+					var kprseed := prseed + float(prk * 351)
+					var kx45 := prcx + (hash01(kprseed * 5.17) - 0.5) * 0.6
+					var kz45 := prcz + (hash01(kprseed * 7.03) - 0.5) * 0.6
+					var khalf45 := 0.0001 + hash01(kprseed * 7.77) * 0.0035
+					var prcol: Color = prcols[int(hash01(kprseed * 8.99) * 4.0) % 4]
+					var prv := 0.92 + 0.16 * hash01(kprseed * 10.05)
+					prcol = Color(prcol.r * prv, prcol.g * prv, prcol.b * prv)
+					if pr_terr:
+						var pr00 := ground_y(kx45 - khalf45, kz45 - khalf45, chunk_med, terr)
+						var pr10 := ground_y(kx45 + khalf45, kz45 - khalf45, chunk_med, terr)
+						var pr11 := ground_y(kx45 + khalf45, kz45 + khalf45, chunk_med, terr)
+						var pr01 := ground_y(kx45 - khalf45, kz45 + khalf45, chunk_med, terr)
+						if pr00 < -9000.0 or pr10 < -9000.0 or pr11 < -9000.0 or pr01 < -9000.0:
+							continue
+						quad_n(prbuf, Vector3(kx45 - khalf45, pr00  + 0.29, kz45 - khalf45), Vector3(kx45 + khalf45, pr10  + 0.29, kz45 - khalf45), Vector3(kx45 + khalf45, pr11  + 0.29, kz45 + khalf45), Vector3(kx45 - khalf45, pr01  + 0.29, kz45 + khalf45), prcol, Vector3.UP)
+					else:
+						var prgy := ground_y(kx45, kz45, chunk_med, terr)
+						if prgy < -9000.0:
+							continue
+						quad_flat(prbuf, kx45 - khalf45, kz45 - khalf45, kx45 + khalf45, kz45 + khalf45, prgy + 0.027, prcol)
+					prs += 1
+	if prs > 0:
+		add_mesh(_arr(prbuf), make_plain_material(Color.WHITE, 1.0), self)
+	print("praseodymium clusters built: ", prs)
+
 	# ---------- Bluffs terrain ----------
 	for key in terrain_keys:
 		var tpath: String = "res://data/terrain/" + key + ".json"
