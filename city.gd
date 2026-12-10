@@ -3354,7 +3354,7 @@ void fragment() {
 					var kprseed := prseed + float(prk * 351)
 					var kx45 := prcx + (hash01(kprseed * 5.17) - 0.5) * 0.6
 					var kz45 := prcz + (hash01(kprseed * 7.03) - 0.5) * 0.6
-					var khalf45 := 0.0001 + hash01(kprseed * 7.77) * 0.0035
+					var khalf45 := 0.006 + hash01(kprseed * 7.77) * 0.006
 					var prcol: Color = prcols[int(hash01(kprseed * 8.99) * 4.0) % 4]
 					var prv := 0.92 + 0.16 * hash01(kprseed * 10.05)
 					prcol = Color(prcol.r * prv, prcol.g * prv, prcol.b * prv)
@@ -3375,6 +3375,59 @@ void fragment() {
 	if prs > 0:
 		add_mesh(_arr(prbuf), make_plain_material(Color.WHITE, 1.0), self)
 	print("praseodymium clusters built: ", prs)
+
+	# ---------- lanthanum and actinium wash flecks (Queue 2, procedural aerial step 52) ----------
+	# A fifty-first layer: clustered lanthanum and actinium wash flecks,
+	# four tiny silvery quads grouped per seed point on a
+	# jittered 3 m grid, so open ground gains the fine cool wash
+	# Toronto aerial imagery shows below lanthanum dust,
+	# actinium trim and dense pale metal lines. Seated just
+	# above the praseodymium flecks (flat: plane + 0.030 offset via
+	# ground_y; terrain: DTM + 0.295) and still below roads,
+	# sidewalks and lots. Waterfront chunks are skipped again so no
+	# fleck can float on the lake.
+	var labuf := {"v": PackedVector3Array(), "n": PackedVector3Array(), "uv": PackedVector2Array(), "c": PackedColorArray()}
+	var las := 0
+	var lacols: Array = [Color(0.55, 0.57, 0.59), Color(0.47, 0.49, 0.52), Color(0.61, 0.62, 0.63), Color(0.40, 0.42, 0.45)]
+	for lakey in flat_keys + terrain_keys:
+		if wf_keys.has(lakey):
+			continue
+		var lae := int(lakey.split("_")[0].substr(1))
+		var lan := int(lakey.split("_")[1].substr(1))
+		var laorg := chunk_origin(lae, lan)
+		var la_terr: bool = terrain_keys.has(lakey)
+		for lai in range(334):
+			for laj in range(334):
+				var laseed := float(lae * 1103 + lan * 199 + lai * 193 + laj * 197 + 3800000)
+				if hash01(laseed * 2.43) > 0.0008:
+					continue
+				var lacx := laorg.x + 1.5 + float(laj) * 3.0 + (hash01(laseed * 3.53) - 0.5) * 1.3
+				var lacz := laorg.y - 1.5 - float(lai) * 3.0 - (hash01(laseed * 4.79) - 0.5) * 1.1
+				for lak in range(4):
+					var klaseed := laseed + float(lak * 351)
+					var kx46 := lacx + (hash01(klaseed * 5.17) - 0.5) * 0.6
+					var kz46 := lacz + (hash01(klaseed * 7.03) - 0.5) * 0.6
+					var khalf46 := 0.0065 + hash01(klaseed * 7.77) * 0.006
+					var lacol: Color = lacols[int(hash01(klaseed * 8.99) * 4.0) % 4]
+					var lav := 0.92 + 0.16 * hash01(klaseed * 10.05)
+					lacol = Color(lacol.r * lav, lacol.g * lav, lacol.b * lav)
+					if la_terr:
+						var la00 := ground_y(kx46 - khalf46, kz46 - khalf46, chunk_med, terr)
+						var la10 := ground_y(kx46 + khalf46, kz46 - khalf46, chunk_med, terr)
+						var la11 := ground_y(kx46 + khalf46, kz46 + khalf46, chunk_med, terr)
+						var la01 := ground_y(kx46 - khalf46, kz46 + khalf46, chunk_med, terr)
+						if la00 < -9000.0 or la10 < -9000.0 or la11 < -9000.0 or la01 < -9000.0:
+							continue
+						quad_n(labuf, Vector3(kx46 - khalf46, la00  + 0.295, kz46 - khalf46), Vector3(kx46 + khalf46, la10  + 0.295, kz46 - khalf46), Vector3(kx46 + khalf46, la11  + 0.295, kz46 + khalf46), Vector3(kx46 - khalf46, la01  + 0.295, kz46 + khalf46), lacol, Vector3.UP)
+					else:
+						var lagy := ground_y(kx46, kz46, chunk_med, terr)
+						if lagy < -9000.0:
+							continue
+						quad_flat(labuf, kx46 - khalf46, kz46 - khalf46, kx46 + khalf46, kz46 + khalf46, lagy + 0.030, lacol)
+					las += 1
+	if las > 0:
+		add_mesh(_arr(labuf), make_plain_material(Color.WHITE, 1.0), self)
+	print("lanthanum clusters built: ", las)
 
 	# ---------- Bluffs terrain ----------
 	for key in terrain_keys:
