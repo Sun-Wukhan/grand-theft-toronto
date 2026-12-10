@@ -611,6 +611,20 @@ void fragment() {
 							var tx := wcen.x - bw * 0.5 + bw * (float(tci) + 0.5) / float(tcols)
 							push_box(wins, Vector3(tx, base + 1.6 + float(tfi) * 3.2, wcen.y + bd * 0.5 + 0.03), Vector3(0.9, 1.1, 0.08), twcol)
 							total_wins += 1
+				# East face grid (Queue 4, Dec 10, step 3): the south grid
+				# alone left towers dark from the east, which is the face
+				# the waterfront and wide captures actually show. Same
+				# floors, columns stepped along the depth, a slightly
+				# lower lit share (0.26) and different seeds so the two
+				# faces do not mirror each other.
+				var ecols := clampi(int(bd / 3.0), 1, 6)
+				for efi in tfloors:
+					for eci in ecols:
+						if hash01(wcen.x * (5.13 + eci * 1.47) + (-wcen.y) * (11.9 + efi * 1.29) + efi * 11.0 + eci * 3.0) < 0.26:
+							var ewcol := Color(1.0, 0.80, 0.48) if hash01(wcen.x * 6.7 + (-wcen.y) * 3.9 + efi + eci) < 0.7 else Color(0.85, 0.90, 1.0)
+							var ez := wcen.y - bd * 0.5 + bd * (float(eci) + 0.5) / float(ecols)
+							push_box(wins, Vector3(wcen.x + bw * 0.5 + 0.03, base + 1.6 + float(efi) * 3.2, ez), Vector3(0.08, 1.1, 0.9), ewcol)
+							total_wins += 1
 			if h >= 22.0:
 				var nb := 1 + int(hash01(wcen.x * 7.31 + (-wcen.y) * 3.17) * 2.4)
 				for bi in nb:
