@@ -732,7 +732,7 @@ void fragment() {
 	winmat.vertex_color_use_as_albedo = true
 	winmat.emission_enabled = true
 	winmat.emission = Color(1.0, 0.72, 0.35)
-	winmat.emission_energy_multiplier = 1.35
+	winmat.emission_energy_multiplier = 1.75
 	winmat.roughness = 0.4
 	winmat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	add_mesh(wa, winmat, self)
