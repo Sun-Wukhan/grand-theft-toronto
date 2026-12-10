@@ -595,6 +595,22 @@ void fragment() {
 						# Duplex: two entry canopies side by side, one per unit
 						push_box(junk, Vector3(wcen.x - bw * 0.25, base + 2.2, wcen.y + bd * 0.5 + 0.5), Vector3(1.6, 0.16, 1.0), Color(0.44, 0.42, 0.40))
 						push_box(junk, Vector3(wcen.x + bw * 0.25, base + 2.2, wcen.y + bd * 0.5 + 0.5), Vector3(1.6, 0.16, 1.0), Color(0.44, 0.42, 0.40))
+			if h >= 14.0:
+				# Lit windows for taller buildings (Queue 4, Dec 10, step 2):
+				# houses got front windows in the previous run; mid-rise and
+				# tower blocks now get a seeded grid on the south face, about
+				# a third lit, so downtown reads lived-in at dusk instead of
+				# as dark slabs. Counts are capped per building to keep the
+				# shared wins buffer bounded.
+				var tcols := clampi(int(bw / 3.0), 1, 6)
+				var tfloors := clampi(int(h / 3.2), 1, 10)
+				for tfi in tfloors:
+					for tci in tcols:
+						if hash01(wcen.x * (12.7 + tci * 1.31) + (-wcen.y) * (6.3 + tfi * 1.73) + tfi * 7.0 + tci) < 0.34:
+							var twcol := Color(1.0, 0.80, 0.48) if hash01(wcen.x * 4.9 + (-wcen.y) * 8.3 + tfi + tci) < 0.7 else Color(0.85, 0.90, 1.0)
+							var tx := wcen.x - bw * 0.5 + bw * (float(tci) + 0.5) / float(tcols)
+							push_box(wins, Vector3(tx, base + 1.6 + float(tfi) * 3.2, wcen.y + bd * 0.5 + 0.03), Vector3(0.9, 1.1, 0.08), twcol)
+							total_wins += 1
 			if h >= 22.0:
 				var nb := 1 + int(hash01(wcen.x * 7.31 + (-wcen.y) * 3.17) * 2.4)
 				for bi in nb:
