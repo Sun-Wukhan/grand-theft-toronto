@@ -3270,6 +3270,59 @@ void fragment() {
 		add_mesh(_arr(smbuf), make_plain_material(Color.WHITE, 1.0), self)
 	print("samarium clusters built: ", sms)
 
+	# ---------- promethium and europium wash flecks (Queue 2, procedural aerial step 50) ----------
+	# A forty-ninth layer: clustered promethium and europium wash flecks,
+	# four tiny silvery quads grouped per seed point on a
+	# jittered 3 m grid, so open ground gains the fine cool wash
+	# Toronto aerial imagery shows below promethium dust,
+	# europium trim and dense pale metal lines. Seated just
+	# above the samarium flecks (flat: plane + 0.024 offset via
+	# ground_y; terrain: DTM + 0.285) and still below roads,
+	# sidewalks and lots. Waterfront chunks are skipped again so no
+	# fleck can float on the lake.
+	var pmbuf := {"v": PackedVector3Array(), "n": PackedVector3Array(), "uv": PackedVector2Array(), "c": PackedColorArray()}
+	var pms := 0
+	var pmcols: Array = [Color(0.53, 0.55, 0.57), Color(0.45, 0.47, 0.50), Color(0.59, 0.60, 0.61), Color(0.38, 0.40, 0.43)]
+	for pmkey in flat_keys + terrain_keys:
+		if wf_keys.has(pmkey):
+			continue
+		var pme := int(pmkey.split("_")[0].substr(1))
+		var pmn := int(pmkey.split("_")[1].substr(1))
+		var pmorg := chunk_origin(pme, pmn)
+		var pm_terr: bool = terrain_keys.has(pmkey)
+		for pmi in range(334):
+			for pmj in range(334):
+				var pmseed := float(pme * 1103 + pmn * 199 + pmi * 193 + pmj * 197 + 3600000)
+				if hash01(pmseed * 2.43) > 0.0013:
+					continue
+				var pmcx := pmorg.x + 1.5 + float(pmj) * 3.0 + (hash01(pmseed * 3.53) - 0.5) * 1.3
+				var pmcz := pmorg.y - 1.5 - float(pmi) * 3.0 - (hash01(pmseed * 4.79) - 0.5) * 1.1
+				for pmk in range(4):
+					var kpmseed := pmseed + float(pmk * 351)
+					var kx44 := pmcx + (hash01(kpmseed * 5.17) - 0.5) * 0.6
+					var kz44 := pmcz + (hash01(kpmseed * 7.03) - 0.5) * 0.6
+					var khalf44 := 0.00015 + hash01(kpmseed * 7.77) * 0.0042
+					var pmcol: Color = pmcols[int(hash01(kpmseed * 8.99) * 4.0) % 4]
+					var pmv := 0.92 + 0.16 * hash01(kpmseed * 10.05)
+					pmcol = Color(pmcol.r * pmv, pmcol.g * pmv, pmcol.b * pmv)
+					if pm_terr:
+						var pm00 := ground_y(kx44 - khalf44, kz44 - khalf44, chunk_med, terr)
+						var pm10 := ground_y(kx44 + khalf44, kz44 - khalf44, chunk_med, terr)
+						var pm11 := ground_y(kx44 + khalf44, kz44 + khalf44, chunk_med, terr)
+						var pm01 := ground_y(kx44 - khalf44, kz44 + khalf44, chunk_med, terr)
+						if pm00 < -9000.0 or pm10 < -9000.0 or pm11 < -9000.0 or pm01 < -9000.0:
+							continue
+						quad_n(pmbuf, Vector3(kx44 - khalf44, pm00  + 0.285, kz44 - khalf44), Vector3(kx44 + khalf44, pm10  + 0.285, kz44 - khalf44), Vector3(kx44 + khalf44, pm11  + 0.285, kz44 + khalf44), Vector3(kx44 - khalf44, pm01  + 0.285, kz44 + khalf44), pmcol, Vector3.UP)
+					else:
+						var pmgy := ground_y(kx44, kz44, chunk_med, terr)
+						if pmgy < -9000.0:
+							continue
+						quad_flat(pmbuf, kx44 - khalf44, kz44 - khalf44, kx44 + khalf44, kz44 + khalf44, pmgy + 0.024, pmcol)
+					pms += 1
+	if pms > 0:
+		add_mesh(_arr(pmbuf), make_plain_material(Color.WHITE, 1.0), self)
+	print("promethium clusters built: ", pms)
+
 	# ---------- Bluffs terrain ----------
 	for key in terrain_keys:
 		var tpath: String = "res://data/terrain/" + key + ".json"
