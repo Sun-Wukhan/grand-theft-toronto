@@ -625,6 +625,18 @@ void fragment() {
 							var ez := wcen.y - bd * 0.5 + bd * (float(eci) + 0.5) / float(ecols)
 							push_box(wins, Vector3(wcen.x + bw * 0.5 + 0.03, base + 1.6 + float(efi) * 3.2, ez), Vector3(0.08, 1.1, 0.9), ewcol)
 							total_wins += 1
+				# West face grid (Queue 4, Dec 10, step 4): towers were
+				# still dark from the west, the face the street and
+				# bluffs captures look back at. Same floors, columns
+				# stepped along the depth, a lower lit share (0.22)
+				# and different seeds so no two faces mirror.
+				for wfi in tfloors:
+					for wci in ecols:
+						if hash01(wcen.x * (9.71 + wci * 1.53) + (-wcen.y) * (4.17 + wfi * 1.61) + wfi * 13.0 + wci * 5.0) < 0.22:
+							var wwcol := Color(1.0, 0.80, 0.48) if hash01(wcen.x * 3.1 + (-wcen.y) * 7.7 + wfi + wci) < 0.7 else Color(0.85, 0.90, 1.0)
+							var wz := wcen.y - bd * 0.5 + bd * (float(wci) + 0.5) / float(ecols)
+							push_box(wins, Vector3(wcen.x - bw * 0.5 - 0.03, base + 1.6 + float(wfi) * 3.2, wz), Vector3(0.08, 1.1, 0.9), wwcol)
+							total_wins += 1
 			if h >= 22.0:
 				var nb := 1 + int(hash01(wcen.x * 7.31 + (-wcen.y) * 3.17) * 2.4)
 				for bi in nb:
