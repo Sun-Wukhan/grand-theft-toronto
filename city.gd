@@ -555,6 +555,15 @@ void fragment() {
 						if hash01(wcen.x * 7.77 + (-wcen.y) * 5.91) < 0.55:
 							push_box(wins, Vector3(wcen.x + bw * 0.24, base + (1.15 if h < 5.5 else 3.6), wcen.y + bd * 0.5 + 0.03), Vector3(0.9, 1.1, 0.08), wcol)
 							total_wins += 1
+						# Back (north) face lit windows (Queue 4, Dec 10, step 8):
+						# houses only had front windows, so they read dark from
+						# the north and from backyard viewpoints. A lower share
+						# (0.42) with fresh seeds, one window per house, offset
+						# to the west side so front and back do not mirror.
+						if hash01(wcen.x * 6.43 + (-wcen.y) * 9.17) < 0.42:
+							var bcol := Color(1.0, 0.78, 0.44) if hash01(wcen.x * 3.87 + (-wcen.y) * 7.63) < 0.65 else Color(0.88, 0.90, 0.98)
+							push_box(wins, Vector3(wcen.x - bw * 0.22, base + 1.25, wcen.y - bd * 0.5 - 0.03), Vector3(0.85, 1.05, 0.08), bcol)
+							total_wins += 1
 					if arch != 4 and arch != 8:
 						push_box(junk, Vector3(wcen.x + bw * 0.26, top - 0.2, wcen.y - bd * 0.18), Vector3(0.7, 1.3, 0.7), Color(0.48, 0.30, 0.24))
 					if arch == 0:

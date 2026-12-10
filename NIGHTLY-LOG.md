@@ -1,5 +1,13 @@
 # Grand Theft Toronto: Nightly Log
 
+## 2026-12-10 (hourly run, 13:58 EST)
+- Theme: Priority Queue 4, lighting step 8 (lit windows extended to the back, north face of houses), following the tower four face completion in the 12:58 run.
+- Sync check: full GitHub REST git trees API audit at run start: 710 stage files, 710 remote blobs, zero missing, zero extra, zero blob SHA differences. Remote head ef7f190f matched the 12:58 run screenshot commit. No divergence.
+- Asset integration: no new GLBs to copy. The Blender pack and the stage both hold 285 GLBs, identical sets. props_placement.json stays at 82 placements.
+- Improvement (city.gd only, house back face lit windows): houses under 14 m that show front lit windows now also get a seeded back window on the north face, one per house at a lower share (0.42 of front lit houses), offset to the west side with fresh seeds so front and back do not mirror each other. Mostly warm windows with a few cool white, same emissive material. Total lit windows rise from 150,519 to 152,840. No geometry, palette, road or placement changes elsewhere.
+- Verification: Godot 4.5 headless, exit 0, 12,333 buildings kept, 82 props placed, 3,219 roads drawn, 152,840 lit windows placed, zero script errors (only the pre-existing image warnings and dummy renderer RID leaks at exit, same as the baseline). Captures recaptured via xvfb (all 5 shots) and the wide and street shots inspected: houses stay seated at consistent setbacks with fences between backyards and no air underneath, streets stay smooth on the land, and the waterfront land cells and CN Tower stay clean. Honest shortfalls: in full daylight the lit effect stays subtle, so this remains a dusk feature; foreground roofs still lean dark brown; the largest open field still reads as open ground. True aerial imagery drape remains blocked on a properly licensed open aerial source.
+- Push: city.gd and this log via GitHub connector push-files. The 5 recaptured screenshot PNGs go via GitHub web upload in the signed-in browser. Commit SHAs and the final audit result are recorded in the run report.
+
 ## 2026-12-10 (hourly run, 12:58 EST)
 - Theme: Priority Queue 4, lighting step 7 (lit windows extended to the north face of taller buildings), completing the four face tower grids started in the 08:58 run.
 - Sync check: full GitHub REST git trees API audit at run start: 710 stage files, 710 remote blobs, zero missing, zero extra, zero blob SHA differences. No divergence.
