@@ -564,6 +564,20 @@ void fragment() {
 							var bcol := Color(1.0, 0.78, 0.44) if hash01(wcen.x * 3.87 + (-wcen.y) * 7.63) < 0.65 else Color(0.88, 0.90, 0.98)
 							push_box(wins, Vector3(wcen.x - bw * 0.22, base + 1.25, wcen.y - bd * 0.5 - 0.03), Vector3(0.85, 1.05, 0.08), bcol)
 							total_wins += 1
+						# Side (east and west) face lit windows (Queue 4,
+						# Dec 10, step 9): houses were still dark from the
+						# sides, the faces street level views actually see
+						# along a row. One window per side at lower shares
+						# (east 0.36, west 0.30) with fresh seeds and
+						# opposite depth offsets so no faces mirror.
+						if hash01(wcen.x * 4.71 + (-wcen.y) * 6.29) < 0.36:
+							var ecol := Color(1.0, 0.79, 0.46) if hash01(wcen.x * 8.53 + (-wcen.y) * 3.41) < 0.68 else Color(0.90, 0.88, 0.96)
+							push_box(wins, Vector3(wcen.x + bw * 0.5 + 0.03, base + 1.22, wcen.y + bd * 0.18), Vector3(0.08, 1.05, 0.85), ecol)
+							total_wins += 1
+						if hash01(wcen.x * 7.93 + (-wcen.y) * 4.87) < 0.30:
+							var wcol2 := Color(1.0, 0.77, 0.42) if hash01(wcen.x * 5.19 + (-wcen.y) * 8.71) < 0.62 else Color(0.86, 0.91, 0.99)
+							push_box(wins, Vector3(wcen.x - bw * 0.5 - 0.03, base + 1.28, wcen.y - bd * 0.18), Vector3(0.08, 1.05, 0.85), wcol2)
+							total_wins += 1
 					if arch != 4 and arch != 8:
 						push_box(junk, Vector3(wcen.x + bw * 0.26, top - 0.2, wcen.y - bd * 0.18), Vector3(0.7, 1.3, 0.7), Color(0.48, 0.30, 0.24))
 					if arch == 0:
