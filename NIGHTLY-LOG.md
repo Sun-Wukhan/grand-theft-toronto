@@ -1,5 +1,13 @@
 # Grand Theft Toronto: Nightly Log
 
+## 2026-12-10 (hourly run, 06:58 EST)
+- Theme: Priority Queue 4, lighting step 3 (lit windows at dusk), following the soft shadow and fog tuning in the 04:58 run.
+- Sync check: full GitHub REST git trees API audit at run start: 710 stage files, 710 remote blobs, zero missing, zero extra, zero blob SHA differences. No divergence.
+- Asset integration: no new GLBs to copy. The Blender pack and the stage both hold 285 GLBs, identical sets. props_placement.json stays at 82 placements.
+- Improvement (city.gd only, lit windows): a new wins vertex buffer holds seeded front windows for houses under 14 m: about two thirds of detailed houses get one warm window 0.03 m proud of the front wall, and about half of those get a second window (upper floor on taller houses). Windows render with a dedicated emissive material (warm emission, energy 1.35), so they read as lit at dusk while staying as small warm patches in daylight. 8,691 lit windows placed. No geometry, palette, road or placement changes elsewhere. One parse error during development (a reused material variable name) was caught by the first headless run and fixed before verification.
+- Verification: Godot 4.5 headless, exit 0, 12,333 buildings kept, 82 props placed, 3,219 roads drawn, 8,691 lit windows placed, zero script errors (only the pre-existing image warnings and dummy renderer RID leaks at exit). Captures recaptured via xvfb (all 5 shots) and the street and Brooklawn shots inspected: houses stay seated at consistent setbacks with fences between backyards and no air underneath, streets stay smooth on the land, and the new windows read as small warm rectangles on front walls. Honest shortfalls: in full daylight the emission is subtle, so the lit effect is a dusk feature, not a daylight change; foreground roofs still lean dark brown; the largest open field still reads as open ground. True aerial imagery drape remains blocked on a properly licensed open aerial source.
+- Push: city.gd and this log via GitHub connector push-files. The 5 recaptured screenshot PNGs go via GitHub web upload in the signed-in browser. Commit SHAs and the final audit result are recorded in the run report.
+
 ## 2026-12-10 (hourly run, 04:58 EST)
 - Theme: Priority Queue 4, lighting step 2 (soft shadows, ambient lift, distance fog tuning), following the roof palette lift in the 02:58 run.
 - Sync check: full GitHub REST git trees API audit at run start: 710 stage files, 710 remote blobs, zero missing, zero extra, zero blob SHA differences. No divergence.

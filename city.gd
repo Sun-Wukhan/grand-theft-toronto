@@ -207,6 +207,7 @@ void fragment() {
 		sides[k] = {"v": PackedVector3Array(), "n": PackedVector3Array(), "uv": PackedVector2Array(), "c": PackedColorArray()}
 		roofs[k] = {"v": PackedVector3Array(), "n": PackedVector3Array(), "uv": PackedVector2Array(), "c": PackedColorArray()}
 	var junk := {"v": PackedVector3Array(), "n": PackedVector3Array(), "uv": PackedVector2Array(), "c": PackedColorArray()}
+	var wins := {"v": PackedVector3Array(), "n": PackedVector3Array(), "uv": PackedVector2Array(), "c": PackedColorArray()}
 	var lots := {"v": PackedVector3Array(), "n": PackedVector3Array(), "uv": PackedVector2Array(), "c": PackedColorArray()}
 	var found := {"v": PackedVector3Array(), "n": PackedVector3Array(), "uv": PackedVector2Array(), "c": PackedColorArray()}
 	var fences := {"v": PackedVector3Array(), "n": PackedVector3Array(), "uv": PackedVector2Array(), "c": PackedColorArray()}
@@ -222,6 +223,7 @@ void fragment() {
 	var total_lots := 0
 	var total_fences := 0
 	var total_detail := 0
+	var total_wins := 0
 	var chunk_med := {}
 	# ---------- waterfront pre-scan (Priority Queue 0) ----------
 	# The southern flat chunks are mostly Lake Ontario: the Toronto Islands
@@ -540,6 +542,19 @@ void fragment() {
 				# chimney on most houses, plus one signature piece each.
 				if bw > 3.0 and bd > 3.0:
 					total_detail += 1
+					# Lit windows at dusk (Queue 4, Dec 10): seeded so about
+					# two thirds of houses show one or two warm front windows
+					# and the rest stay dark. Thin boxes sit 0.03 m proud of
+					# the front (south) wall, clear of porches and canopies
+					# which sit at the centre or lower, and render with an
+					# emissive material added after the building loop.
+					if hash01(wcen.x * 8.17 + (-wcen.y) * 4.53) < 0.68:
+						var wcol := Color(1.0, 0.80, 0.48) if hash01(wcen.x * 9.31 + (-wcen.y) * 2.19) < 0.7 else Color(0.92, 0.86, 0.70)
+						push_box(wins, Vector3(wcen.x - bw * 0.24, base + 1.15, wcen.y + bd * 0.5 + 0.03), Vector3(0.9, 1.1, 0.08), wcol)
+						total_wins += 1
+						if hash01(wcen.x * 7.77 + (-wcen.y) * 5.91) < 0.55:
+							push_box(wins, Vector3(wcen.x + bw * 0.24, base + (1.15 if h < 5.5 else 3.6), wcen.y + bd * 0.5 + 0.03), Vector3(0.9, 1.1, 0.08), wcol)
+							total_wins += 1
 					if arch != 4 and arch != 8:
 						push_box(junk, Vector3(wcen.x + bw * 0.26, top - 0.2, wcen.y - bd * 0.18), Vector3(0.7, 1.3, 0.7), Color(0.48, 0.30, 0.24))
 					if arch == 0:
@@ -599,6 +614,7 @@ void fragment() {
 	print("lots and foundation skirts built: ", total_lots)
 	print("backyard fences built: ", total_fences)
 	print("house archetypes detailed: ", total_detail)
+	print("lit windows placed: ", total_wins)
 	for k in MATS:
 		var sa: Array = []
 		sa.resize(Mesh.ARRAY_MAX)
@@ -629,6 +645,21 @@ void fragment() {
 	ja[Mesh.ARRAY_TEX_UV] = junk["uv"]
 	ja[Mesh.ARRAY_COLOR] = junk["c"]
 	add_mesh(ja, make_plain_material(Color.WHITE, 0.95), self)
+	var wa: Array = []
+	wa.resize(Mesh.ARRAY_MAX)
+	wa[Mesh.ARRAY_VERTEX] = wins["v"]
+	wa[Mesh.ARRAY_NORMAL] = wins["n"]
+	wa[Mesh.ARRAY_TEX_UV] = wins["uv"]
+	wa[Mesh.ARRAY_COLOR] = wins["c"]
+	var winmat := StandardMaterial3D.new()
+	winmat.albedo_color = Color.WHITE
+	winmat.vertex_color_use_as_albedo = true
+	winmat.emission_enabled = true
+	winmat.emission = Color(1.0, 0.72, 0.35)
+	winmat.emission_energy_multiplier = 1.35
+	winmat.roughness = 0.4
+	winmat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	add_mesh(wa, winmat, self)
 	var la: Array = []
 	la.resize(Mesh.ARRAY_MAX)
 	la[Mesh.ARRAY_VERTEX] = lots["v"]
