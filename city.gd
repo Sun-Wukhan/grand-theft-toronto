@@ -139,13 +139,13 @@ func _ready() -> void:
 	# the Scarborough terrain went black while walls and roofs stayed lit).
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color(0.62, 0.72, 0.85)
-	env.ambient_light_energy = 0.6
+	env.ambient_light_energy = 0.68
 	env.tonemap_mode = Environment.TONE_MAPPER_ACES
-	env.tonemap_exposure = 0.78
+	env.tonemap_exposure = 0.82
 	env.fog_enabled = true
 	env.fog_light_color = Color(0.76, 0.84, 0.92)
-	env.fog_density = 0.00009
-	env.fog_sky_affect = 0.35
+	env.fog_density = 0.00012
+	env.fog_sky_affect = 0.45
 	env.adjustment_enabled = true
 	env.adjustment_saturation = 1.05
 	env.adjustment_contrast = 1.06
@@ -157,7 +157,7 @@ func _ready() -> void:
 	sun.light_energy = 2.1
 	sun.rotation_degrees = Vector3(-40, -38, 0)
 	sun.shadow_enabled = true
-	sun.shadow_blur = 1.4
+	sun.shadow_blur = 2.0
 	sun.directional_shadow_max_distance = 9000.0
 	sun.directional_shadow_split_1 = 0.1
 	sun.directional_shadow_split_2 = 0.3
