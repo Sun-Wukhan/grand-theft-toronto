@@ -1,5 +1,13 @@
 # Grand Theft Toronto: Nightly Log
 
+## 2026-12-11 (hourly run, 01:58 EST)
+- Theme: Priority Queue 4, lighting step 14 (shadow contact tightening via bias values), following the shadow cascade split tightening in the 21:58 run.
+- Sync check: full GitHub REST git trees API audit at run start: 710 stage files, 710 remote blobs, zero missing, zero extra, zero blob SHA differences. Remote head 7d89e688 matched the 21:58 run screenshot commit. No divergence.
+- Asset integration: no new GLBs to copy. The Blender pack and the stage both hold 285 GLBs, identical sets. props_placement.json stays at 82 placements.
+- Improvement (city.gd only, sun shadow bias values): the sun now sets shadow normal bias 0.8 (down from the engine default 1.0) and shadow bias 0.06 (up from the default 0.03), so house and fence shadows sit tighter against their casters on sloped ground without opening acne on the roofs. No geometry, palette, road, window or placement changes elsewhere.
+- Verification: Godot 4.5 headless, exit 0, 12,333 buildings kept, 82 props placed, 3,219 roads drawn, 156,522 lit windows placed, zero script errors (only the pre-existing image warnings and dummy renderer RID leaks at exit, same as the baseline run of the unmodified stage). Captures recaptured via xvfb (all 5 shots) and the wide and street shots inspected: contact shadows read tight with no visible acne, houses stay seated at consistent setbacks with fences between backyards and no air underneath, streets stay smooth on the land, and the waterfront land cells and CN Tower stay clean. Honest shortfalls: foreground roofs still lean dark brown; the largest open field still reads as open ground. True aerial imagery drape remains blocked on a properly licensed open aerial source.
+- Push: city.gd and this log via GitHub connector push-files. The 5 recaptured screenshot PNGs go via GitHub web upload in the signed-in browser. Commit SHAs and the final audit result are recorded in the run report.
+
 ## 2026-12-10 (hourly run, 21:58 EST)
 - Theme: Priority Queue 4, lighting step 13 (shadow cascade split tightening), following the shadow cascade reach and fill lift in the 18:58 run.
 - Sync check: full GitHub REST git trees API audit at run start: 710 stage files, 710 remote blobs, zero missing, zero extra, zero blob SHA differences. Remote head b355e838 matched the 18:58 run screenshot commit, and the city.gd blob SHA 52f991ec matched the stage exactly. No divergence.
