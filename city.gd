@@ -158,6 +158,11 @@ func _ready() -> void:
 	env.adjustment_enabled = true
 	env.adjustment_saturation = 1.05
 	env.adjustment_contrast = 1.06
+	# Gentle brightness lift (Queue 4 step 18): with the step 17 glow now
+	# blooming the lit windows, a small final brightness lift keeps the
+	# shadowed house faces and streets from crushing to black at dusk
+	# without touching exposure, palette or geometry.
+	env.adjustment_brightness = 1.03
 	var we := WorldEnvironment.new()
 	we.environment = env
 	add_child(we)
