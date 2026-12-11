@@ -158,14 +158,14 @@ func _ready() -> void:
 	sun.rotation_degrees = Vector3(-40, -38, 0)
 	sun.shadow_enabled = true
 	sun.shadow_blur = 2.4
-	sun.directional_shadow_max_distance = 9000.0
+	sun.directional_shadow_max_distance = 11000.0
 	sun.directional_shadow_split_1 = 0.1
 	sun.directional_shadow_split_2 = 0.3
 	sun.directional_shadow_split_3 = 0.6
 	add_child(sun)
 	var fill := DirectionalLight3D.new()
 	fill.light_color = Color(0.75, 0.84, 0.95)
-	fill.light_energy = 0.35
+	fill.light_energy = 0.42
 	fill.rotation_degrees = Vector3(-35, 130, 0)
 	add_child(fill)
 

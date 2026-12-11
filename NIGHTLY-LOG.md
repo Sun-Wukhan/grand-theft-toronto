@@ -1,5 +1,13 @@
 # Grand Theft Toronto: Nightly Log
 
+## 2026-12-10 (hourly run, 18:58 EST)
+- Theme: Priority Queue 4, lighting step 12 (shadow cascade reach and fill lift), following the soft shadow and fog polish in the 17:58 run.
+- Sync check: full GitHub REST git trees API audit at run start: 710 stage files, 710 remote blobs, zero missing, zero extra, zero blob SHA differences. Remote head 3cd15188 matched the 17:58 run screenshot commit, and the city.gd blob SHA d31bdc68 matched the stage exactly. No divergence.
+- Asset integration: no new GLBs to copy. The Blender pack and the stage both hold 285 GLBs, identical sets. props_placement.json stays at 82 placements.
+- Improvement (city.gd only, sun and fill values): the sun directional shadow max distance rises from 9000 m to 11000 m so soft shadows reach further across the loaded city instead of cutting off, and the cool fill light energy rises from 0.35 to 0.42 so shadowed faces lift a touch at dusk alongside the lit windows. No geometry, palette, road, window or placement changes elsewhere.
+- Verification: Godot 4.5 headless, exit 0, 12,333 buildings kept, 82 props placed, 3,219 roads drawn, 156,522 lit windows placed, zero script errors (only the pre-existing image warnings and dummy renderer RID leaks at exit, same as the baseline). Captures recaptured via xvfb (all 5 shots) and the wide and street shots inspected: shadowed house faces read slightly less flat, houses stay seated at consistent setbacks with fences between backyards and no air underneath, streets stay smooth on the land, and the waterfront land cells and CN Tower stay clean. Honest shortfalls: foreground roofs still lean dark brown; the largest open field still reads as open ground. True aerial imagery drape remains blocked on a properly licensed open aerial source.
+- Push: city.gd and this log via GitHub connector push-files. The 5 recaptured screenshot PNGs go via GitHub web upload in the signed-in browser. Commit SHAs and the final audit result are recorded in the run report.
+
 ## 2026-12-10 (hourly run, 17:58 EST)
 - Theme: Priority Queue 4, lighting step 11 (soft shadow and distance fog polish), following the lit window emission lift in the 16:58 run.
 - Sync check: GitHub main head 3e744ff9 verified via the connector, matching the 16:58 run screenshot commit, and the city.gd blob SHA 9209a3c0 and NIGHTLY-LOG.md blob SHA 1e066cc3 matched the stage exactly. The stage holds 710 files. The full trees API read returned 403 rate limit exceeded on the unauthenticated REST call this run; the audit rests on the connector head and blob checks and the file walk instead, and that gap is noted honestly. No divergence.
