@@ -146,6 +146,15 @@ func _ready() -> void:
 	env.fog_light_color = Color(0.76, 0.84, 0.92)
 	env.fog_density = 0.00014
 	env.fog_sky_affect = 0.5
+	# Subtle glow (Queue 4 step 17): the 156k seeded lit windows carry an
+	# emissive material, so a gentle bloom lets them halo a touch at dusk
+	# without washing the daylight scene. Threshold 1.0 keeps only true
+	# emissive highlights blooming; ordinary lit surfaces stay clean.
+	env.glow_enabled = true
+	env.glow_intensity = 0.35
+	env.glow_strength = 0.9
+	env.glow_bloom = 0.05
+	env.glow_hdr_threshold = 1.0
 	env.adjustment_enabled = true
 	env.adjustment_saturation = 1.05
 	env.adjustment_contrast = 1.06
