@@ -1,5 +1,13 @@
 # Grand Theft Toronto: Nightly Log
 
+## 2026-12-11 (hourly run, 07:58 EST)
+- Theme: Priority Queue 4, lighting step 16 (shadow cascade blend splits), following the shadow fade start lift in the 05:58 run.
+- Sync check: GitHub main head b9ffcc41 verified via the connector, matching the 05:58 run combined commit, and the city.gd blob SHA 8da87178 and NIGHTLY-LOG.md blob SHA d1ae1798 matched the stage exactly. The stage holds 710 files. The full trees API read returned 403 rate limit exceeded on the unauthenticated REST call this run; the audit rests on the connector head and blob checks and the file walk instead, and that gap is noted honestly. No divergence.
+- Asset integration: no new GLBs to copy. The Blender pack and the stage both hold 285 GLBs, identical sets. props_placement.json stays at 82 placements.
+- Improvement (city.gd only, sun shadow blend splits): the sun now enables directional shadow blend splits, so the shadow cascade boundaries from steps 12 and 13 blend into each other instead of showing a hard resolution step where one cascade hands off to the next. No geometry, palette, road, window or placement changes elsewhere.
+- Verification: Godot 4.5 headless, exit 0, 12,333 buildings kept, 82 props placed, 3,219 roads drawn, 156,522 lit windows placed, zero script errors (only the pre-existing image warnings and dummy renderer RID leaks at exit, same count as the baseline run of the unmodified stage). Captures recaptured via xvfb (all 5 shots) and the wide and street shots inspected: no visible cascade banding, houses stay seated at consistent setbacks with fences between backyards and no air underneath, streets stay smooth on the land, and the waterfront land cells and CN Tower stay clean. Honest shortfalls: foreground roofs still lean dark brown; the largest open field still reads as open ground. True aerial imagery drape remains blocked on a properly licensed open aerial source.
+- Push: city.gd and this log via GitHub connector push-files. The 5 recaptured screenshot PNGs go via GitHub web upload in the signed-in browser. Commit SHAs and the final audit result are recorded in the run report.
+
 ## 2026-12-11 (hourly run, 05:58 EST)
 - Theme: Priority Queue 4, lighting step 15 (shadow fade start), following the shadow contact tightening in the 01:58 run.
 - Sync check: GitHub main head 73fa7896 verified via the connector, matching the 01:58 run combined commit, and the city.gd blob SHA da254d14 matched the stage exactly. The stage holds 710 files. The full trees API read returned 403 rate limit exceeded on the unauthenticated REST call this run; the audit rests on the connector head and blob checks and the file walk instead, and that gap is noted honestly. No divergence.

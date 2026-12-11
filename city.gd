@@ -165,6 +165,7 @@ func _ready() -> void:
 	sun.shadow_normal_bias = 0.8
 	sun.shadow_bias = 0.06
 	sun.directional_shadow_fade_start = 0.85
+	sun.directional_shadow_blend_splits = true
 	add_child(sun)
 	var fill := DirectionalLight3D.new()
 	fill.light_color = Color(0.75, 0.84, 0.95)
