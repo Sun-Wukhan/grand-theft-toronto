@@ -177,8 +177,16 @@ func _ready() -> void:
 	# without washing the daylight scene. Threshold 1.0 keeps only true
 	# emissive highlights blooming; ordinary lit surfaces stay clean.
 	env.glow_enabled = true
-	env.glow_intensity = 0.35
-	env.glow_strength = 0.9
+	# Glow lift (Queue 4 step 25): steps 17 to 24 lifted the base frame
+	# (brightness, fog, ambient, fill, sky energy, exposure), but the
+	# glow itself still sat at the step 17 values, so the 156k seeded
+	# lit windows kept reading flat at dusk, the shortfall noted in
+	# every capture since step 10. Intensity and strength rise a touch
+	# so only the true emissive highlights above the 1.0 threshold halo
+	# more; bloom and threshold are unchanged, so daylight surfaces
+	# stay clean. No geometry, palette or placement changes.
+	env.glow_intensity = 0.42
+	env.glow_strength = 1.0
 	env.glow_bloom = 0.05
 	env.glow_hdr_threshold = 1.0
 	env.adjustment_enabled = true
