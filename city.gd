@@ -190,7 +190,16 @@ func _ready() -> void:
 	env.glow_bloom = 0.05
 	env.glow_hdr_threshold = 1.0
 	env.adjustment_enabled = true
-	env.adjustment_saturation = 1.05
+	# Saturation lift (Queue 4 step 26): steps 17 to 25 lifted
+	# brightness, glow, fog, ambient, fill, sky energy and exposure,
+	# but the final colour saturation still sat at 1.05, so the
+	# warmed palette and the muted house colours kept reading a
+	# touch washed out in the captures. Saturation rises to 1.08 so
+	# the warm sun, the lit windows and the house palette read a
+	# touch richer at dusk without oversaturating daylight surfaces.
+	# Contrast and brightness are unchanged. No geometry, palette,
+	# road, window or placement changes elsewhere.
+	env.adjustment_saturation = 1.08
 	env.adjustment_contrast = 1.06
 	# Gentle brightness lift (Queue 4 step 18): with the step 17 glow now
 	# blooming the lit windows, a small final brightness lift keeps the

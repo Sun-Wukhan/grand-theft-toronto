@@ -1,5 +1,13 @@
 # Grand Theft Toronto: Nightly Log
 
+## 2026-12-12 (hourly run, 12:58 EST)
+- Theme: Priority Queue 4, lighting step 26 (saturation lift), following the glow lift in step 25.
+- Sync check: full GitHub REST git trees API audit at run start: 710 stage files, 710 remote blobs, zero missing, zero extra, zero blob SHA differences. Remote head c83cfe82 matched the step 25 screenshot commit, and the city.gd blob SHA 49050578 and NIGHTLY-LOG.md blob SHA fc2fdb9c matched the stage exactly. No divergence.
+- Asset integration: no new GLBs to copy. The Blender pack and the stage both hold 285 GLBs, identical sets. props_placement.json stays at 82 placements.
+- Improvement (city.gd only, saturation): the environment colour adjustment saturation rises from 1.05 to 1.08, so the warmed palette from steps 20 to 25 and the muted house colours read a touch richer at dusk instead of washed out. Contrast 1.06 and brightness 1.03 are unchanged, so daylight surfaces do not oversaturate. No geometry, palette, road, window or placement changes elsewhere.
+- Verification: Godot 4.5 headless, exit 0, 12,333 buildings kept, 82 props placed, 3,219 roads drawn, 156,522 lit windows placed, zero script errors (only the pre-existing image warnings and dummy renderer RID leaks at exit, same as the baseline). Captures recaptured via xvfb (all 5 shots) and the wide and street shots inspected: colours read a touch richer, the CN Tower and waterfront land cells stay clean, and in the street shot houses stay seated at consistent setbacks with fences between backyards and no air underneath, streets smooth on the land. Honest shortfalls: in full daylight the saturation lift stays subtle; foreground roofs still lean dark brown; the largest open field still reads as open ground. True aerial imagery drape remains blocked on a properly licensed open aerial source.
+- Push: city.gd and this log via GitHub connector push-files. The 5 recaptured screenshot PNGs go via GitHub web upload in the signed-in browser. Commit SHAs and the final audit result are recorded in the run report.
+
 ## 2026-12-12 (hourly run, 11:58 EST)
 - Theme: Priority Queue 4, lighting step 25 (glow lift), following the tonemap exposure lift in step 24.
 - Sync check: full GitHub REST git trees API audit at run start: 710 stage files, 710 remote blobs, zero missing, zero extra, zero blob SHA differences. Remote head e70649aa matched the step 24 screenshot commit, and the city.gd blob SHA b8b3fafd and NIGHTLY-LOG.md blob SHA 1db0e2e9 matched the stage exactly. No divergence.
