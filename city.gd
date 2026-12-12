@@ -151,7 +151,13 @@ func _ready() -> void:
 	env.ambient_light_color = Color(0.66, 0.73, 0.83)
 	env.ambient_light_energy = 0.68
 	env.tonemap_mode = Environment.TONE_MAPPER_ACES
-	env.tonemap_exposure = 0.82
+	# Tonemap exposure lift (Queue 4 step 24): steps 17 to 23 lifted
+	# brightness, glow, fog, ambient, fill and sky energy, but the ACES
+	# exposure itself still sat at 0.82, so foreground roofs kept
+	# leaning near black in the captures. Exposure rises to 0.86 so the
+	# whole frame lifts evenly with the warmed light instead of only
+	# the shadow side. No palette, geometry or placement changes.
+	env.tonemap_exposure = 0.86
 	env.fog_enabled = true
 	# Fog colour warmth (Queue 4 step 20): the step 19 density lift made
 	# the distance haze read icy blue against the warm sun (1.0, 0.84,
