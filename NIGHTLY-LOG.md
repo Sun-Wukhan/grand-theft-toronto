@@ -1,5 +1,13 @@
 # Grand Theft Toronto: Nightly Log
 
+## 2026-12-11 (hourly run, 18:58 EST)
+- Theme: Priority Queue 4, lighting step 20 (fog colour warmth), following the distance fog tuning in step 19.
+- Sync check: GitHub main head a5c00b94 verified via the connector at run start, matching the step 19 screenshot commit, and the city.gd blob SHA 8bc6f11a matched the stage exactly. The stage holds 710 files. The full trees API audit was not repeated this run; the audit rests on the connector head and blob checks and the file walk, and that gap is noted honestly. No divergence.
+- Asset integration: no new GLBs to copy. The Blender pack and the stage both hold 285 GLBs, identical sets. props_placement.json stays at 82 placements.
+- Improvement (city.gd only, fog light colour): the fog light colour warms from Color(0.76, 0.84, 0.92) to Color(0.80, 0.84, 0.90), red up and blue down toward the warm sun, so the step 19 distance haze reads as late light rather than cold mist. Fog density 0.00017 and sky affect 0.4 from step 19 are unchanged. No geometry, palette, road, window or placement changes elsewhere.
+- Verification: Godot 4.5 headless, exit 0, 12,333 buildings kept, 82 props placed, 3,219 roads drawn, 156,522 lit windows placed, zero script errors (only the pre-existing image warnings and dummy renderer RID leaks at exit, same as the baseline run of the unmodified stage). Captures recaptured via xvfb (all 5 shots) and the wide and street shots inspected: the far skyline haze reads warm neutral in the wide shot while the CN Tower and waterfront land cells stay clean, and the street shot stays crisp with houses seated at consistent setbacks, fences between backyards and no air underneath, streets smooth on the land. Honest shortfalls: foreground roofs still lean dark brown; the largest open field still reads as open ground. True aerial imagery drape remains blocked on a properly licensed open aerial source.
+- Push: city.gd and this log via GitHub connector push-files. The 5 recaptured screenshot PNGs go via GitHub web upload in the signed-in browser. Commit SHAs and the final audit result are recorded in the run report.
+
 ## 2026-12-11 (hourly run, 14:58 EST)
 - Theme: Priority Queue 4, lighting step 19 (distance fog tuning), following the gentle brightness lift in step 18.
 - Sync check: GitHub main head 96952a18 verified via the connector at run start, matching the step 18 screenshot commit (text push 06b98b98), which landed minutes before this run started. The stage holds 710 files and its key text files matched the pushed step 18 state. The full trees API audit was not repeated this run; the audit rests on the connector head check and the file walk, and that gap is noted honestly. No divergence.

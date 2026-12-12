@@ -143,7 +143,12 @@ func _ready() -> void:
 	env.tonemap_mode = Environment.TONE_MAPPER_ACES
 	env.tonemap_exposure = 0.82
 	env.fog_enabled = true
-	env.fog_light_color = Color(0.76, 0.84, 0.92)
+	# Fog colour warmth (Queue 4 step 20): the step 19 density lift made
+	# the distance haze read icy blue against the warm sun (1.0, 0.84,
+	# 0.64). The fog light colour warms a touch toward the sun, red up
+	# and blue down, so the far skyline haze reads as late light rather
+	# than cold mist. Density and sky affect from step 19 are unchanged.
+	env.fog_light_color = Color(0.80, 0.84, 0.90)
 	# Distance fog tuning (Queue 4 step 19): density up a touch and sky
 	# affect down, so the far skyline and the Bluffs haze with distance
 	# (aerial perspective) while the sky itself stays clearer and near
