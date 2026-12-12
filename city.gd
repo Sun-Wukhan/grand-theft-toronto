@@ -197,7 +197,13 @@ func _ready() -> void:
 	sun.directional_shadow_blend_splits = true
 	add_child(sun)
 	var fill := DirectionalLight3D.new()
-	fill.light_color = Color(0.75, 0.84, 0.95)
+	# Fill colour warmth (Queue 4 step 22): steps 20 and 21 warmed the
+	# fog and ambient colours, but the cool fill light still cast icy
+	# blue (0.75, 0.84, 0.95) into shadowed faces from the opposite
+	# side. The fill warms a touch the same way, red up and blue down,
+	# staying cooler than the sun so shade still reads as shade while
+	# agreeing with the warmed haze and ambient. Energy is unchanged.
+	fill.light_color = Color(0.79, 0.85, 0.93)
 	fill.light_energy = 0.42
 	fill.rotation_degrees = Vector3(-35, 130, 0)
 	add_child(fill)
