@@ -144,8 +144,13 @@ func _ready() -> void:
 	env.tonemap_exposure = 0.82
 	env.fog_enabled = true
 	env.fog_light_color = Color(0.76, 0.84, 0.92)
-	env.fog_density = 0.00014
-	env.fog_sky_affect = 0.5
+	# Distance fog tuning (Queue 4 step 19): density up a touch and sky
+	# affect down, so the far skyline and the Bluffs haze with distance
+	# (aerial perspective) while the sky itself stays clearer and near
+	# street detail stays crisp. Still exponential fog; no depth fog
+	# switch, so nothing near the capture cameras can wash out.
+	env.fog_density = 0.00017
+	env.fog_sky_affect = 0.4
 	# Subtle glow (Queue 4 step 17): the 156k seeded lit windows carry an
 	# emissive material, so a gentle bloom lets them halo a touch at dusk
 	# without washing the daylight scene. Threshold 1.0 keeps only true
