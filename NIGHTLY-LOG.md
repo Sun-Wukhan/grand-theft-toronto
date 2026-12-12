@@ -1,5 +1,13 @@
 # Grand Theft Toronto: Nightly Log
 
+## 2026-12-12 (hourly run, 14:58 EST)
+- Theme: Priority Queue 4, lighting step 28 (ambient energy lift), following the sun energy lift in step 27.
+- Sync check: full GitHub REST git trees API audit at run start: 710 stage files, 710 remote blobs, zero missing, zero extra, zero blob SHA differences. Remote head 063d6824 matched the step 27 screenshot commit. No divergence.
+- Asset integration: no new GLBs to copy. The Blender pack and the stage both hold 285 GLBs, identical sets. props_placement.json stays at 82 placements.
+- Improvement (city.gd only, ambient energy): the fixed ambient light energy rises from 0.68 to 0.74, so shadowed house faces lift a touch in step with the sun, sky, exposure, glow and adjustment lifts in steps 17 to 27, instead of leaning dark against the lifted lit side. Ambient colour, sun colour and angle and all shadow settings are unchanged. No geometry, palette, road, window or placement changes elsewhere.
+- Verification: Godot 4.5 headless, exit 0, 12,333 buildings kept, 82 props placed, 3,219 roads drawn, 156,522 lit windows placed, zero script errors (only the pre-existing image warnings and dummy renderer RID leaks at exit, same as the baseline). Captures recaptured via xvfb (all 5 shots) and the wide and street shots inspected: shadowed faces read a touch lighter, the CN Tower and waterfront land cells stay clean, and in the street shot houses stay seated at consistent setbacks with fences between backyards and no air underneath, streets smooth on the land. Honest shortfalls: foreground roofs still lean dark brown; the largest open field still reads as open ground. True aerial imagery drape remains blocked on a properly licensed open aerial source.
+- Push: city.gd and this log via GitHub connector push-files. The 5 recaptured screenshot PNGs go via GitHub web upload in the signed-in browser. Commit SHAs and the final audit result are recorded in the run report.
+
 ## 2026-12-12 (hourly run, 13:58 EST)
 - Theme: Priority Queue 4, lighting step 27 (sun energy lift), following the saturation lift in step 26.
 - Sync check: full GitHub REST git trees API audit at run start: 710 stage files, 710 remote blobs, zero missing, zero extra, zero blob SHA differences. Remote head d74d6be3 matched the step 26 screenshot commit. No divergence.

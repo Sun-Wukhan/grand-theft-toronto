@@ -149,7 +149,15 @@ func _ready() -> void:
 	# late light. The ambient colour warms a touch the same way, red
 	# up and blue down, so shade and haze agree. Energy is unchanged.
 	env.ambient_light_color = Color(0.66, 0.73, 0.83)
-	env.ambient_light_energy = 0.68
+	# Ambient energy lift (Queue 4 step 28): steps 20 to 27 warmed the
+	# ambient colour and lifted the sun, sky, exposure, glow and final
+	# adjustment, but the ambient energy itself still sat at 0.68, the
+	# step 2 value, so shadowed faces kept leaning dark against the
+	# lifted lit side. Ambient energy rises to 0.74 so the shade side
+	# lifts a touch in step with the rest of the frame. Colour is
+	# unchanged. No geometry, palette, road, window or placement
+	# changes elsewhere.
+	env.ambient_light_energy = 0.74
 	env.tonemap_mode = Environment.TONE_MAPPER_ACES
 	# Tonemap exposure lift (Queue 4 step 24): steps 17 to 23 lifted
 	# brightness, glow, fog, ambient, fill and sky energy, but the ACES
