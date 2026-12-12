@@ -138,7 +138,12 @@ func _ready() -> void:
 	# collapses to black on up-facing rough surfaces (verified in captures:
 	# the Scarborough terrain went black while walls and roofs stayed lit).
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color(0.62, 0.72, 0.85)
+	# Ambient colour warmth (Queue 4 step 21): the step 20 fog warmth
+	# left the fixed ambient colour icy blue (0.62, 0.72, 0.85) against
+	# the warm sun, so shadowed faces read cold while the haze reads
+	# late light. The ambient colour warms a touch the same way, red
+	# up and blue down, so shade and haze agree. Energy is unchanged.
+	env.ambient_light_color = Color(0.66, 0.73, 0.83)
 	env.ambient_light_energy = 0.68
 	env.tonemap_mode = Environment.TONE_MAPPER_ACES
 	env.tonemap_exposure = 0.82
