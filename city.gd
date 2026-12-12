@@ -130,7 +130,12 @@ func _ready() -> void:
 		sm.panorama = ImageTexture.create_from_image(sky_img)
 	else:
 		sm.panorama = load_tex("res://textures/sky.png")
-	sm.energy_multiplier = 0.95
+	# Sky energy lift (Queue 4 step 23): steps 20 to 22 warmed the fog,
+	# ambient and fill colours toward the sun, but the HDRI sky itself
+	# still rendered at 0.95 energy, a touch dimmer than the warmed
+	# haze around it. The sky energy rises to 1.0 so the sky, the fog
+	# haze and the lit faces all sit at the same late light level.
+	sm.energy_multiplier = 1.0
 	sky.sky_material = sm
 	env.sky = sky
 	# Ambient is a fixed sky colour, NOT sampled from the panorama: in the

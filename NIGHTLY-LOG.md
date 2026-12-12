@@ -1,5 +1,13 @@
 # Grand Theft Toronto: Nightly Log
 
+## 2026-12-12 (hourly run, 03:58 EST)
+- Theme: Priority Queue 4, lighting step 23 (sky energy lift), following the fill colour warmth in step 22.
+- Sync check: GitHub main head 02693501 verified via the connector at run start, matching the step 22 combined commit, and the city.gd blob SHA c76f129a matched the stage exactly. The stage holds 710 files. The full trees API audit was not repeated this run; the audit rests on the connector head and blob checks and the file walk, and that gap is noted honestly. No divergence.
+- Asset integration: no new GLBs to copy. The Blender pack and the stage both hold 285 GLBs, identical sets. props_placement.json stays at 82 placements.
+- Improvement (city.gd only, sky energy): the HDRI sky energy multiplier rises from 0.95 to 1.0, so the sky itself renders at full strength and agrees with the fog, ambient and fill colours warmed toward the sun in steps 20 to 22, instead of sitting a touch dimmer than the haze around it. No geometry, palette, road, window or placement changes elsewhere.
+- Verification: Godot 4.5 headless, exit 0, 12,333 buildings kept, 82 props placed, 3,219 roads drawn, 156,522 lit windows placed, zero script errors (only the pre-existing image warnings and dummy renderer RID leaks at exit, same as the baseline). Captures recaptured via xvfb (all 5 shots) and the wide and street shots inspected: the sky reads a touch brighter and agrees with the warm haze, the CN Tower and waterfront land cells stay clean, and in the street shot houses stay seated at consistent setbacks, fences between backyards and no air underneath, streets smooth on the land. Honest shortfalls: foreground roofs still lean dark brown; the largest open field still reads as open ground. True aerial imagery drape remains blocked on a properly licensed open aerial source.
+- Push: city.gd and this log via GitHub connector push-files. The 5 recaptured screenshot PNGs go via GitHub web upload in the signed-in browser. Commit SHAs and the final audit result are recorded in the run report.
+
 ## 2026-12-11 (hourly run, 23:58 EST)
 - Theme: Priority Queue 4, lighting step 22 (fill colour warmth), following the ambient colour warmth in step 21.
 - Sync check: full GitHub REST git trees API audit at run start: 710 stage files, 710 remote blobs, zero missing, zero extra, zero blob SHA differences. Remote head 81fdde96 matched the step 21 screenshot commit, and the city.gd blob SHA 0b78faf4 matched the stage exactly. No divergence.
