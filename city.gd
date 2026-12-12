@@ -211,7 +211,14 @@ func _ready() -> void:
 	add_child(we)
 	var sun := DirectionalLight3D.new()
 	sun.light_color = Color(1.0, 0.84, 0.64)
-	sun.light_energy = 2.1
+	# Sun energy lift (Queue 4 step 27): steps 17 to 26 lifted the
+	# ambient, fill, sky, exposure, glow and final adjustment, but the
+	# direct sun itself still sat at 2.1, so sunlit roofs and walls
+	# kept leaning dark against the lifted shade side. Sun energy
+	# rises to 2.18 so the lit faces lift a touch in step with the
+	# rest of the frame. Shadow, colour and angle are unchanged.
+	# No geometry, palette, road, window or placement changes.
+	sun.light_energy = 2.18
 	sun.rotation_degrees = Vector3(-40, -38, 0)
 	sun.shadow_enabled = true
 	sun.shadow_blur = 2.4
