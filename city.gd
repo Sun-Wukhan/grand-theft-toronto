@@ -247,7 +247,14 @@ func _ready() -> void:
 	# staying cooler than the sun so shade still reads as shade while
 	# agreeing with the warmed haze and ambient. Energy is unchanged.
 	fill.light_color = Color(0.79, 0.85, 0.93)
-	fill.light_energy = 0.42
+	# Fill energy lift (Queue 4 step 29): steps 27 and 28 lifted the
+	# direct sun to 2.18 and the ambient energy to 0.74, but the fill
+	# still sat at 0.42, the step 12 value, so shadowed faces opposite
+	# the sun kept leaning dark against both lifts. Fill energy rises
+	# to 0.48 so the shade side lifts a touch in step with the rest of
+	# the frame. Colour and angle are unchanged. No geometry, palette,
+	# road, window or placement changes elsewhere.
+	fill.light_energy = 0.48
 	fill.rotation_degrees = Vector3(-35, 130, 0)
 	add_child(fill)
 
