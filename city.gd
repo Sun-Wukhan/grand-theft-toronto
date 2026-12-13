@@ -292,7 +292,15 @@ func _ready() -> void:
 	# to 0.48 so the shade side lifts a touch in step with the rest of
 	# the frame. Colour and angle are unchanged. No geometry, palette,
 	# road, window or placement changes elsewhere.
-	fill.light_energy = 0.48
+	# Fill energy lift 2 (Queue 4 step 35): steps 30 to 34 lifted the
+	# final contrast, brightness and saturation, the ACES exposure
+	# and the direct sun and ambient energies a second time, but the
+	# fill energy itself still sat at 0.48, the step 29 value, so
+	# shadowed faces opposite the sun kept leaning dark against the
+	# lifted lit side. Fill energy rises to 0.54 so the shade side
+	# lifts a touch in step with the rest of the frame. Colour and
+	# angle are unchanged.
+	fill.light_energy = 0.54
 	fill.rotation_degrees = Vector3(-35, 130, 0)
 	add_child(fill)
 

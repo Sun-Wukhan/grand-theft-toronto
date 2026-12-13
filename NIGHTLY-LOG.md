@@ -1,5 +1,13 @@
 # Grand Theft Toronto: Nightly Log
 
+## 2026-12-13 (hourly run, 09:58 EST)
+- Theme: Priority Queue 4, lighting step 35 (fill energy lift 2), following the ambient energy lift 2 in step 34.
+- Sync check: full GitHub REST git trees API audit at run start: 710 stage files, 710 remote blobs, zero missing, zero extra, zero blob SHA differences. Remote head 8ecdc6da matched the step 34 screenshot commit. No divergence.
+- Asset integration: no new GLBs to copy. The Blender pack and the stage both hold 285 GLBs, identical sets. props_placement.json stays at 82 placements.
+- Improvement (city.gd only, fill energy): the fill light energy rises from 0.48 to 0.54, so shadowed faces opposite the sun lift a touch in step with the contrast, brightness, saturation, exposure, sun and ambient lifts in steps 30 to 34, instead of leaning dark against the lifted lit side. Fill colour and angle and all shadow settings are unchanged. No geometry, palette, road, window or placement changes elsewhere.
+- Verification: Godot 4.5 headless, exit 0, zero script errors (only the pre-existing image warnings and dummy renderer RID leaks at exit, same as the baseline). Captures recaptured via xvfb (all 5 shots): 12,333 buildings kept, 82 props placed, 3,219 roads drawn, 156,522 lit windows placed. The wide and street shots inspected: shadowed faces read a touch lighter, the CN Tower and waterfront land cells stay clean, and in the street shot houses stay seated at consistent setbacks with fences between backyards and no air underneath, streets smooth on the land. Honest shortfalls: the wide shot still reads hazy and washed at the far shore; foreground roofs still lean dark brown; the largest open field still reads as open ground. True aerial imagery drape remains blocked on a properly licensed open aerial source.
+- Push: city.gd and this log via GitHub connector push-files. The 5 recaptured screenshot PNGs go via GitHub web upload in the signed-in browser. Commit SHAs and the final audit result are recorded in the run report.
+
 ## 2026-12-13 (hourly run, 08:58 EST)
 - Theme: Priority Queue 4, lighting step 34 (ambient energy lift 2), following the sun energy lift 2 in step 33.
 - Sync check: full GitHub REST git trees API audit at run start: 710 stage files, 710 remote blobs, zero missing, zero extra, zero blob SHA differences. No divergence.
