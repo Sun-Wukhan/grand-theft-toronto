@@ -1,5 +1,13 @@
 # Grand Theft Toronto: Nightly Log
 
+## 2026-12-12 (hourly run, 20:58 EST)
+- Theme: Priority Queue 4, lighting step 31 (brightness lift), following the contrast lift in step 30.
+- Sync check: full GitHub REST git trees API audit at run start: 710 stage files, 710 remote blobs, zero missing, zero extra, zero blob SHA differences. Remote tree ab4ae786 matched the step 30 state. No divergence.
+- Asset integration: no new GLBs to copy. The Blender pack and the stage both hold 285 GLBs, identical sets. props_placement.json stays at 82 placements.
+- Improvement (city.gd only, brightness): the environment colour adjustment brightness rises from 1.03 to 1.05, so the shadow side of the frame keeps the separation the step 30 contrast lift bought without crushing at dusk, instead of leaning back toward black after the contrast deepened it. Saturation 1.08 and contrast 1.09 are unchanged. No geometry, palette, road, window or placement changes elsewhere.
+- Verification: Godot 4.5 headless, exit 0, 12,333 buildings kept, 82 props placed, 3,219 roads drawn, 156,522 lit windows placed, zero script errors (only the pre-existing image warnings and dummy renderer RID leaks at exit, same as the baseline). Captures recaptured via xvfb (all 5 shots) and the wide and street shots inspected: shadowed faces read a touch lighter with no washout, the CN Tower and waterfront land cells stay clean, and in the street shot houses stay seated at consistent setbacks with fences between backyards and no air underneath, streets smooth on the land. Honest shortfalls: foreground roofs still lean dark brown; the largest open field still reads as open ground. True aerial imagery drape remains blocked on a properly licensed open aerial source.
+- Push: city.gd and this log via GitHub connector push-files. The 5 recaptured screenshot PNGs go via GitHub web upload in the signed-in browser. Commit SHAs and the final audit result are recorded in the run report.
+
 ## 2026-12-12 (hourly run, 19:58 EST)
 - Theme: Priority Queue 4, lighting step 30 (contrast lift), following the fill energy lift in step 29.
 - Sync check: full GitHub REST git trees API audit at run start: 710 stage files, 710 remote blobs, zero missing, zero extra, zero blob SHA differences. Remote head a584ced2 matched the step 29 screenshot commit. No divergence.

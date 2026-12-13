@@ -217,11 +217,15 @@ func _ready() -> void:
 	# are unchanged. No geometry, palette, road, window or placement
 	# changes elsewhere.
 	env.adjustment_contrast = 1.09
-	# Gentle brightness lift (Queue 4 step 18): with the step 17 glow now
-	# blooming the lit windows, a small final brightness lift keeps the
-	# shadowed house faces and streets from crushing to black at dusk
-	# without touching exposure, palette or geometry.
-	env.adjustment_brightness = 1.03
+	# Brightness lift (Queue 4 step 31): step 18 set the final brightness
+	# at 1.03 when the glow first landed, but step 30 then raised the
+	# final contrast to 1.09, which deepens the shadow side of the
+	# lifted frame, so shadowed house faces and streets lean back
+	# toward crushing at dusk. Brightness rises to 1.05 so the shade
+	# side keeps the separation step 30 bought without crushing.
+	# Saturation and contrast are unchanged. No geometry, palette,
+	# road, window or placement changes elsewhere.
+	env.adjustment_brightness = 1.05
 	var we := WorldEnvironment.new()
 	we.environment = env
 	add_child(we)
