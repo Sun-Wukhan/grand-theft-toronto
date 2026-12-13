@@ -208,7 +208,15 @@ func _ready() -> void:
 	# Contrast and brightness are unchanged. No geometry, palette,
 	# road, window or placement changes elsewhere.
 	env.adjustment_saturation = 1.08
-	env.adjustment_contrast = 1.06
+	# Contrast lift (Queue 4 step 30): steps 27 to 29 lifted the sun,
+	# ambient and fill energies, but the final contrast still sat at
+	# 1.06, so the lifted frame kept reading a touch flat, with lit
+	# and shadowed faces closer together than the captures want.
+	# Contrast rises to 1.09 so the separation between sunlit and
+	# shaded faces reads a touch clearer. Saturation and brightness
+	# are unchanged. No geometry, palette, road, window or placement
+	# changes elsewhere.
+	env.adjustment_contrast = 1.09
 	# Gentle brightness lift (Queue 4 step 18): with the step 17 glow now
 	# blooming the lit windows, a small final brightness lift keeps the
 	# shadowed house faces and streets from crushing to black at dusk
