@@ -1,5 +1,13 @@
 # Grand Theft Toronto: Nightly Log
 
+## 2026-12-13 (hourly run, 11:58 EST)
+- Theme: Priority Queue 4, lighting step 37 (brightness lift 2), following the contrast lift 2 in step 36.
+- Sync check: GitHub main head 6d3a3be1 verified via the connector at run start, matching the step 36 text commit, and the city.gd blob SHA 61d79e95 and NIGHTLY-LOG.md blob SHA 5282605a matched the stage exactly. The stage holds 710 files. The full trees API read returned 403 rate limit exceeded on the unauthenticated REST call this run; the audit rests on the connector head and blob checks and the file walk instead, and that gap is noted honestly. No divergence.
+- Asset integration: no new GLBs to copy. The Blender pack and the stage both hold 285 GLBs, identical sets. props_placement.json stays at 82 placements.
+- Improvement (city.gd only, final brightness): the environment colour adjustment brightness rises from 1.05 to 1.07, so the shadow side of the frame keeps the separation the step 36 contrast lift to 1.12 bought without crushing at dusk, instead of leaning back toward black after the contrast deepened it a second time. Saturation 1.08 and contrast 1.12 are unchanged. No geometry, palette, road, window or placement changes elsewhere.
+- Verification: Godot 4.5 headless, exit 0, zero script errors (only the pre-existing image warnings and dummy renderer RID leaks at exit, same as the baseline). Captures recaptured via xvfb (all 5 shots): 12,333 buildings kept, 82 props placed, 3,219 roads drawn, 156,522 lit windows placed. The wide and street shots inspected: shadowed faces read a touch lighter with no new washout beyond the existing haze, the CN Tower and waterfront land cells stay clean, and in the street shot houses stay seated at consistent setbacks with fences between backyards and no air underneath, streets smooth on the land. Honest shortfalls: the wide shot still reads hazy and washed at the far shore; foreground roofs still lean dark brown; the largest open field still reads as open ground. True aerial imagery drape remains blocked on a properly licensed open aerial source.
+- Push: city.gd and this log via GitHub connector push-files. The 5 recaptured screenshot PNGs go via GitHub web upload in the signed-in browser. Commit SHAs and the final audit result are recorded in the run report.
+
 ## 2026-12-13 (hourly run, 10:58 EST)
 - Theme: Priority Queue 4, lighting step 36 (contrast lift 2), following the fill energy lift 2 in step 35.
 - Sync check: full GitHub REST git trees API audit at run start: 710 stage files, 710 remote blobs, zero missing, zero extra, zero blob SHA differences. No divergence.
