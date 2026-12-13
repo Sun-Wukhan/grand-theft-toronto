@@ -233,7 +233,17 @@ func _ready() -> void:
 	# shaded faces reads a touch clearer. Saturation and brightness
 	# are unchanged. No geometry, palette, road, window or placement
 	# changes elsewhere.
-	env.adjustment_contrast = 1.09
+	# Contrast lift 2 (Queue 4 step 36): steps 32 to 35 lifted the
+	# ACES exposure, the direct sun, the ambient energy and the fill
+	# energy a second time, but the final contrast itself still sat
+	# at 1.09, the step 30 value, so the lifted frame again reads a
+	# touch flat and the wide shot keeps reading hazy and washed at
+	# the far shore, the shortfall noted in the step 35 captures.
+	# Contrast rises to 1.12 so the separation between sunlit and
+	# shaded faces reads a touch clearer a second time. Saturation
+	# and brightness are unchanged. No geometry, palette, road,
+	# window or placement changes elsewhere.
+	env.adjustment_contrast = 1.12
 	# Brightness lift (Queue 4 step 31): step 18 set the final brightness
 	# at 1.03 when the glow first landed, but step 30 then raised the
 	# final contrast to 1.09, which deepens the shadow side of the
