@@ -246,7 +246,16 @@ func _ready() -> void:
 	# rises to 2.18 so the lit faces lift a touch in step with the
 	# rest of the frame. Shadow, colour and angle are unchanged.
 	# No geometry, palette, road, window or placement changes.
-	sun.light_energy = 2.18
+	# Sun energy lift 2 (Queue 4 step 33): steps 28 to 32 lifted the
+	# ambient and fill energies, the final contrast, brightness and
+	# saturation, and the ACES exposure a second time, but the direct
+	# sun itself still sat at 2.18, so sunlit roofs and walls again
+	# lean a touch dark against the lifted shade side and exposure.
+	# Sun energy rises to 2.26 so the lit faces lift a touch in step
+	# with the rest of the frame. Shadow, colour and angle are
+	# unchanged. No geometry, palette, road, window or placement
+	# changes elsewhere.
+	sun.light_energy = 2.26
 	sun.rotation_degrees = Vector3(-40, -38, 0)
 	sun.shadow_enabled = true
 	sun.shadow_blur = 2.4
