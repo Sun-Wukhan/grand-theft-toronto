@@ -349,7 +349,15 @@ func _ready() -> void:
 	# soft shadows hold a touch further out before blending away.
 	# Blur, splits, bias and max distance are unchanged. No
 	# geometry, palette, road, window or placement changes.
-	sun.directional_shadow_max_distance = 11000.0
+	# Shadow max distance (Queue 4 step 45): step 44 held the fade
+	# start at 0.90, but the shadow range itself still ended at
+	# 11000 m, so distant houses in the wide capture lose contact
+	# shadows entirely beyond that range against the lifted frame.
+	# Max distance rises to 12000 m so the softened shadows cover
+	# a touch more of the wide view. Fade start 0.90, blur 2.7,
+	# splits, bias and normal bias are unchanged. No geometry,
+	# palette, road, window or placement changes elsewhere.
+	sun.directional_shadow_max_distance = 12000.0
 	sun.directional_shadow_split_1 = 0.08
 	sun.directional_shadow_split_2 = 0.25
 	sun.directional_shadow_split_3 = 0.55
