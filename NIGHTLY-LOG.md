@@ -1,5 +1,13 @@
 # Grand Theft Toronto: Nightly Log
 
+## 2026-12-13 (hourly run, 19:58 EST)
+- Theme: Priority Queue 4, lighting step 42 (fog density ease), the fog companion the step 41 log required before any further exposure rise.
+- Sync check: full GitHub REST git trees API audit at run start: 710 stage files, 710 remote blobs, zero missing, zero extra, zero blob SHA differences. Remote head 0a7b74b7 matched the step 41 screenshot commit. No divergence.
+- Asset integration: no new GLBs to copy. The Blender pack and the stage both hold 285 GLBs, identical sets. props_placement.json stays at 82 placements.
+- Improvement (city.gd only, fog density): the exponential fog density eases from 0.00017 to 0.00015, so the far shore and skyline keep their aerial perspective but read a touch clearer against the lifted frame, instead of the haze compounding the third exposure lift from step 41. Fog sky affect 0.4 and the fog light colour are unchanged. No geometry, palette, road, window or placement changes elsewhere.
+- Verification: Godot 4.5 headless, exit 0, zero script errors (only the pre-existing image warnings and dummy renderer RID leaks at exit, same as the baseline). Captures recaptured via xvfb (all 5 shots): 12,333 buildings kept, 82 props placed, 3,219 roads drawn, 156,522 lit windows placed. The wide and street shots inspected: the skyline and far shore read a touch clearer with the CN Tower and waterfront land cells clean, and in the street shot houses stay seated at consistent setbacks with fences between backyards and no air underneath, streets smooth on the land. Honest shortfalls: the wide shot still reads hazy at the far shore, so the fog should not ease further in a single step; foreground roofs still lean dark brown; the largest open field still reads as open ground. True aerial imagery drape remains blocked on a properly licensed open aerial source.
+- Push: city.gd and this log via GitHub connector push-files. The 5 recaptured screenshot PNGs go via GitHub web upload in the signed-in browser. Commit SHAs and the final audit result are recorded in the run report.
+
 ## 2026-12-13 (hourly run, 18:58 EST)
 - Theme: Priority Queue 4, lighting step 41 (tonemap exposure lift 3), following the sky energy lift 2 in step 40.
 - Sync check: GitHub main head 46cb8d19 verified via the connector at run start, matching the step 40 screenshot commit, and the stage holds 710 files on the local walk. The full GitHub REST git trees API read returned 403 rate limit exceeded on the unauthenticated call this run; the audit rests on the connector head check and the file walk instead, and that gap is noted honestly. No divergence found.

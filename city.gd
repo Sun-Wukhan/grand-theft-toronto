@@ -212,7 +212,17 @@ func _ready() -> void:
 	# (aerial perspective) while the sky itself stays clearer and near
 	# street detail stays crisp. Still exponential fog; no depth fog
 	# switch, so nothing near the capture cameras can wash out.
-	env.fog_density = 0.00017
+	# Fog density ease (Queue 4 step 42): the step 41 log ruled that
+	# exposure should not rise again without a fog or contrast
+	# companion, because the step 41 captures read more hazy and
+	# washed at the far shore after the third exposure lift. Density
+	# eases from 0.00017 to 0.00015 so the far shore and skyline keep
+	# their aerial perspective but read a touch clearer against the
+	# lifted frame, instead of the haze compounding the exposure.
+	# Sky affect 0.4 is unchanged, so the sky itself stays as clear
+	# as step 19 set it. No geometry, palette, road, window or
+	# placement changes elsewhere.
+	env.fog_density = 0.00015
 	env.fog_sky_affect = 0.4
 	# Subtle glow (Queue 4 step 17): the 156k seeded lit windows carry an
 	# emissive material, so a gentle bloom lets them halo a touch at dusk
