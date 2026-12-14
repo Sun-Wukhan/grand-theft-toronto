@@ -398,7 +398,17 @@ func _ready() -> void:
 	# 0.90, blur 2.7 and max distance are unchanged. No geometry,
 	# palette, road, window or placement changes elsewhere.
 	sun.shadow_normal_bias = 0.9
-	sun.shadow_bias = 0.06
+	# Shadow bias (Queue 4 step 50): step 49 raised the normal bias
+	# to 0.9 so sloped roofs stay clear of acne striping on the
+	# widened cascades, but the depth bias itself still sat at
+	# 0.06, so contact shadows under houses sit a touch looser
+	# than the widened, softened frame wants. Bias eases to 0.05
+	# so contact shadows tighten a touch while the raised normal
+	# bias keeps carrying the slope protection. Normal bias 0.9,
+	# splits, fade start 0.90, blur 2.7 and max distance are
+	# unchanged. No geometry, palette, road, window or placement
+	# changes elsewhere.
+	sun.shadow_bias = 0.05
 	sun.directional_shadow_fade_start = 0.90
 	sun.directional_shadow_blend_splits = true
 	add_child(sun)
