@@ -378,7 +378,16 @@ func _ready() -> void:
 	# normal bias are unchanged. No geometry, palette, road,
 	# window or placement changes elsewhere.
 	sun.directional_shadow_split_2 = 0.28
-	sun.directional_shadow_split_3 = 0.55
+	# Shadow split 3 (Queue 4 step 48): steps 46 and 47 widened the
+	# first two cascades to 0.10 and 0.28, but the third cascade still
+	# ended at 0.55, so the far resolution shadow map covered only to
+	# 6600 m of the 12000 m range and far distance houses lost shadow
+	# detail sooner than the extended range wants. Split 3 rises to
+	# 0.58 so the third cascade covers to 6960 m in step with splits
+	# 1 and 2 and the range. Fade start 0.90, blur 2.7, bias and
+	# normal bias are unchanged. No geometry, palette, road,
+	# window or placement changes elsewhere.
+	sun.directional_shadow_split_3 = 0.58
 	sun.shadow_normal_bias = 0.8
 	sun.shadow_bias = 0.06
 	sun.directional_shadow_fade_start = 0.90

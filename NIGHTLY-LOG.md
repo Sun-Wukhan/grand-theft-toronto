@@ -1,5 +1,13 @@
 # Grand Theft Toronto: Nightly Log
 
+## 2026-12-14 (hourly run, 08:58 EST)
+- Theme: Priority Queue 4, lighting step 48 (shadow split 3), the cascade companion to steps 46 and 47.
+- Sync check: full GitHub REST git trees API audit at run start: 710 stage files, 710 remote blobs, zero missing, zero extra, zero blob SHA differences. Remote head 55b64267 matched the step 47 screenshot commit. No divergence.
+- Asset integration: no new GLBs to copy. The Blender pack and the stage both hold 285 GLBs, identical sets. props_placement.json stays at 82 placements.
+- Improvement (city.gd only, shadow split 3): the third directional shadow cascade split rises from 0.55 to 0.58 of the 12000 m shadow range, so the far resolution shadow map covers to 6960 m instead of 6600 m, in step with the split 1 and split 2 widenings in steps 46 and 47 and the range extension in step 45, and far distance houses keep their softened contact shadows a touch further out. Fade start 0.90, blur 2.7, bias and normal bias are unchanged. No geometry, palette, road, window or placement changes elsewhere.
+- Verification: Godot 4.5 headless, exit 0, zero script errors (only the pre-existing image warnings and dummy renderer RID leaks at exit, same as the baseline). Captures recaptured via xvfb (all 5 shots): 12,333 buildings kept, 82 props placed, 3,219 roads drawn, 156,522 lit windows placed. The wide and street shots inspected: houses stay seated at consistent setbacks with fences between backyards and no air underneath, streets smooth on the land, and the CN Tower and waterfront land cells stay clean in the wide shot. Honest shortfalls: the wide shot still reads hazy at the far shore; foreground roofs still lean dark brown; the largest open field still reads as open ground. True aerial imagery drape remains blocked on a properly licensed open aerial source.
+- Push: city.gd and this log via GitHub connector push-files. The 5 recaptured screenshot PNGs go via GitHub web upload in the signed-in browser. Commit SHAs and the final audit result are recorded in the run report.
+
 ## 2026-12-14 (hourly run, 06:58 EST)
 - Theme: Priority Queue 4, lighting step 47 (shadow split 2), the cascade companion to step 46.
 - Sync check: full GitHub REST git trees API audit at run start: 710 stage files, 710 remote blobs, zero missing, zero extra, zero blob SHA differences. No divergence.
