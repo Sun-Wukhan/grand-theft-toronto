@@ -388,7 +388,16 @@ func _ready() -> void:
 	# normal bias are unchanged. No geometry, palette, road,
 	# window or placement changes elsewhere.
 	sun.directional_shadow_split_3 = 0.58
-	sun.shadow_normal_bias = 0.8
+	# Shadow normal bias (Queue 4 step 49): steps 46 to 48 widened
+	# all three cascades, so each shadow texel now covers more
+	# ground and sloped roofs are likelier to show acne striping
+	# against the softened blur 2.7 edges. Normal bias rises from
+	# 0.8 to 0.9 so the shadow sample offsets a touch further along
+	# the surface normal on slopes, keeping roof shadows clean in
+	# step with the wider cascades. Bias 0.06, splits, fade start
+	# 0.90, blur 2.7 and max distance are unchanged. No geometry,
+	# palette, road, window or placement changes elsewhere.
+	sun.shadow_normal_bias = 0.9
 	sun.shadow_bias = 0.06
 	sun.directional_shadow_fade_start = 0.90
 	sun.directional_shadow_blend_splits = true
