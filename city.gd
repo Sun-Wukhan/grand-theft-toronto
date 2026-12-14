@@ -331,7 +331,16 @@ func _ready() -> void:
 	sun.light_energy = 2.26
 	sun.rotation_degrees = Vector3(-40, -38, 0)
 	sun.shadow_enabled = true
-	sun.shadow_blur = 2.4
+	# Soft shadows (Queue 4 step 43): the Priority Queue 4 lighting
+	# item lists soft shadows next after the fog tuning in steps 19
+	# and 42, and the sun shadow blur still sat at 2.4 through all
+	# the exposure, energy and fog lifts in steps 24 to 42, so shadow
+	# edges kept reading hard against the lifted, hazier frame. Blur
+	# rises to 2.7 so shadow edges soften a touch at street level
+	# without losing contact shadows under houses. All other shadow
+	# settings, colour, angle and energy are unchanged. No geometry,
+	# palette, road, window or placement changes elsewhere.
+	sun.shadow_blur = 2.7
 	sun.directional_shadow_max_distance = 11000.0
 	sun.directional_shadow_split_1 = 0.08
 	sun.directional_shadow_split_2 = 0.25

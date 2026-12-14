@@ -1,5 +1,13 @@
 # Grand Theft Toronto: Nightly Log
 
+## 2026-12-13 (hourly run, 20:58 EST)
+- Theme: Priority Queue 4, lighting step 43 (soft shadows), the soft shadow item the queue lists next after the fog tuning in steps 19 and 42.
+- Sync check: GitHub main head 39ab37fb verified via the connector at run start, matching the step 42 screenshot commit, and the stage holds 710 files on the local walk. The full GitHub REST git trees API read returned 403 rate limit exceeded on the unauthenticated call this run; the audit rests on the connector head check and the file walk instead, and that gap is noted honestly. No divergence found.
+- Asset integration: no new GLBs to copy. The Blender pack and the stage both hold 285 GLBs, identical sets. props_placement.json stays at 82 placements.
+- Improvement (city.gd only, sun shadow blur): the sun shadow blur rises from 2.4 to 2.7, so shadow edges soften a touch at street level against the lifted, hazier frame built in steps 24 to 42, instead of reading hard, while contact shadows under houses stay intact. All other shadow settings, sun colour, angle and energy are unchanged. No geometry, palette, road, window or placement changes elsewhere.
+- Verification: Godot 4.5 headless, exit 0, zero script errors (only the pre-existing image warnings and dummy renderer RID leaks at exit, same as the baseline). Captures recaptured via xvfb (all 5 shots): 12,333 buildings kept, 82 props placed, 3,219 roads drawn, 156,522 lit windows placed. The wide and street shots inspected: shadow edges read a touch softer in the street shot with houses still seated at consistent setbacks, fences between backyards and no air underneath, streets smooth on the land, and the CN Tower and waterfront land cells stay clean in the wide shot. Honest shortfalls: the wide shot still reads hazy at the far shore; foreground roofs still lean dark brown; the largest open field still reads as open ground. True aerial imagery drape remains blocked on a properly licensed open aerial source.
+- Push: city.gd and this log via GitHub connector push-files. The 5 recaptured screenshot PNGs go via GitHub web upload in the signed-in browser. Commit SHAs and the final audit result are recorded in the run report.
+
 ## 2026-12-13 (hourly run, 19:58 EST)
 - Theme: Priority Queue 4, lighting step 42 (fog density ease), the fog companion the step 41 log required before any further exposure rise.
 - Sync check: full GitHub REST git trees API audit at run start: 710 stage files, 710 remote blobs, zero missing, zero extra, zero blob SHA differences. Remote head 0a7b74b7 matched the step 41 screenshot commit. No divergence.
