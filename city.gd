@@ -358,7 +358,16 @@ func _ready() -> void:
 	# splits, bias and normal bias are unchanged. No geometry,
 	# palette, road, window or placement changes elsewhere.
 	sun.directional_shadow_max_distance = 12000.0
-	sun.directional_shadow_split_1 = 0.08
+	# Shadow split 1 (Queue 4 step 46): step 45 extended the shadow
+	# range to 12000 m, but the first cascade split still sat at
+	# 0.08, so the highest resolution shadow map covered only the
+	# nearest 960 m and street level contact shadows softened too
+	# soon past that line. Split 1 rises to 0.10 so the sharpest
+	# cascade covers the nearest 1200 m in step with the extended
+	# range. Splits 2 and 3, fade start 0.90, blur 2.7, bias and
+	# normal bias are unchanged. No geometry, palette, road,
+	# window or placement changes elsewhere.
+	sun.directional_shadow_split_1 = 0.10
 	sun.directional_shadow_split_2 = 0.25
 	sun.directional_shadow_split_3 = 0.55
 	sun.shadow_normal_bias = 0.8
