@@ -341,13 +341,21 @@ func _ready() -> void:
 	# settings, colour, angle and energy are unchanged. No geometry,
 	# palette, road, window or placement changes elsewhere.
 	sun.shadow_blur = 2.7
+	# Shadow fade start (Queue 4 step 44): step 43 softened the sun
+	# shadow edges with blur 2.7, but directional shadows still begin
+	# fading at 0.85 of the 11000 m shadow range, so mid distance
+	# houses lose their softened contact shadows earlier than the
+	# lifted, hazier frame wants. Fade start rises to 0.90 so the
+	# soft shadows hold a touch further out before blending away.
+	# Blur, splits, bias and max distance are unchanged. No
+	# geometry, palette, road, window or placement changes.
 	sun.directional_shadow_max_distance = 11000.0
 	sun.directional_shadow_split_1 = 0.08
 	sun.directional_shadow_split_2 = 0.25
 	sun.directional_shadow_split_3 = 0.55
 	sun.shadow_normal_bias = 0.8
 	sun.shadow_bias = 0.06
-	sun.directional_shadow_fade_start = 0.85
+	sun.directional_shadow_fade_start = 0.90
 	sun.directional_shadow_blend_splits = true
 	add_child(sun)
 	var fill := DirectionalLight3D.new()
