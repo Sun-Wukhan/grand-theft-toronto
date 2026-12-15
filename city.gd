@@ -419,7 +419,18 @@ func _ready() -> void:
 	# unchanged. No geometry, palette, road, window or placement
 	# changes elsewhere.
 	sun.shadow_bias = 0.05
-	sun.directional_shadow_fade_start = 0.90
+	# Shadow fade start lift 2 (Queue 4 step 52): step 44 held the
+	# fade start at 0.90 of the then 11000 m range, but steps 45 to
+	# 51 extended the range to 12000 m, widened all three cascades,
+	# tightened the bias and lifted the blur to 3.0, so the softened
+	# contact shadows now begin fading at the same fraction against
+	# a larger, softer frame and mid distance houses lose them a
+	# touch earlier than that frame wants. Fade start rises to 0.92
+	# so the softened shadows hold a touch further out before
+	# blending away. Blur 3.0, splits, bias, normal bias and max
+	# distance are unchanged. No geometry, palette, road, window
+	# or placement changes elsewhere.
+	sun.directional_shadow_fade_start = 0.92
 	sun.directional_shadow_blend_splits = true
 	add_child(sun)
 	var fill := DirectionalLight3D.new()
