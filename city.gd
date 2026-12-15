@@ -236,6 +236,19 @@ func _ready() -> void:
 	# 19 set it. No geometry, palette, road, window or placement
 	# changes elsewhere.
 	env.fog_sun_scatter = 0.12
+	# Fog light energy (Queue 4 step 55): steps 19, 20, 42 and 54
+	# tuned the fog density, colour, sky affect and sun scatter,
+	# but the fog light energy itself still sat at the engine
+	# default 1.0, so the warmed, scattered haze still reads a
+	# touch dim against the lifted frame from steps 24 to 41 and
+	# the far shore shortfall noted in the step 54 captures. Fog
+	# light energy rises to 1.08 so the haze carries a touch more
+	# of the warm fog light colour where it sits, while density
+	# 0.00015, sky affect 0.4 and sun scatter 0.12 stay unchanged,
+	# so near street detail stays crisp and the sky stays as clear
+	# as step 19 set it. No geometry, palette, road, window or
+	# placement changes elsewhere.
+	env.fog_light_energy = 1.08
 	# Subtle glow (Queue 4 step 17): the 156k seeded lit windows carry an
 	# emissive material, so a gentle bloom lets them halo a touch at dusk
 	# without washing the daylight scene. Threshold 1.0 keeps only true
