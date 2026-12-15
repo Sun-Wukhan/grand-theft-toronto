@@ -340,7 +340,20 @@ func _ready() -> void:
 	# shaded faces reads a touch clearer a second time. Saturation
 	# and brightness are unchanged. No geometry, palette, road,
 	# window or placement changes elsewhere.
-	env.adjustment_contrast = 1.12
+	# Contrast lift 3 (Queue 4 step 58): steps 54 to 57 lifted the
+	# fog sun scatter to 0.18, the fog light energy to 1.08 and
+	# the fog density to 0.00016, but the final contrast itself
+	# still sat at 1.12, the step 36 value, so the brighter
+	# scattered haze again reads bright and washed at the far
+	# shore, the shortfall noted in the step 57 captures, and
+	# the step 57 log ruled fog density should not rise further
+	# in a single step. Contrast rises to 1.15 so the separation
+	# between sunlit and shaded faces and the far shore reads a
+	# touch clearer a third time against that haze, instead of
+	# pushing density again. Saturation and brightness are
+	# unchanged. No geometry, palette, road, window or
+	# placement changes elsewhere.
+	env.adjustment_contrast = 1.15
 	# Brightness lift (Queue 4 step 31): step 18 set the final brightness
 	# at 1.03 when the glow first landed, but step 30 then raised the
 	# final contrast to 1.09, which deepens the shadow side of the
