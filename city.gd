@@ -431,6 +431,19 @@ func _ready() -> void:
 	# distance are unchanged. No geometry, palette, road, window
 	# or placement changes elsewhere.
 	sun.directional_shadow_fade_start = 0.92
+	# Shadow opacity (Queue 4 step 53): steps 43 to 52 softened the
+	# shadow edges (blur 3.0), extended the range to 12000 m, widened
+	# all three cascades, tightened the bias and held the fade start
+	# at 0.92, but the shadow opacity itself still sat at the engine
+	# default 1.0, so shadowed faces and streets read a touch heavy
+	# and flat against the lifted, hazier frame. Opacity eases to
+	# 0.92 so shadows read a touch lighter and the lit windows and
+	# warm palette show through the shade side, while contact
+	# shadows under houses stay clearly readable. Blur 3.0, splits,
+	# bias, normal bias, fade start and max distance are unchanged.
+	# No geometry, palette, road, window or placement changes
+	# elsewhere.
+	sun.shadow_opacity = 0.92
 	sun.directional_shadow_blend_splits = true
 	add_child(sun)
 	var fill := DirectionalLight3D.new()
