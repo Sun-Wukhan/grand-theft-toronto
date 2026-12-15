@@ -224,6 +224,18 @@ func _ready() -> void:
 	# placement changes elsewhere.
 	env.fog_density = 0.00015
 	env.fog_sky_affect = 0.4
+	# Fog sun scatter (Queue 4 step 54): steps 19, 20 and 42 tuned
+	# the fog density, colour and sky affect, but the sun scatter
+	# itself still sat at the engine default 0.0, so the distance
+	# haze stayed flat and grey blue even where it sits between the
+	# camera and the warm sun, the shortfall behind the wide shot
+	# reading hazy at the far shore. Sun scatter rises to 0.12 so
+	# the haze warms a touch toward the sun in that direction while
+	# density 0.00015 and sky affect 0.4 stay unchanged, so near
+	# street detail stays crisp and the sky stays as clear as step
+	# 19 set it. No geometry, palette, road, window or placement
+	# changes elsewhere.
+	env.fog_sun_scatter = 0.12
 	# Subtle glow (Queue 4 step 17): the 156k seeded lit windows carry an
 	# emissive material, so a gentle bloom lets them halo a touch at dusk
 	# without washing the daylight scene. Threshold 1.0 keeps only true
