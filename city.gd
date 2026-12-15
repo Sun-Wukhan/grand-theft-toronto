@@ -340,7 +340,17 @@ func _ready() -> void:
 	# without losing contact shadows under houses. All other shadow
 	# settings, colour, angle and energy are unchanged. No geometry,
 	# palette, road, window or placement changes elsewhere.
-	sun.shadow_blur = 2.7
+	# Soft shadows lift 2 (Queue 4 step 51): steps 44 to 50 held the
+	# fade start at 0.90, extended the range to 12000 m, widened all
+	# three cascades and tightened the depth bias to 0.05, but the
+	# blur itself still sat at 2.7, the step 43 value, so shadow
+	# edges read a touch harder than the widened, tightened frame
+	# wants. Blur rises to 3.0 so shadow edges soften a touch more
+	# at street level while the tightened bias keeps contact shadows
+	# under houses intact. All other shadow settings, colour, angle
+	# and energy are unchanged. No geometry, palette, road, window
+	# or placement changes elsewhere.
+	sun.shadow_blur = 3.0
 	# Shadow fade start (Queue 4 step 44): step 43 softened the sun
 	# shadow edges with blur 2.7, but directional shadows still begin
 	# fading at 0.85 of the 11000 m shadow range, so mid distance
