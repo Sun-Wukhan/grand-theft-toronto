@@ -269,7 +269,25 @@ func _ready() -> void:
 	# detail stays crisp and the sky stays as clear as step 19
 	# set it. No geometry, palette, road, window or placement
 	# changes elsewhere.
-	env.fog_density = 0.00016
+	# Fog density lift 2 (Queue 4 step 69): steps 58 to 68 lifted
+	# the final contrast, brightness and saturation, eased the
+	# fog sky affect to 0.36, lifted the fog light energy to
+	# 1.16, the glow, the sky energy, the direct sun, the ambient
+	# energy, the fill energy and the ACES exposure to 0.98, and
+	# the step 68 log ruled exposure should not rise further
+	# without a fog density or sky affect companion check,
+	# because the wide shot haze reads even brighter at the far
+	# shore after the fourth exposure lift. Density rises from
+	# 0.00016 to 0.00017, completing the return to the step 19
+	# value that step 42 eased and step 57 began, so the far
+	# shore regains the last touch of aerial perspective depth
+	# against the lifted, brighter frame instead of washing
+	# into it, while sky affect 0.36, sun scatter 0.18 and light
+	# energy 1.16 stay unchanged, so near street detail stays
+	# crisp and the clearer sky from step 61 stays as set. No
+	# geometry, palette, road, window or placement changes
+	# elsewhere.
+	env.fog_density = 0.00017
 	# Fog sky affect ease (Queue 4 step 61): steps 58 to 60 lifted
 	# the final contrast to 1.15, brightness to 1.09 and saturation
 	# to 1.14, and the step 60 log ruled saturation should not rise
