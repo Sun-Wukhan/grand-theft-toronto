@@ -341,7 +341,21 @@ func _ready() -> void:
 	# crisp and the sky stays as clear as step 19 set it. No
 	# geometry, palette, road, window or placement changes
 	# elsewhere.
-	env.fog_sun_scatter = 0.18
+	# Fog sun scatter lift 3 (Queue 4 step 71): step 56 set sun
+	# scatter to 0.18 and ruled it should not rise further
+	# without a density or contrast companion step. Steps 57
+	# and 58 then lifted density and contrast, steps 69 and
+	# 70 completed the density return to 0.00017 and eased
+	# sky affect to 0.32, and the step 70 log ruled sky affect
+	# should not ease further in a single step. Sun scatter
+	# rises to 0.24 so the haze warms a touch more toward the
+	# sun where it sits, in step with the denser, clearer
+	# frame, while density 0.00017, sky affect 0.32 and light
+	# energy 1.16 stay unchanged, so near street detail stays
+	# crisp and the clearer sky from step 70 stays as set. No
+	# geometry, palette, road, window or placement changes
+	# elsewhere.
+	env.fog_sun_scatter = 0.24
 	# Fog light energy (Queue 4 step 55): steps 19, 20, 42 and 54
 	# tuned the fog density, colour, sky affect and sun scatter,
 	# but the fog light energy itself still sat at the engine
