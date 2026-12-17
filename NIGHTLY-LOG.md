@@ -1,5 +1,13 @@
 # Grand Theft Toronto: Nightly Log
 
+## 2026-12-16 (hourly run, 21:58 EST)
+- Theme: Priority Queue 4, lighting step 74 (brightness lift 4), the brightness companion step completing the contrast round in step 73, instead of a further contrast rise as the step 73 log ruled against.
+- Sync check: full GitHub REST git trees audit at run start succeeded this run: 710 stage files, 710 remote blobs, zero missing, zero extra, zero blob SHA differences on shared files. Remote head 1245e727 matched the step 73 screenshot commit. No divergence.
+- Asset integration: no new GLBs to copy. The Blender pack and the stage both hold 285 GLBs, identical sets. props_placement.json stays at 82 placements.
+- Improvement (city.gd only, final brightness): the environment colour adjustment brightness rises from 1.09 to 1.11, so the shade side keeps the separation the fourth contrast lift to 1.18 in step 73 bought without crushing, instead of pushing contrast further, while saturation 1.14 and contrast 1.18 stay unchanged. No geometry, palette, road, window or placement changes elsewhere.
+- Verification: Godot 4.5 headless, exit 0, 12,333 buildings kept, 82 props placed, 3,219 roads drawn, 156,522 lit windows placed, zero script errors (only the pre-existing image warnings and dummy renderer RID leaks at exit, same as the baseline). Captures recaptured via xvfb (all 5 shots) and the wide and street shots inspected: the shade side reads a touch lighter with the contrast separation intact, with the CN Tower and waterfront land cells clean in the wide shot, and in the street shot houses stay seated at consistent setbacks with fences between backyards and no air underneath, streets smooth on the land. Honest shortfalls: the wide shot haze still reads bright at the far shore, so brightness should not rise further without a saturation companion step; foreground roofs still lean dark brown in shade; the largest open field still reads as open ground. True aerial imagery drape remains blocked on a properly licensed open aerial source.
+- Push: city.gd and this log via GitHub connector push-files. The 5 recaptured screenshot PNGs go via GitHub web upload in the signed-in browser. Commit SHAs and the final audit result are recorded in the run report.
+
 ## 2026-12-16 (hourly run, 18:58 EST)
 - Theme: Priority Queue 4, lighting step 73 (contrast lift 4), the contrast companion step completing the fog round in steps 69 to 72, instead of a further fog light energy rise as the step 72 log ruled against.
 - Sync check: full GitHub REST git trees audit at run start succeeded this run: 710 stage files, 710 remote blobs, zero missing, zero extra, zero blob SHA differences on shared files. Remote head d57f92cc matched the step 72 screenshot commit. No divergence.

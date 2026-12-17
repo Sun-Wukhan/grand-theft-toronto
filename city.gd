@@ -531,7 +531,16 @@ func _ready() -> void:
 	# shade side keeps the separation step 58 bought without
 	# crushing. Saturation and contrast are unchanged. No geometry,
 	# palette, road, window or placement changes elsewhere.
-	env.adjustment_brightness = 1.09
+	# Brightness lift 4 (Queue 4 step 74): step 73 raised the final
+	# contrast a fourth time to 1.18, which deepens the shadow side
+	# of the lifted frame again, so shadowed house faces and streets
+	# lean back toward crushing at dusk a fourth time, and the step
+	# 73 log ruled contrast should not rise further without a
+	# brightness companion step. Brightness rises to 1.11 so the
+	# shade side keeps the separation step 73 bought without
+	# crushing. Saturation and contrast are unchanged. No geometry,
+	# palette, road, window or placement changes elsewhere.
+	env.adjustment_brightness = 1.11
 	var we := WorldEnvironment.new()
 	we.environment = env
 	add_child(we)
