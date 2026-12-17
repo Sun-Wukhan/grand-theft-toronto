@@ -620,7 +620,18 @@ func _ready() -> void:
 	# ruled against a further sky rise. Shadow, colour and angle are
 	# unchanged. No geometry, palette, road, window or placement
 	# changes elsewhere.
-	sun.light_energy = 2.34
+	# Sun energy lift 4 (Queue 4 step 79): steps 73 to 78 lifted the
+	# final contrast, brightness and saturation a fourth time, eased
+	# the fog sky affect to 0.28, lifted the glow and lifted the sky
+	# energy to 1.18, but the direct sun itself still sat at 2.34, the
+	# step 65 value, so sunlit roofs and walls again lean a touch
+	# dark against the lifted shade side and sky. Sun energy rises
+	# to 2.42 so the lit faces lift a touch in step with the rest of
+	# the frame a fourth time. Sky energy stays at 1.18 as step 78
+	# ruled against a further sky rise. Shadow, colour and angle are
+	# unchanged. No geometry, palette, road, window or placement
+	# changes elsewhere.
+	sun.light_energy = 2.42
 	sun.rotation_degrees = Vector3(-40, -38, 0)
 	sun.shadow_enabled = true
 	# Soft shadows (Queue 4 step 43): the Priority Queue 4 lighting
