@@ -440,8 +440,20 @@ func _ready() -> void:
 	# unchanged, so daylight surfaces stay clean. Fog light
 	# energy stays at 1.16 as step 62 ruled against a further
 	# rise. No geometry, palette or placement changes.
-	env.glow_intensity = 0.55
-	env.glow_strength = 1.18
+	# Glow lift 4 (Queue 4 step 77): steps 64 to 76 lifted the
+	# sky, sun, ambient, fill and exposure a fourth time, completed
+	# the fourth contrast, brightness and saturation round and
+	# eased fog sky affect to 0.28, but the glow itself still sat
+	# at the step 63 values, so the seeded lit windows kept
+	# reading flat at dusk against the lifted frame. Intensity and
+	# strength rise a touch a fourth time so only the true
+	# emissive highlights above the 1.0 threshold halo more; bloom
+	# and threshold are unchanged, so daylight surfaces stay
+	# clean. Fog sky affect stays at 0.28 as step 76 ruled
+	# against a further ease. No geometry, palette or placement
+	# changes.
+	env.glow_intensity = 0.61
+	env.glow_strength = 1.26
 	env.glow_bloom = 0.05
 	env.glow_hdr_threshold = 1.0
 	env.adjustment_enabled = true
