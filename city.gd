@@ -154,7 +154,18 @@ func _ready() -> void:
 	# 1.18 as step 63 ruled against a further glow rise without a
 	# fresh capture check. No geometry, palette, road, window or
 	# placement changes elsewhere.
-	sm.energy_multiplier = 1.12
+	# Sky energy lift 4 (Queue 4 step 78): steps 73 to 77 lifted the
+	# final contrast, brightness and saturation a fourth time, eased
+	# the fog sky affect to 0.28 and lifted the glow a fourth time,
+	# but the HDRI sky itself still sat at 1.12, the step 64 value,
+	# so the sky again sits a touch dimmer than the lifted frame and
+	# the warmed haze around it. The sky energy rises to 1.18 so the
+	# sky, the fog haze and the lit faces sit at the same late light
+	# level a fourth time. Glow stays at intensity 0.61 and strength
+	# 1.26 as step 77 ruled against a further glow rise without a
+	# fresh capture check. No geometry, palette, road, window or
+	# placement changes elsewhere.
+	sm.energy_multiplier = 1.18
 	sky.sky_material = sm
 	env.sky = sky
 	# Ambient is a fixed sky colour, NOT sampled from the panorama: in the
