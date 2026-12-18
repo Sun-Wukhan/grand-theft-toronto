@@ -587,7 +587,18 @@ func _ready() -> void:
 	# a fourth time. Contrast and brightness are unchanged. No
 	# geometry, palette, road, window or placement changes
 	# elsewhere.
-	env.adjustment_saturation = 1.17
+	# Saturation lift 5 (Queue 4 step 89): steps 87 and 88 lifted
+	# the final contrast to 1.21 and the final brightness to 1.13,
+	# but the final saturation itself still sat at 1.17, the step
+	# 75 value, so the warmed palette again read a touch washed
+	# against the lifted frame, and the step 88 log ruled
+	# brightness should not rise further without a saturation
+	# companion step. Saturation rises to 1.20 so the warm sun,
+	# the lit windows and the house palette read a touch richer
+	# a fifth time. Contrast and brightness are unchanged. No
+	# geometry, palette, road, window or placement changes
+	# elsewhere.
+	env.adjustment_saturation = 1.20
 	# Contrast lift (Queue 4 step 30): steps 27 to 29 lifted the sun,
 	# ambient and fill energies, but the final contrast still sat at
 	# 1.06, so the lifted frame kept reading a touch flat, with lit
