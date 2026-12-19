@@ -293,7 +293,21 @@ func _ready() -> void:
 	# 0.92, fill energy 0.66, sky energy 1.18, glow intensity 0.61,
 	# glow strength 1.26 and fog sky affect 0.28 stay unchanged. No
 	# palette, geometry, road, window or placement changes elsewhere.
-	env.tonemap_exposure = 1.02
+	# Tonemap exposure lift 6 (Queue 4 step 102): steps 90 to 101
+	# completed the third fog round, the sixth contrast, brightness
+	# and saturation round, the fifth glow, sky, sun and ambient
+	# lifts and the fifth fill lift to 0.72, but the ACES exposure
+	# itself still sat at the step 82 value of 1.02, so foreground
+	# roofs kept leaning dark brown in shade in every capture since,
+	# and the step 101 log ruled fill energy should not rise further
+	# without a tonemap exposure companion step. Exposure rises to
+	# 1.06 so the whole frame lifts evenly a sixth time in step with
+	# those later lifts, instead of only the lit and shadow sides
+	# moving, while sun energy 2.48, ambient energy 0.98, fill energy
+	# 0.72, sky energy 1.24, glow intensity 0.67, glow strength 1.34
+	# and fog sky affect 0.20 stay unchanged. No palette, geometry,
+	# road, window or placement changes elsewhere.
+	env.tonemap_exposure = 1.06
 	env.fog_enabled = true
 	# Fog colour warmth (Queue 4 step 20): the step 19 density lift made
 	# the distance haze read icy blue against the warm sun (1.0, 0.84,
