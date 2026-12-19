@@ -260,7 +260,22 @@ func _ready() -> void:
 	# side lifts a touch in step with the rest of the frame.
 	# Colour is unchanged. No geometry, palette, road, window or
 	# placement changes elsewhere.
-	env.ambient_light_energy = 0.98
+	# Ambient energy lift 6 (Queue 4 step 113): steps 103 to 112
+	# completed the fourth fog round (sky affect to 0.16, density
+	# to 0.00020, sun scatter to 0.42 and fog light energy to
+	# 1.48), the seventh adjustment round (contrast to 1.27,
+	# brightness to 1.17 and saturation to 1.26), the sixth glow
+	# lift (intensity 0.73, strength 1.42), the sixth sky energy
+	# lift to 1.30 and the sixth sun lift to 2.54, but the ambient
+	# energy itself still sat at 0.98, the step 100 value, so
+	# shadowed faces again lean a touch dark against the lifted
+	# lit side, and the step 112 log ruled the sun should not rise
+	# further without an ambient companion step. Ambient energy
+	# rises to 1.04 so the shade side lifts a touch in step with
+	# the rest of the frame a sixth time. Colour is unchanged.
+	# No geometry, palette, road, window or placement changes
+	# elsewhere.
+	env.ambient_light_energy = 1.04
 	env.tonemap_mode = Environment.TONE_MAPPER_ACES
 	# Tonemap exposure lift (Queue 4 step 24): steps 17 to 23 lifted
 	# brightness, glow, fog, ambient, fill and sky energy, but the ACES
