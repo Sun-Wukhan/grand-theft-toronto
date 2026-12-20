@@ -809,8 +809,21 @@ func _ready() -> void:
 	# so daylight surfaces stay clean. Saturation stays at 1.26
 	# as step 109 ruled against a further rise. No geometry,
 	# palette or placement changes.
-	env.glow_intensity = 0.73
-	env.glow_strength = 1.42
+	# Glow lift 7 (Queue 4 step 123): steps 111 to 122 lifted the
+	# sky, sun, ambient and fill a seventh time, completed a fifth
+	# fog round and completed the eighth contrast, brightness and
+	# saturation round (saturation to 1.29), but the glow itself
+	# still sat at the step 110 values, so the seeded lit windows
+	# kept reading flat at dusk against the lifted frame, and the
+	# step 122 log required a glow companion step instead of a
+	# further saturation rise. Intensity and strength rise a touch
+	# a seventh time so only the true emissive highlights above
+	# the 1.0 threshold halo more; bloom and threshold are
+	# unchanged, so daylight surfaces stay clean. Saturation stays
+	# at 1.29 as step 122 ruled against a further rise. No
+	# geometry, palette or placement changes.
+	env.glow_intensity = 0.79
+	env.glow_strength = 1.50
 	env.glow_bloom = 0.05
 	env.glow_hdr_threshold = 1.0
 	env.adjustment_enabled = true
