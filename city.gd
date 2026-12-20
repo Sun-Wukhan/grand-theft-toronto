@@ -531,7 +531,22 @@ func _ready() -> void:
 	# perspective depth and near street detail stays crisp. No
 	# geometry, palette, road, window or placement changes
 	# elsewhere.
-	env.fog_sky_affect = 0.16
+	# Fog sky affect ease 7 (Queue 4 step 116): steps 103 to 115
+	# completed the fourth fog round, the seventh contrast, brightness
+	# and saturation round, the sixth glow, sky, sun, ambient and fill
+	# lifts and the seventh ACES exposure lift to 1.10, and the step
+	# 115 log ruled exposure should not rise further without a fog
+	# or contrast companion step, because the wide shot reads even
+	# more washed at the far shore after that lift. The sky affect
+	# itself still sat at 0.16, the step 103 value, through every lift
+	# since. Sky affect eases to 0.12 so the sky itself stays a touch
+	# clearer above the haze line and the far shore reads against sky
+	# instead of washing into it, while density 0.00020, sun scatter
+	# 0.42 and light energy 1.48 stay unchanged, so the ground haze
+	# keeps its aerial perspective depth and near street detail stays
+	# crisp. No geometry, palette, road, window or placement changes
+	# elsewhere.
+	env.fog_sky_affect = 0.12
 	# Fog sun scatter (Queue 4 step 54): steps 19, 20 and 42 tuned
 	# the fog density, colour and sky affect, but the sun scatter
 	# itself still sat at the engine default 0.0, so the distance
