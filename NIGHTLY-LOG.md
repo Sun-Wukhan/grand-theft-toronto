@@ -1,5 +1,13 @@
 # Grand Theft Toronto: Nightly Log
 
+## 2026-12-20 (hourly run, 04:58 EST)
+- Theme: Priority Queue 4, lighting step 120 (contrast lift 8), the contrast companion step the step 119 log required instead of a further fog light energy rise.
+- Sync check: full GitHub REST git trees audit at run start succeeded: 710 stage files, 710 remote blobs, zero missing, zero extra, zero blob SHA differences. No divergence.
+- Asset integration: no new GLBs to copy. The Blender pack and the stage both hold 285 GLBs, identical sets. props_placement.json stays at 82 placements.
+- Improvement (city.gd only, final contrast): the environment colour adjustment contrast rises from 1.27 to 1.30, so the separation between sunlit and shaded faces and the far shore reads a touch clearer an eighth time against the denser, warmer haze from steps 116 to 119 (fog sky affect 0.12, fog density 0.00021, fog sun scatter 0.48 and fog light energy 1.56), instead of pushing fog light energy further as the step 119 log ruled against, while saturation 1.26 and brightness 1.17 stay unchanged. No geometry, palette, road, window or placement changes elsewhere.
+- Verification: Godot 4.5 headless, exit 0, 12,333 buildings kept, 82 props placed, 3,219 roads drawn, 156,522 lit windows placed, 6,411 waterfront land cells, zero script errors (only the pre-existing image warnings and dummy renderer RID leaks at exit, same as the baseline). Captures recaptured via xvfb (all 5 shots, all CAPTURED at 1500 by 950) and the wide and street shots inspected: the CN Tower silhouette still visible in the wide shot, and in the street shot houses stay seated at consistent setbacks with fences between backyards and no air underneath, streets smooth on the land. Honest shortfalls: the wide shot still reads very bright and washed at the far shore and foreground, so contrast should not rise further without a brightness companion step; foreground roofs still lean dark brown in shade; the largest open field still reads as open ground. True aerial imagery drape remains blocked on a properly licensed open aerial source.
+- Push: city.gd and this log via GitHub connector push-files. The 5 recaptured screenshot PNGs go via GitHub web upload in the signed-in browser. Commit SHAs and the final audit result are recorded in the run report.
+
 ## 2026-12-20 (hourly run, 02:58 EST)
 - Theme: Priority Queue 4, lighting step 119 (fog light energy lift 7), the fog light energy companion step the step 118 log required instead of a further fog sun scatter rise.
 - Sync check: full GitHub REST git trees audit at run start succeeded: 710 stage files, 710 remote blobs, zero missing, zero extra, zero blob SHA differences. No divergence.
