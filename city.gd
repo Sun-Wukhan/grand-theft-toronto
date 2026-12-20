@@ -724,7 +724,21 @@ func _ready() -> void:
 	# unchanged, so near street detail stays crisp and the
 	# clearer sky from step 103 stays as set. No geometry,
 	# palette, road, window or placement changes elsewhere.
-	env.fog_light_energy = 1.48
+	# Fog light energy lift 7 (Queue 4 step 119): step 106 set fog
+	# light energy to 1.48 and step 118 set sun scatter to 0.48
+	# and ruled sun scatter should not rise further without a
+	# fog light energy companion step, because the wide shot
+	# still reads very bright and washed at the far shore.
+	# Steps 116 to 118 then eased sky affect to 0.12, lifted
+	# density to 0.00021 and lifted sun scatter to 0.48, so the
+	# companions are in. Light energy rises to 1.56 so the
+	# ground haze carries a touch more of the warm fog light
+	# colour against the denser, clearer, warmer frame, while
+	# density 0.00021, sky affect 0.12 and sun scatter 0.48 stay
+	# unchanged, so near street detail stays crisp and the
+	# clearer sky from step 116 stays as set. No geometry,
+	# palette, road, window or placement changes elsewhere.
+	env.fog_light_energy = 1.56
 	# Subtle glow (Queue 4 step 17): the 156k seeded lit windows carry an
 	# emissive material, so a gentle bloom lets them halo a touch at dusk
 	# without washing the daylight scene. Threshold 1.0 keeps only true
