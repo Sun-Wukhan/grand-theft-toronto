@@ -1,5 +1,13 @@
 # Grand Theft Toronto: Nightly Log
 
+## 2026-12-20 (hourly run, 09:58 EST)
+- Theme: Priority Queue 4, lighting step 124 (sky energy lift 7), the sky companion step the step 123 log required instead of a further glow rise.
+- Sync check: full GitHub REST git trees audit at run start succeeded: 710 stage files, 710 remote blobs, zero missing, zero extra, zero blob SHA differences. No divergence.
+- Asset integration: no new GLBs to copy. The Blender pack and the stage both hold 285 GLBs, identical sets. props_placement.json stays at 82 placements.
+- Improvement (city.gd only, sky energy): the HDRI sky energy multiplier rises from 1.30 to 1.36, so the sky sits at the same late light level as the frame lifted in steps 116 to 123 (the fifth fog round, the eighth contrast, brightness and saturation round, and the seventh glow lift to intensity 0.79 and strength 1.50), instead of reading a touch dimmer than that frame, while glow intensity 0.79 and glow strength 1.50 stay unchanged. No geometry, palette, road, window or placement changes elsewhere.
+- Verification: Godot 4.5 headless, exit 0, 12,333 buildings kept, 82 props placed, 3,219 roads drawn, 156,522 lit windows placed, 6,411 waterfront land cells, zero script errors (only the pre-existing image warnings, the ALSA dummy audio fallback and dummy renderer RID leaks at exit, same as the baseline). Captures recaptured via xvfb (all 5 shots, all CAPTURED at 1500 by 950) and the wide and street shots inspected: the sky reads a touch brighter in both shots, houses stay seated at consistent setbacks with fences between backyards and no air underneath, streets smooth on the land, and the CN Tower silhouette still visible in the wide shot. Honest shortfalls: the wide shot still reads very bright and washed at the far shore and foreground, so sky energy should not rise further without a sun companion step; foreground roofs still lean dark brown in shade; the largest open field still reads as open ground. True aerial imagery drape remains blocked on a properly licensed open aerial source.
+- Push: city.gd and this log via GitHub connector push-files. The 5 recaptured screenshot PNGs go via GitHub web upload in the signed-in browser. Commit SHAs and the final audit result are recorded in the run report.
+
 ## 2026-12-20 (hourly run, 08:58 EST)
 - Theme: Priority Queue 4, lighting step 123 (glow lift 7), the glow companion step the step 122 log required instead of a further saturation rise.
 - Sync check: full GitHub REST git trees audit at run start succeeded: 710 stage files, 710 remote blobs, zero missing, zero extra, zero blob SHA differences. No divergence.
