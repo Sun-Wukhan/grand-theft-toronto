@@ -1215,7 +1215,18 @@ func _ready() -> void:
 	# not rise further without a fill companion step. Fill energy
 	# rises to 0.72 so the shade side lifts a touch in step with
 	# the rest of the frame. Colour and angle are unchanged.
-	fill.light_energy = 0.72
+	# Fill energy lift 6 (Queue 4 step 114): steps 103 to 113
+	# completed the fourth fog round, completed the seventh
+	# adjustment round, lifted the glow, the sky energy and the
+	# direct sun a sixth time and lifted the ambient energy a
+	# sixth time to 1.04, but the fill energy itself still sat
+	# at 0.72, the step 101 value, so shadowed faces opposite
+	# the sun kept leaning dark against the lifted lit side,
+	# and the step 100 pattern ruled ambient energy should not
+	# rise further without a fill companion step. Fill energy
+	# rises to 0.78 so the shade side lifts a touch in step with
+	# the rest of the frame. Colour and angle are unchanged.
+	fill.light_energy = 0.78
 	fill.rotation_degrees = Vector3(-35, 130, 0)
 	add_child(fill)
 
